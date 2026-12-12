@@ -2900,7 +2900,7 @@ notify pgrst, 'reload schema';`;
         `📊 ${stu.name} — Haftalık Özet (${todayStr(-6)} / ${todayStr(0)})`,
         ...lines.map(l => `${l.ico} ${l.text}`),
         stu.actionTask ? `🧭 Öğretmen görevi: ${stu.actionTask} (${stu.actionCompleted ? "Tamamlandı" : "Devam ediyor"})` : "",
-        `— LGS & YKS Takip Sistemi (${w.track})`
+        `— Ykp's Takip (${w.track})`
       ].filter(Boolean).join("\n");
     }
 

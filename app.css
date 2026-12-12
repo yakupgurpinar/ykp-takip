@@ -265,6 +265,8 @@
       display: flex; flex-direction: column; align-items: center; text-align: center;
       margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
     }
+    .hero-app { display:inline-block; margin-top:10px; padding:4px 14px; border-radius:999px; background:linear-gradient(90deg,#1d4ed8,#059669); color:#fff; font-weight:800; letter-spacing:.02em; font-size:0.95rem; }
+    .brand-sub { font-size:0.62em; font-weight:600; opacity:.75; margin-left:6px; }
     .login-brand-hero h2 { margin: 12px 0 4px; font-size: 1.28rem; color: var(--primary); }
     .login-brand-hero .hero-role { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
     .login-tabs {

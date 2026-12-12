@@ -1,4 +1,4 @@
-/* LGS & YKS Takip — çevrimdışı çalışma (service worker)
+/* Ykp's Takip — çevrimdışı çalışma (service worker)
  * - Uygulama kabuğu (index.html, simgeler) ve CDN kütüphaneleri önbelleğe alınır.
  * - Sayfa: önce ağ, ağ yoksa önbellek (güncellemeler hemen gelir).
  * - Supabase istekleri ASLA önbelleğe alınmaz (veri ve oturum güvenliği).
@@ -6,7 +6,7 @@
  * - Telefon bildirimleri (Web Push) burada gösterilir.
  * Yeni sürüm yayınlarken CACHE_VERSION değerini artırın.
  */
-const CACHE_VERSION = "v5-2026-12-12";
+const CACHE_VERSION = "v6-2026-12-12";
 const SHELL_CACHE = "lgs-shell-" + CACHE_VERSION;
 const CDN_CACHE = "lgs-cdn-" + CACHE_VERSION;
 const SHELL_FILES = [

@@ -85,7 +85,7 @@
 
     function kvkkTextHtml() {
       return `
-        <p><b>Veri sorumlusu:</b> Yakup Gürpınar (LGS &amp; YKS Takip Sistemi). Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
+        <p><b>Veri sorumlusu:</b> Yakup Gürpınar (Ykp's Takip). Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
         <p><b>İşlenen veriler:</b> Öğrencinin adı soyadı, okul numarası, şubesi ve kademesi; günlük soru sayıları, deneme sonuçları, konu eksikleri ve yanlış soru kayıtları; kitap ödevlerinin durumu, doğru/yanlış sayıları ve öğrencinin yüklediği ödev fotoğrafları; öğretmen notları; veli ve öğrencinin Telegram'a bağlanması hâlinde Telegram sohbet kimliği.</p>
         <p><b>Amaç:</b> Öğrencinin çalışmasını ve ödevlerini takip etmek, öğretmen–öğrenci–veli arasında bilgilendirme ve hatırlatma yapmak, rehberlik ve veli görüşmesi raporları hazırlamak.</p>
         <p><b>Hukuki sebep:</b> Eğitim ve rehberlik hizmetinin yürütülmesi için veri sorumlusunun meşru menfaati (KVKK m. 5/2-f). Ödev fotoğrafları ve Telegram bildirimleri ise yalnızca <b>açık rızanız</b> ile işlenir (KVKK m. 5/1); rızanızı her zaman geri alabilirsiniz.</p>
@@ -257,7 +257,7 @@
       const studs = linkScopeStudents().filter(s => !state.linkBranch || s.branch === state.linkBranch);
       const missParent = studs.filter(s => !has(s.username, "parent") || !consentRow(s.username, "parent"));
       if (!missParent.length) return showNotice("Tüm veliler bağlı ve onaylı 👏");
-      const text = `Sayın veliler,\n\nÖğrencimizin ödev ve çalışma takibi için LGS & YKS Takip Sistemi'ne veli girişi yaparak (öğrenci numarası ve şifresiyle) KVKK onayını vermenizi ve "Telegram'a Bağlan" düğmesiyle bildirimleri açmanızı rica ederim. Böylece ödev hatırlatmaları ve öğretmen kontrolleri size anında ulaşır.\n\nAdres: ${location.origin + location.pathname}\n\nHenüz tamamlamayan öğrencilerimiz: ${missParent.map(s => s.name).join(", ")}\n\nTeşekkürler.`;
+      const text = `Sayın veliler,\n\nÖğrencimizin ödev ve çalışma takibi için Ykp's Takip'e veli girişi yaparak (öğrenci numarası ve şifresiyle) KVKK onayını vermenizi ve "Telegram'a Bağlan" düğmesiyle bildirimleri açmanızı rica ederim. Böylece ödev hatırlatmaları ve öğretmen kontrolleri size anında ulaşır.\n\nAdres: ${location.origin + location.pathname}\n\nHenüz tamamlamayan öğrencilerimiz: ${missParent.map(s => s.name).join(", ")}\n\nTeşekkürler.`;
       try { await navigator.clipboard.writeText(text); showNotice(`📋 ${missParent.length} öğrenci için hatırlatma metni kopyalandı; WhatsApp grubuna yapıştırabilirsiniz.`); }
       catch (_) { hwDialog("📋 Hatırlatma metni", `<textarea style="width:100%; min-height:220px;">${escapeHtml(text)}</textarea>`); }
     }

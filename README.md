@@ -1,4 +1,4 @@
-# LGS & YKS Günlük Soru ve Deneme Takip Sistemi
+# Ykp's Takip — Öğrenci Takip Sistemi
 
 Yakup Gürpınar — Fen ve Matematik Öğretmeni & Bilgisayar Mühendisliği Öğrencisi
 
@@ -29,12 +29,12 @@ supabase/migrations/…_yanlis_foto_ve_tekrar.sql  Yanlış soru fotoğraf depos
 ## Yayın (GitHub Pages)
 
 1. Depo **Settings › Pages › Build and deployment**: Source = **Deploy from a branch**, Branch = **main**, klasör = **/ (root)** › **Save**.
-2. `index.html` her güncellendiğinde site 1–2 dakika içinde kendiliğinden yenilenir: `https://yakupgurpinar.github.io/lgs-ogrenci-takip/`
+2. `index.html` her güncellendiğinde site 1–2 dakika içinde kendiliğinden yenilenir: `https://yakupgurpinar.github.io/ykp-takip/`
 3. Supabase › **Authentication › URL Configuration › Site URL** alanına bu adresi yazın.
 
 ## Supabase
 
-Mevcut proje (`lgs-ogrenci-takip`) kurulu durumdadır. Yeni bir projeye kurmak için:
+Mevcut proje (`ykp-takip`) kurulu durumdadır. Yeni bir projeye kurmak için:
 
 1. SQL Editor'de `supabase/migrations/` klasöründeki dosyaları ad sırasıyla çalıştırın.
 2. `admin-users` Edge Function'ını yükleyin (Verify JWT açık).

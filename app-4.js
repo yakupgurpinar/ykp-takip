@@ -3124,7 +3124,7 @@
       const completedTasks = studentsList.filter(s => s.actionTask && s.actionCompleted).map(s => s.name);
 
       const summary = [
-        `📊 LGS & YKS Haftalık Rehberlik Özeti (${todayStr(0)} • Kademe: ${state.activeTrackFilter})`,
+        `📊 Ykp's Takip — Haftalık Rehberlik Özeti (${todayStr(0)} • Kademe: ${state.activeTrackFilter})`,
         `• İncelenen Öğrenci Sayısı: ${studentsList.length}`,
         `• Erken Uyarı / Riskli (${riskyNames.length}): ${riskyNames.length ? riskyNames.join(", ") : "Yok"}`,
         `• Haftalık Koçluk Görevini Tamamlayanlar (${completedTasks.length}): ${completedTasks.length ? completedTasks.join(", ") : "Henüz yok"}`

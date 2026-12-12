@@ -1,7 +1,7 @@
 {
-  "name": "LGS & YKS Takip — Yakup Gürpınar",
-  "short_name": "LGS-YKS Takip",
-  "description": "Günlük soru, deneme, yanlış defteri ve veli takibi.",
+  "name": "Ykp's Takip — Yakup Gürpınar",
+  "short_name": "Ykp's Takip",
+  "description": "Öğrenci takip sistemi: günlük soru, deneme, ödev, yoklama ve veli takibi.",
   "lang": "tr",
   "start_url": "./?kaynak=uygulama",
   "scope": "./",
@@ -10,9 +10,29 @@
   "background_color": "#0f1f5c",
   "theme_color": "#1d4ed8",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
