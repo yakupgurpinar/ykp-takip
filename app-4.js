@@ -1,3 +1,138 @@
+    function getPersonalBadgesForStudent(stu) {
+      if (!stu) return [];
+      const badges = [];
+      const streak = computeStudentStreak(stu.id);
+      if (streak >= 3) badges.push(`🔥 ${streak} Günlük Seri`);
+      const completedRepeats = (stu.mistakeReviews || []).filter(m => m.d1 || m.d7 || m.d21).length;
+      if (completedRepeats >= 1) badges.push(`🔁 Tekrar Sadakati (${completedRepeats})`);
+      const totalPages = state.logs
+        .filter(l => l.studentId === stu.id || l.username === stu.username)
+        .reduce((sum, l) => sum + (Number(l.bookPages) || 0), 0);
+      if (totalPages >= 50) badges.push(`📚 Okuma Dostu (${totalPages} sf)`);
+      const habitDoneCount = (stu.habitDays || []).filter(Boolean).length;
+      if (habitDoneCount >= 3) badges.push(`✅ Haftalık Söz (${habitDoneCount}/7 Gün)`);
+      return badges;
+    }
+
+    function renderPersonalMilestonesStrip() {
+      const strip = document.getElementById("personalMilestonesStrip");
+      if (!strip) return;
+      const targetStu = currentUser?.role === "student"
+        ? (state.students.find(s => s.id === currentUser.id) || currentUser)
+        : (currentUser?.role === "parent" ? getLinkedStudentForParent() : null);
+
+      if (!targetStu) {
+        strip.innerHTML = "";
+        return;
+      }
+      const badges = getPersonalBadgesForStudent(targetStu);
+      strip.innerHTML = badges.map(b => `<span class="personal-badge-pill">${escapeHtml(b)}</span>`).join("");
+    }
+
+    function renderFocusClockBadge() {
+      const badge = document.getElementById("focusTimerClockBadge");
+      if (!badge) return;
+      const mins = String(Math.floor(focusRemainingSeconds / 60)).padStart(2, "0");
+      const secs = String(focusRemainingSeconds % 60).padStart(2, "0");
+      badge.textContent = `⏱️ Odak: ${mins}:${secs}`;
+    }
+
+    function toggleFocusTimerPanel() {
+      document.getElementById("focusTimerPanel")?.classList.toggle("hidden");
+      renderFocusClockBadge();
+    }
+
+    function setFocusPresetMinutes(mins, btnEl) {
+      pauseFocusCountdown();
+      focusPresetMinutes = mins;
+      focusRemainingSeconds = mins * 60;
+      document.querySelectorAll("#focusTimerPanel .chip-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderFocusClockBadge();
+    }
+
+    function startFocusCountdown() {
+      if (focusTimerInterval) return;
+      focusTimerInterval = setInterval(() => {
+        if (focusRemainingSeconds > 0) {
+          focusRemainingSeconds--;
+          renderFocusClockBadge();
+        } else {
+          completeFocusCountdown(true);
+        }
+      }, 1000);
+    }
+
+    function pauseFocusCountdown() {
+      if (focusTimerInterval) {
+        clearInterval(focusTimerInterval);
+        focusTimerInterval = null;
+      }
+    }
+
+    function completeFocusCountdown(showMsg = true) {
+      pauseFocusCountdown();
+      if (currentUser?.role === "student") {
+        const stu = state.students.find(s => s.id === currentUser.id);
+        if (stu) {
+          stu.focusMinutesToday = getFocusMinutesToday(stu) + focusPresetMinutes;
+          stu.focusDate = todayStr(0);
+          saveState();
+          upsertCoachingToCloud(stu, ["studentGrowth"]);
+          updateStudentStats();
+          if (showMsg) showNotice(`${focusPresetMinutes} dakikalık odak seansı kaydedildi (Bugün toplam: ${stu.focusMinutesToday} dk).`);
+        }
+      }
+      focusRemainingSeconds = focusPresetMinutes * 60;
+      renderFocusClockBadge();
+    }
+
+    function computeStudentPeriodRankings(studentId) {
+      const targetStu = state.students.find(s => s.id === studentId);
+      const stuTrack = inferStudentTrack(targetStu);
+      const cohort = state.students.filter(s => inferStudentTrack(s) === stuTrack);
+
+      const periods = [
+        { key: "yesterday", label: "Dün", logs: getLogsInRange(1, 1) },
+        { key: "week", label: "Son 1 Hafta", logs: getLogsInRange(6, 0) },
+        { key: "month", label: "Son 1 Ay", logs: getLogsInRange(29, 0) }
+      ];
+      const out = {};
+      periods.forEach(p => {
+        const totals = cohort.map(s => ({
+          id: s.id,
+          total: p.logs.filter(l => l.studentId === s.id).reduce((sum, l) => sum + sumCounts(l.counts), 0)
+        })).sort((a, b) => b.total - a.total);
+        const rank = totals.findIndex(x => x.id === studentId) + 1;
+        out[p.key] = { rank: rank || cohort.length, totalStudents: cohort.length, label: p.label, track: stuTrack };
+      });
+      return out;
+    }
+
+    function getRewardSymbolsForStudent(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      const track = inferStudentTrack(stu);
+      const cohort = state.students.filter(s => inferStudentTrack(s) === track);
+      const weekLogs = getLogsInRange(6, 0);
+      const allTotals = cohort.map(s => ({
+        id: s.id,
+        total: weekLogs.filter(l => l.studentId === s.id).reduce((sum, l) => sum + sumCounts(l.counts), 0)
+      })).sort((a, b) => b.total - a.total);
+
+      const rankIndex = allTotals.findIndex(x => x.id === studentId);
+      const isTop10 = rankIndex >= 0 && rankIndex < 10 && (allTotals[rankIndex]?.total || 0) > 0;
+
+      const avgTotal = allTotals.length ? allTotals.reduce((a, b) => a + b.total, 0) / allTotals.length : 0;
+      const myTotal = allTotals[rankIndex]?.total || 0;
+      const weeklyTarget = getDailyTargetForTrack(track) * 7;
+      const isAboveAvgAndTarget = myTotal > avgTotal && myTotal >= weeklyTarget;
+
+      let symbols = "";
+      if (isTop10) symbols += '<span class="reward-symbol" title="İlk 10">🫰</span>';
+      if (isAboveAvgAndTarget) symbols += '<span class="reward-symbol" title="Ortalama ve Hedef Üstü">👏🌟</span>';
+      return { symbolsHtml: symbols, isTop10, isAboveAvgAndTarget, rankNum: rankIndex + 1 };
+    }
+
     function checkAndShowTop3Modal(studentId) {
       const ranks = computeStudentPeriodRankings(studentId);
       const topEntries = Object.values(ranks).filter(r => r.rank >= 1 && r.rank <= 3);
@@ -82,6 +217,8 @@
       document.getElementById("branchTeacherPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("systemStatusPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("schoolDashPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("monthlyApprovalPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("teacherActivityPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("termPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("linkStatusPanel")?.classList.toggle("hidden", !isTeacher);
@@ -149,7 +286,12 @@
       renderPhase4Student();
       await loadAttendanceFromCloud();
       renderAttendanceViews();
+      await loadTargetsFromCloud();
+      renderTargetBoxes();
+      if (isSuperAdmin) renderTargetProgramAdmin();
       if (isTeacher && state.activeTeacherTab === "att") renderAttendance();
+      checkKarneLink();
+      if (isSuperAdmin) loadMonthlyBatches().catch(e => console.error("karne onay", e));
       if (isTeacher) renderLinkStatusPanel();
       if (isSuperAdmin) renderSystemStatus();
       if (!isTeacher) setTimeout(() => maybeAskConsent(), 300);
@@ -395,6 +537,7 @@
       }
       renderStudentMistakeReviewsTable(freshStu);
       renderScoreSimulator(freshStu, "stuScoreSim");
+      try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
     }
 
     function saveStudentSelfGrowth() {
@@ -1674,6 +1817,7 @@
       const hwBox = document.getElementById("detailHomeworkBox");
       if (hwBox) hwBox.innerHTML = homeworkSummaryHtml(stu);
       renderScoreSimulator(stu, "detailScoreSim");
+      try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
       if (reflBox) reflBox.innerHTML = `<strong>🧠 Deneme Sonrası Öz-Analiz</strong><div style="margin-top:6px;">${reflectionInsightHtml(stu, true)}</div>`;
       wpWeekOffset.det = 0;
       renderWeeklyPlan(stu, "detailWeeklyPlanBox", "det", true);
@@ -3121,6 +3265,7 @@
       try { renderBadgeBoxes(); } catch (e) { console.error("badges", e); }
       try { renderPhase4Student(); } catch (e) { console.error("p4", e); }
       try { renderAttendanceViews(); } catch (e) { console.error("att", e); }
+      try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
 
       if (currentUser.role === "parent") {
         renderParentDashboard();

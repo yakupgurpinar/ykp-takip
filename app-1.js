@@ -3340,3 +3340,56 @@
       </div>`;
     }
 
+    // =========================================================
+    // SINIF BAZINDA DERS ÖĞRETMENİ (şube × ders → öğretmen)
+    // =========================================================
+    function lowerU(x) { return String(x || "").toLocaleLowerCase("tr-TR"); }
+
+    function classTeacherRows() {
+      if (!Array.isArray(state.classTeachers)) {
+        // Yerel/demo ya da ilk yükleme: öğretmen kayıtlarındaki ders × şube bilgisinden türet
+        const rows = [];
+        (state.teachers || []).forEach(t => (t.teachBranches || []).forEach(b => (t.subjects || []).forEach(s => {
+          if (!rows.some(r => r.branch === b && r.subject === s)) rows.push({ branch: b, subject: s, teacher_username: t.username });
+        })));
+        state.classTeachers = rows;
+      }
+      return state.classTeachers;
+    }
+    function teacherOf(branch, subject) {
+      return (classTeacherRows().find(r => r.branch === branch && r.subject === subject) || {}).teacher_username || "";
+    }
+    function myClassPairs() {
+      const u = lowerU(currentUser?.username);
+      return classTeacherRows().filter(r => lowerU(r.teacher_username) === u);
+    }
+    function mySubjectsList() {
+      if (!currentUser || currentUser.role !== "teacher") return [];
+      if (currentUser.superAdmin) return ALL_SUBJECTS;
+      return Array.from(new Set(myClassPairs().map(r => r.subject)));
+    }
+    function myTeachBranches() {
+      if (!currentUser || currentUser.role !== "teacher") return [];
+      return Array.from(new Set(myClassPairs().map(r => r.branch))).sort((a, b) => a.localeCompare(b, "tr"));
+    }
+    function canTeachIn(subject, branch) {
+      if (!currentUser || currentUser.role !== "teacher") return false;
+      if (currentUser.superAdmin) return true;
+      return myClassPairs().some(r => r.subject === subject && r.branch === branch);
+    }
+    function teachesHw(h) {
+      if (!currentUser || currentUser.role !== "teacher") return false;
+      if (currentUser.superAdmin) return true;
+      if (h.student_username) return canTeachIn(h.subject, state.students.find(s => s.username === h.student_username)?.branch);
+      if (h.branch) return canTeachIn(h.subject, h.branch);
+      return false;
+    }
+    function teachesHwAny(h) {
+      if (!currentUser || currentUser.role !== "teacher") return false;
+      return Boolean(currentUser.superAdmin || teachesHw(h) || hwAudience(h).some(s => canTeachIn(h.subject, s.branch)));
+    }
+    function hwCanCheckStudent(h, s) {
+      if (!currentUser || currentUser.role !== "teacher") return false;
+      return Boolean(currentUser.superAdmin || canTeachIn(h.subject, s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
+    }
+

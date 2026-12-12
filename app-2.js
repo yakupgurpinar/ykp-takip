@@ -1,56 +1,3 @@
-    // =========================================================
-    // SINIF BAZINDA DERS ÖĞRETMENİ (şube × ders → öğretmen)
-    // =========================================================
-    function lowerU(x) { return String(x || "").toLocaleLowerCase("tr-TR"); }
-
-    function classTeacherRows() {
-      if (!Array.isArray(state.classTeachers)) {
-        // Yerel/demo ya da ilk yükleme: öğretmen kayıtlarındaki ders × şube bilgisinden türet
-        const rows = [];
-        (state.teachers || []).forEach(t => (t.teachBranches || []).forEach(b => (t.subjects || []).forEach(s => {
-          if (!rows.some(r => r.branch === b && r.subject === s)) rows.push({ branch: b, subject: s, teacher_username: t.username });
-        })));
-        state.classTeachers = rows;
-      }
-      return state.classTeachers;
-    }
-    function teacherOf(branch, subject) {
-      return (classTeacherRows().find(r => r.branch === branch && r.subject === subject) || {}).teacher_username || "";
-    }
-    function myClassPairs() {
-      const u = lowerU(currentUser?.username);
-      return classTeacherRows().filter(r => lowerU(r.teacher_username) === u);
-    }
-    function mySubjectsList() {
-      if (!currentUser || currentUser.role !== "teacher") return [];
-      if (currentUser.superAdmin) return ALL_SUBJECTS;
-      return Array.from(new Set(myClassPairs().map(r => r.subject)));
-    }
-    function myTeachBranches() {
-      if (!currentUser || currentUser.role !== "teacher") return [];
-      return Array.from(new Set(myClassPairs().map(r => r.branch))).sort((a, b) => a.localeCompare(b, "tr"));
-    }
-    function canTeachIn(subject, branch) {
-      if (!currentUser || currentUser.role !== "teacher") return false;
-      if (currentUser.superAdmin) return true;
-      return myClassPairs().some(r => r.subject === subject && r.branch === branch);
-    }
-    function teachesHw(h) {
-      if (!currentUser || currentUser.role !== "teacher") return false;
-      if (currentUser.superAdmin) return true;
-      if (h.student_username) return canTeachIn(h.subject, state.students.find(s => s.username === h.student_username)?.branch);
-      if (h.branch) return canTeachIn(h.subject, h.branch);
-      return false;
-    }
-    function teachesHwAny(h) {
-      if (!currentUser || currentUser.role !== "teacher") return false;
-      return Boolean(currentUser.superAdmin || teachesHw(h) || hwAudience(h).some(s => canTeachIn(h.subject, s.branch)));
-    }
-    function hwCanCheckStudent(h, s) {
-      if (!currentUser || currentUser.role !== "teacher") return false;
-      return Boolean(currentUser.superAdmin || canTeachIn(h.subject, s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
-    }
-
     function syncLocalTeacherSummary() {
       (state.teachers || []).forEach(t => {
         const mine = classTeacherRows().filter(r => lowerU(r.teacher_username) === lowerU(t.username));
@@ -2429,6 +2376,555 @@
         if (currentUser?.role === "teacher" && state.activeTeacherTab === "att" && !state.attEditId && !(document.activeElement && /^att/.test(document.activeElement.className || document.activeElement.id || ""))) renderAttendance();
       }, 900);
     }
+    // =========================================================
+    // AYLIK VELİ KARNESİ (yazdırılabilir / PDF)
+    // =========================================================
+    const TR_MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    function ymOf(d) { return String(d).slice(0, 7); }
+    function ymAdd(ym, n) { const [y, m] = ym.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); }
+    function ymLabel(ym) { const [y, m] = ym.split("-").map(Number); return `${TR_MONTHS[m - 1]} ${y}`; }
+    function ymDays(ym) { const [y, m] = ym.split("-").map(Number); const n = new Date(Date.UTC(y, m, 0)).getUTCDate(); return [...Array(n)].map((_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`); }
+    function karneTarget() {
+      if (currentUser?.role === "parent") return getLinkedStudentForParent();
+      if (currentUser?.role === "student") return state.students.find(s => s.id === currentUser.id) || currentUser;
+      return null;
+    }
+    function monthStats(stu, ym) {
+      const track = inferStudentTrack(stu);
+      const goal = getDailyTargetForTrack(track);
+      const today = todayStr(0);
+      const days = ymDays(ym);
+      const counted = days.filter(d => d <= today);
+      const mine = l => l.studentId === stu.id || l.username === stu.username;
+      const logs = state.logs.filter(l => mine(l) && ymOf(l.date) === ym);
+      const dayTot = days.map(d => logs.filter(l => l.date === d).reduce((a, l) => a + sumCounts(l.counts), 0));
+      const subj = {};
+      logs.forEach(l => Object.entries(l.counts || {}).forEach(([k, v]) => { subj[k] = (subj[k] || 0) + (Number(v) || 0); }));
+      const total = dayTot.reduce((a, b) => a + b, 0);
+      const pages = logs.reduce((a, l) => a + (Number(l.bookPages) || 0), 0);
+      const exams = state.exams.filter(e => (e.studentId === stu.id || e.username === stu.username) && ymOf(e.date) === ym).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const hws = (state.bookHomeworks || []).filter(h => h.due_date && ymOf(h.due_date) === ym && inAudience(stu, h));
+      const hwRow = h => hwStatusRow(h, stu.username);
+      const hwDone = hws.filter(h => { const s = hwRow(h); return s?.teacher_status === "complete" || (!s?.teacher_status && s?.done); }).length;
+      const hwBad = hws.filter(h => ["partial", "missing"].includes(hwRow(h)?.teacher_status)).length;
+      const sess = new Map((state.attSessions || []).filter(s => ymOf(s.session_date) === ym).map(s => [s.id, s]));
+      const att = (state.attMarks || []).filter(m => m.student_username === stu.username && sess.has(m.session_id));
+      return {
+        track, goal, days, counted, dayTot, subj, total, pages, exams, hws, hwDone, hwBad,
+        activeDays: dayTot.filter(x => x > 0).length,
+        goalDays: dayTot.filter(x => x >= goal).length,
+        attN: att.length, attAbs: att.filter(m => m.status === "absent").length, attLate: att.filter(m => m.status === "late").length,
+        attRows: att.filter(m => m.status !== "present").map(m => ({ ...m, s: sess.get(m.session_id) })).sort((a, b) => String(a.s.session_date).localeCompare(String(b.s.session_date)))
+      };
+    }
+    function karneComment(stu, cur, prev) {
+      const good = [], grow = [];
+      const nd = Math.max(1, cur.counted.length);
+      if (cur.activeDays >= nd * 0.8) good.push(`Ayın ${cur.activeDays} gününde düzenli kayıt girdi; çalışma alışkanlığı oturmuş görünüyor.`);
+      else if (cur.activeDays <= nd * 0.5) grow.push(`Kayıt girilen gün sayısı (${cur.activeDays}/${nd}) düşük; her akşam kısa bir kontrol düzeni kurulabilir.`);
+      if (prev.total > 0 && cur.total >= prev.total * 1.1) good.push(`Soru sayısı önceki aya göre %${Math.round((cur.total - prev.total) / prev.total * 100)} arttı.`);
+      if (prev.total > 0 && cur.total <= prev.total * 0.85) grow.push(`Soru sayısı önceki aya göre %${Math.round((prev.total - cur.total) / prev.total * 100)} azaldı.`);
+      if (cur.hws.length && cur.hwDone === cur.hws.length) good.push(`Ayın ${cur.hws.length} ödevinin tamamını yaptı.`);
+      else if (cur.hws.length && cur.hwDone / cur.hws.length < 0.7) grow.push(`Ödevlerin %${Math.round(cur.hwDone / cur.hws.length * 100)}'i tamamlandı; yapılmayan ödevler birlikte takip edilmeli.`);
+      if (cur.exams.length >= 2 && Number(cur.exams[cur.exams.length - 1].net) > Number(cur.exams[0].net)) good.push(`Ay içindeki denemelerde net ${Number(cur.exams[0].net).toFixed(1)} → ${Number(cur.exams[cur.exams.length - 1].net).toFixed(1)} yükseldi.`);
+      if (cur.attAbs >= 3) grow.push(`${cur.attAbs} ders/etüde katılmadı.`);
+      const subs = Object.entries(cur.subj).filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1]);
+      if (subs.length >= 3) grow.push(`En az çalışılan ders: ${subs[0][0]} (${subs[0][1]} soru).`);
+      const weak = computeTopicWeakness(stu)[0];
+      const next = [];
+      next.push(`Günlük hedef: ${cur.goal} soru; ayın en az ${Math.min(nd, Math.max(cur.goalDays + 3, Math.round(nd * 0.6)))} gününde tutturmak.`);
+      if (weak) next.push(`Öncelikli konu: ${weak.topic} (${weak.subject}) — haftada 2 tekrar.`);
+      if (subs.length >= 3) next.push(`${subs[0][0]} dersine günde en az 15 soru ayırmak.`);
+      return { good: good.length ? good : ["Bu ay için belirgin bir güçlü yön çıkmadı; düzenli kayıt girildikçe değerlendirme zenginleşir."], grow: grow.length ? grow : ["Belirgin bir eksik görünmüyor; mevcut düzen korunmalı. 👏"], next };
+    }
+    function buildMonthlyReportHtml(stu, ym) {
+      const cur = monthStats(stu, ym);
+      const prev = monthStats(stu, ymAdd(ym, -1));
+      const nd = Math.max(1, cur.counted.length);
+      const kpi = (v, l, cls = "") => `<div class="sr-kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
+      const delta = (a, b) => b > 0 ? `<small class="${a >= b ? "km-up" : "km-down"}">${a >= b ? "▲" : "▼"} %${Math.abs(Math.round((a - b) / b * 100))}</small>` : "";
+      // takvim ısı haritası
+      const first = new Date(cur.days[0] + "T12:00:00").getDay();
+      const offset = (first + 6) % 7;
+      const maxD = Math.max(cur.goal, ...cur.dayTot, 1);
+      const cells = [...Array(offset)].map(() => `<div class="km-cal-cell km-empty"></div>`).concat(cur.days.map((d, i) => {
+        const v = cur.dayTot[i]; const future = d > todayStr(0);
+        const bg = future ? "#f8fafc" : (v >= cur.goal ? "#16a34a" : (v ? `rgba(37,99,235,${(0.15 + 0.6 * v / maxD).toFixed(2)})` : "#fee2e2"));
+        const fg = !future && (v >= cur.goal || v / maxD > 0.55) ? "#fff" : "#0f172a";
+        return `<div class="km-cal-cell" style="background:${bg}; color:${fg};"><span>${Number(d.slice(8))}</span><b>${future ? "" : (v || "·")}</b></div>`;
+      }));
+      const subjRows = Object.keys({ ...cur.subj, ...prev.subj }).filter(k => (cur.subj[k] || 0) + (prev.subj[k] || 0) > 0).sort((a, b) => (cur.subj[b] || 0) - (cur.subj[a] || 0));
+      const maxS = Math.max(1, ...subjRows.map(k => cur.subj[k] || 0));
+      const badges = computeStudentBadges(stu).filter(b => b.earned);
+      const weak = computeTopicWeakness(stu).slice(0, 4);
+      const covered = (state.curriculum || []).filter(r => r.branch === stu.branch && ymOf(r.covered_on) === ym).sort((a, b) => String(a.covered_on).localeCompare(String(b.covered_on)));
+      const cm = karneComment(stu, cur, prev);
+      const hwPct = cur.hws.length ? Math.round(cur.hwDone / cur.hws.length * 100) : null;
+      const attPct = cur.attN ? Math.round((cur.attN - cur.attAbs) / cur.attN * 100) : null;
+      const exAvg = cur.exams.length ? cur.exams.reduce((a, e) => a + Number(e.net || 0), 0) / cur.exams.length : null;
+      const exPrev = prev.exams.length ? prev.exams.reduce((a, e) => a + Number(e.net || 0), 0) / prev.exams.length : null;
+      const mentor = state.teachers.find(t => t.username === stu.mentorUsername);
+      return `
+        <div class="sr-head km-head">
+          <div class="sr-head-l">
+            <svg width="46" height="46" aria-hidden="true"><use href="#ygLogo"/></svg>
+            <div>
+              <div class="sr-eyebrow">Aylık Veli Karnesi</div>
+              <h1>${escapeHtml(stu.name)}</h1>
+              <div class="sr-meta">No: ${escapeHtml(stu.studentNo || "-")} • ${escapeHtml(stu.branch || "-")} • ${escapeHtml(trackShort(cur.track))}${mentor ? " • Mentör: " + escapeHtml(mentor.name) : ""}</div>
+            </div>
+          </div>
+          <div class="sr-head-r"><div style="font-size:18px;">${escapeHtml(ymLabel(ym))}</div><small>${ym === ymOf(todayStr(0)) ? `Ay devam ediyor (${nd}. gün)` : "Ay sonu karnesi"}<br>${escapeHtml(nowTrTimestamp())}</small></div>
+        </div>
+
+        <div class="sr-kpis km-kpis">
+          ${kpi(`${cur.total} ${delta(cur.total, prev.total)}`, `toplam soru • günlük ort. ${Math.round(cur.total / nd)}`)}
+          ${kpi(`${cur.goalDays}/${nd}`, `hedef (${cur.goal}) tutan gün`, cur.goalDays >= nd * 0.6 ? "sr-kpi-green" : (cur.goalDays < nd * 0.3 ? "sr-kpi-red" : ""))}
+          ${kpi(`${cur.activeDays}/${nd}`, "kayıt girilen gün", cur.activeDays >= nd * 0.8 ? "sr-kpi-green" : (cur.activeDays < nd * 0.5 ? "sr-kpi-red" : ""))}
+          ${kpi(hwPct === null ? "–" : `%${hwPct}`, `ödev (${cur.hwDone}/${cur.hws.length})`, hwPct === null ? "" : (hwPct >= 85 ? "sr-kpi-green" : (hwPct < 60 ? "sr-kpi-red" : "")))}
+          ${kpi(exAvg === null ? "–" : exAvg.toFixed(1), `deneme ort. net (${cur.exams.length})`)}
+          ${kpi(attPct === null ? "–" : `%${attPct}`, `devam (${cur.attAbs} yok)`, attPct === null ? "" : (attPct >= 95 ? "sr-kpi-green" : (attPct < 85 ? "sr-kpi-red" : "")))}
+        </div>
+
+        <section class="sr-section">
+          <h2><span class="sr-badge">1</span> Ayın Çalışma Takvimi</h2>
+          <div class="km-cal">${["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map(d => `<div class="km-cal-h">${d}</div>`).join("")}${cells.join("")}</div>
+          <div class="sr-foot">Yeşil: günlük hedef (${cur.goal}) tutturuldu • Mavi: çalışıldı, hedefin altında • Kırmızı: kayıt yok. ${cur.pages ? `Bu ay ${cur.pages} sayfa kitap okundu.` : ""}</div>
+        </section>
+
+        <div class="sr-two">
+          <section class="sr-section">
+            <h2><span class="sr-badge">2</span> Ders Ders Soru Dağılımı</h2>
+            ${subjRows.length ? `<div class="km-bars">${subjRows.map(k => `<div class="km-bar-row"><span class="km-bar-l">${escapeHtml(SUBJECT_SHORT[k] || k)}</span><span class="km-bar-t"><i style="width:${Math.round((cur.subj[k] || 0) / maxS * 100)}%"></i></span><b>${cur.subj[k] || 0}</b>${delta(cur.subj[k] || 0, prev.subj[k] || 0)}</div>`).join("")}</div><div class="sr-foot">▲▼ önceki aya (${escapeHtml(ymLabel(ymAdd(ym, -1)))}) göre değişim.</div>` : `<div class="sr-sub">Bu ay soru kaydı yok.</div>`}
+          </section>
+          <section class="sr-section">
+            <h2><span class="sr-badge">3</span> Denemeler</h2>
+            ${cur.exams.length ? `<table class="sr-table"><thead><tr><th>Tarih</th><th>Deneme</th><th>Net</th></tr></thead><tbody>${cur.exams.map(e => `<tr><td>${escapeHtml(formatShortDate(String(e.date).slice(0, 10)))}</td><td>${escapeHtml(e.name || "")}</td><td><b>${Number(e.net || 0).toFixed(2)}</b></td></tr>`).join("")}</tbody></table>
+              <div class="sr-foot">Ay ortalaması ${exAvg.toFixed(2)} net${exPrev !== null ? ` • önceki ay ${exPrev.toFixed(2)} (${exAvg >= exPrev ? "+" : ""}${(exAvg - exPrev).toFixed(2)})` : ""}</div>` : `<div class="sr-sub">Bu ay deneme kaydı yok.</div>`}
+          </section>
+        </div>
+
+        <div class="sr-two">
+          <section class="sr-section">
+            <h2><span class="sr-badge">4</span> Ödevler</h2>
+            ${cur.hws.length ? `<div class="km-hw"><span class="sr-chip sr-blue">${cur.hws.length} ödev</span> <span class="sr-chip" style="background:#dcfce7; color:#15803d;">✔ ${cur.hwDone} tamam</span> ${cur.hwBad ? `<span class="sr-chip sr-red">${cur.hwBad} eksik / yapılmadı</span>` : ""}</div>
+              ${(() => { const open = cur.hws.filter(h => { const s = hwStatusRow(h, stu.username); return !(s?.teacher_status === "complete" || (!s?.teacher_status && s?.done)); }); return open.length ? `<ul class="sr-list km-small">${open.slice(0, 6).map(h => `<li>${escapeHtml(h.subject)} • ${escapeHtml(h.title)} <span class="sr-sub">(${escapeHtml(formatShortDate(String(h.due_date)))})</span></li>`).join("")}${open.length > 6 ? `<li class="sr-sub">… ve ${open.length - 6} ödev daha</li>` : ""}</ul>` : `<div class="sr-ok" style="margin-top:6px;">✔ Tüm ödevler tamam</div>`; })()}` : `<div class="sr-sub">Bu ay teslim tarihli ödev yok.</div>`}
+          </section>
+          <section class="sr-section">
+            <h2><span class="sr-badge">5</span> Devam Durumu</h2>
+            ${cur.attN ? `<div class="km-hw"><span class="sr-chip sr-blue">${cur.attN} yoklama</span> ${cur.attAbs ? `<span class="sr-chip sr-red">✗ ${cur.attAbs} yok</span>` : `<span class="sr-chip" style="background:#dcfce7; color:#15803d;">devamsızlık yok</span>`} ${cur.attLate ? `<span class="sr-chip sr-amber">⏱ ${cur.attLate} geç</span>` : ""}</div>
+              ${cur.attRows.length ? `<ul class="sr-list km-small">${cur.attRows.slice(0, 6).map(r => `<li>${escapeHtml(formatShortDate(String(r.s.session_date).slice(0, 10)))} • ${escapeHtml(attSessionTitle(r.s))} — ${ATT_STATUS[r.status].label}</li>`).join("")}</ul>` : ""}` : `<div class="sr-sub">Bu ay yoklama kaydı yok.</div>`}
+          </section>
+        </div>
+
+        <div class="sr-two">
+          <section class="sr-section">
+            <h2><span class="sr-badge">6</span> Konu Eksikleri &amp; İşlenen Konular</h2>
+            ${weak.length ? `<div class="sr-sub" style="margin-bottom:3px;">Öncelikli tekrar edilecek konular:</div><ol class="sr-list km-small">${weak.map(w => `<li><b>${escapeHtml(w.topic)}</b> <span class="sr-sub">(${escapeHtml(w.subject)}) — ${w.wrong} yanlış</span></li>`).join("")}</ol>` : `<div class="sr-sub">Yanlış defterinde öncelikli konu yok.</div>`}
+            ${covered.length ? `<div class="sr-sub" style="margin:6px 0 3px;">Bu ay sınıfta işlenen konular:</div><div class="km-tags">${covered.map(r => `<span class="sr-chip sr-gray">${escapeHtml(SUBJECT_SHORT[r.subject] || r.subject)}: ${escapeHtml(r.topic)}</span>`).join(" ")}</div>` : ""}
+          </section>
+          <section class="sr-section">
+            <h2><span class="sr-badge">7</span> Rozetler</h2>
+            ${badges.length ? `<div class="km-tags">${badges.map(b => `<span class="km-badge">${b.icon} ${escapeHtml(b.title)}</span>`).join(" ")}</div>` : `<div class="sr-sub">Henüz kazanılmış rozet yok — 7 gün üst üste kayıt girmek "İstikrar" rozetini getirir.</div>`}
+          </section>
+        </div>
+
+        <section class="sr-section km-eval">
+          <h2><span class="sr-badge">8</span> Değerlendirme</h2>
+          <div class="km-eval-grid">
+            <div><h3>💪 Güçlü yönler</h3><ul>${cm.good.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+            <div><h3>🌱 Gelişim alanları</h3><ul>${cm.grow.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+            <div><h3>🎯 Gelecek ay hedefleri</h3><ul>${cm.next.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+          </div>
+          <div class="sr-sub" style="margin-top:6px;">Değerlendirme, ay içindeki kayıtlardan otomatik hazırlanmıştır. Öğretmen notu için aşağıdaki alanı kullanabilirsiniz.</div>
+          <div class="sr-notes"></div>
+        </section>
+        <div class="report-sign"><div>Öğretmen / Mentör</div><div>Veli</div></div>`;
+    }
+    function openMonthlyReport(studentId, ym) {
+      const stu = studentId ? state.students.find(s => s.id === studentId) : karneTarget();
+      if (!stu) return showNotice("Öğrenci bulunamadı.");
+      if (currentUser?.role === "student" && stu.id !== currentUser.id) return;
+      ym = /^\d{4}-\d{2}$/.test(ym || "") ? ym : ymOf(todayStr(0));
+      const months = [...Array(6)].map((_, i) => ymAdd(ymOf(todayStr(0)), -i));
+      if (!months.includes(ym)) months.push(ym);
+      document.getElementById("reportOverlay")?.remove();
+      const ov = document.createElement("div");
+      ov.id = "reportOverlay";
+      ov.className = "report-overlay";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-label", "Aylık veli karnesi");
+      ov.innerHTML = `
+        <div class="report-toolbar">
+          <select style="max-width:170px; margin:0;" onchange="openMonthlyReport('${escapeHtml(stu.id)}', this.value)">${months.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>${escapeHtml(ymLabel(m))}</option>`).join("")}</select>
+          <span style="color:#e2e8f0; font-size:12px; margin-right:auto; align-self:center;">PDF için yazdırma penceresinde “PDF olarak kaydet” seçin.</span>
+          <button type="button" class="primary" onclick="printParentMeetingReport()">🖨️ Yazdır / PDF</button>
+          <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
+        </div>
+        <div class="report-page sr-page km-page">${buildMonthlyReportHtml(stu, ym)}</div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener("click", e => { if (e.target === ov) closeParentMeetingReport(); });
+    }
+    function checkKarneLink() {
+      try {
+        const u = new URL(location.href);
+        const ym = u.searchParams.get("karne");
+        if (!ym || !currentUser) return;
+        u.searchParams.delete("karne");
+        history.replaceState(null, "", u.pathname + (u.search ? u.search : "") + u.hash);
+        if (currentUser.role === "parent" || currentUser.role === "student") setTimeout(() => openMonthlyReport(null, ym), 400);
+      } catch (_) {}
+    }
+
+    // ---------- Aylık karne gönderim onayı (Süper Admin) ----------
+    const mrState = { batches: [], preview: {}, open: "" };
+    function demoMonthlyMessage(stu, ym) {
+      const st = monthStats(stu, ym), nd = st.days.length;
+      return `📄 ${ymLabel(ym).split(" ")[0]} Ayı Karnesi — ${stu.name}\n\n📝 Toplam soru: ${st.total} (günlük ort. ${Math.round(st.total / nd)})\n🎯 Günlük hedef (${st.goal}) tutturulan gün: ${st.goalDays}/${nd}\n📅 Kayıt girilen gün: ${st.activeDays}/${nd}\n📋 Ödevler: ${st.hws.length ? `${st.hwDone}/${st.hws.length} tamam` : "bu ay ödev yok"}\n\nKarnenin tamamı — PDF olarak indirebilirsiniz:\n${location.origin}${location.pathname}?karne=${ym}`;
+    }
+    async function loadMonthlyBatches() {
+      if (!currentUser?.superAdmin) return;
+      if (usingCloudData()) {
+        const { data, error } = await supaClient.from("monthly_report_batches").select("*").order("month", { ascending: false }).limit(12);
+        if (!error) mrState.batches = data || [];
+      } else {
+        if (!state.mrDemo) state.mrDemo = [{ month: ymAdd(ymOf(todayStr(0)), -1) + "-01", status: "pending", recipients: state.students.length, prepared_at: new Date().toISOString() }];
+        mrState.batches = state.mrDemo;
+      }
+      renderMonthlyApproval();
+      const pend = mrState.batches.find(b => b.status === "pending");
+      if (pend) {
+        document.getElementById("monthlyApprovalPanel")?.setAttribute("open", "");
+        showNotice(`📄 ${ymLabel(ymOf(pend.month))} veli karneleri onayınızı bekliyor (Kullanıcı & Ayarlar › Aylık Karne Onayı).`);
+      }
+    }
+    async function loadMonthlyPreview(month) {
+      const ym = ymOf(month);
+      if (usingCloudData()) {
+        const { data, error } = await supaClient.rpc("monthly_report_preview", { p_month: month });
+        if (error) return alert(error.message);
+        mrState.preview[ym] = data || [];
+      } else {
+        mrState.preview[ym] = state.students.map(s => ({ username: s.username, full_name: s.name, branch: s.branch, parents: 1, message: demoMonthlyMessage(s, ym) }));
+      }
+      mrState.open = ym;
+      renderMonthlyApproval();
+    }
+    async function prepareMonthlyNow() {
+      const month = ymAdd(ymOf(todayStr(0)), -1) + "-01";
+      if (usingCloudData()) {
+        const { error } = await supaClient.rpc("monthly_report_prepare_now", { p_month: month });
+        if (error) return alert(error.message);
+      } else if (!state.mrDemo.some(b => b.month === month)) state.mrDemo.unshift({ month, status: "pending", recipients: state.students.length, prepared_at: new Date().toISOString() });
+      await loadMonthlyBatches();
+    }
+    async function decideMonthly(month, send) {
+      const b = mrState.batches.find(x => x.month === month);
+      if (!b) return;
+      const label = ymLabel(ymOf(month));
+      if (!confirm(send ? `${label} karnesi ${b.recipients} öğrencinin velisine Telegram / telefon bildirimiyle gönderilecek. Onaylıyor musunuz?` : `${label} karnesi velilere GÖNDERİLMEYECEK. Emin misiniz?`)) return;
+      if (usingCloudData()) {
+        const { data, error } = await supaClient.rpc("approve_monthly_report", { p_month: month, p_send: send });
+        if (error) return alert(error.message);
+        showNotice(send ? `✅ ${label} karnesi gönderildi (${data} mesaj).` : `${label} karnesi atlandı.`);
+      } else {
+        Object.assign(b, { status: send ? "sent" : "skipped", decided_by: currentUser.username, decided_at: new Date().toISOString(), sent_count: send ? b.recipients : null });
+        saveState();
+        showNotice(send ? `✅ ${label} karnesi gönderildi (demo).` : `${label} karnesi atlandı.`);
+      }
+      await loadMonthlyBatches();
+    }
+    function renderMonthlyApproval() {
+      const box = document.getElementById("monthlyApprovalBox");
+      if (!box || !currentUser?.superAdmin) return;
+      const prevMonth = ymAdd(ymOf(todayStr(0)), -1) + "-01";
+      const pending = mrState.batches.filter(b => b.status === "pending");
+      const hasPrev = mrState.batches.some(b => b.month === prevMonth);
+      const stName = { pending: ["⏳ Onay bekliyor", "pill-amber"], sent: ["✅ Gönderildi", "pill-green"], skipped: ["⏭️ Gönderilmedi", "pill-blue"] };
+      const pv = mrState.open ? mrState.preview[mrState.open] : null;
+      box.innerHTML = `
+        <small style="color:var(--muted); display:block; margin-bottom:8px;">Her ayın 1'inde geçen ayın karne mesajları hazırlanır ve size Telegram / telefon bildirimiyle haber verilir. Siz onaylamadan velilere hiçbir şey gitmez; onay bekledikçe her sabah hatırlatılır.</small>
+        ${pending.map(b => `<div class="mr-card">
+          <div><b>${escapeHtml(ymLabel(ymOf(b.month)))} karnesi</b> <span class="pill pill-amber">⏳ Onay bekliyor</span><div class="mr-meta">${b.recipients} öğrencinin velisine gidecek • hazırlandı: ${escapeHtml(fmtDT(b.prepared_at))}</div></div>
+          <div class="row-actions" style="margin:0;">
+            <button type="button" class="chip-btn" onclick="loadMonthlyPreview('${escapeHtml(b.month)}')">👁️ Mesajları önizle</button>
+            <button type="button" class="primary" onclick="decideMonthly('${escapeHtml(b.month)}', true)">✅ Onayla ve gönder</button>
+            <button type="button" onclick="decideMonthly('${escapeHtml(b.month)}', false)">⏭️ Bu ay gönderme</button>
+          </div>
+        </div>`).join("") || `<div class="ws-line good"><span class="ws-ico">✅</span><span>Onay bekleyen karne yok.</span></div>`}
+        ${!hasPrev ? `<div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="prepareMonthlyNow()">📄 ${escapeHtml(ymLabel(ymOf(prevMonth)))} karnesini şimdi hazırla</button></div>` : ""}
+        ${pv ? `<div class="mr-preview">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><b>${escapeHtml(ymLabel(mrState.open))} — ${pv.length} öğrenci</b><button type="button" class="link-btn" onclick="mrState.open=''; renderMonthlyApproval();">Önizlemeyi kapat</button></div>
+          ${pv.length ? pv.map((r, i) => { const stu = state.students.find(s => s.username === r.username); return `<details class="panel" style="margin-bottom:5px;" ${i === 0 ? "open" : ""}><summary>${escapeHtml(r.full_name)} <small>${escapeHtml(r.branch)} • ${r.parents} veli sohbeti</small></summary><div class="panel-body"><pre class="mr-msg">${escapeHtml(r.message || "")}</pre>${stu ? `<button type="button" class="chip-btn" onclick="openMonthlyReport('${escapeHtml(stu.id)}', '${escapeHtml(mrState.open)}')">📄 Karneyi aç</button>` : ""}</div></details>`; }).join("") : `<small style="color:var(--muted);">Telegram / telefon bildirimine bağlı veli yok; gönderilecek mesaj yok.</small>`}
+        </div>` : ""}
+        ${mrState.batches.filter(b => b.status !== "pending").length ? `<h4 style="margin:12px 0 4px;">Geçmiş</h4><div class="table-wrap"><table class="p3-table"><thead><tr><th>Ay</th><th>Durum</th><th>Veli</th><th>Gönderilen</th><th>Karar</th></tr></thead><tbody>
+          ${mrState.batches.filter(b => b.status !== "pending").map(b => `<tr><td>${escapeHtml(ymLabel(ymOf(b.month)))}</td><td><span class="pill ${stName[b.status][1]}">${stName[b.status][0]}</span></td><td>${b.recipients}</td><td>${b.sent_count ?? "–"}</td><td>${escapeHtml(teacherRec(b.decided_by)?.name || b.decided_by || "")} <small>${b.decided_at ? escapeHtml(fmtDT(b.decided_at)) : ""}</small></td></tr>`).join("")}
+        </tbody></table></div>` : ""}`;
+    }
+    // =========================================================
+    // HEDEF OKUL / ÜNİVERSİTE BÖLÜMÜ TAKİBİ
+    // =========================================================
+    const SCORE_TYPE_LABEL = { LGS: "LGS puanı", TYT: "TYT", SAY: "SAY", EA: "EA", SOZ: "SÖZ" };
+    // YKS yerleştirme puanı için yaklaşık katsayılar (Y-puan ≈ 100 + Σ katsayı × net [+ OBP])
+    const YKS_COEF = {
+      TYT: { "TYT Türkçe": 3.3, "TYT Sosyal": 3.4, "TYT Matematik": 3.3, "TYT Fen": 3.4 },
+      SAY: { "TYT Türkçe": 1.32, "TYT Sosyal": 1.36, "TYT Matematik": 1.32, "TYT Fen": 1.36, "AYT Matematik": 3.0, "AYT Fizik": 2.85, "AYT Kimya": 3.07, "AYT Biyoloji": 3.07 },
+      EA: { "TYT Türkçe": 1.32, "TYT Sosyal": 1.36, "TYT Matematik": 1.32, "TYT Fen": 1.36, "AYT Matematik": 3.0, "AYT Edebiyat-Sosyal": 3.0 },
+      SOZ: { "TYT Türkçe": 1.32, "TYT Sosyal": 1.36, "TYT Matematik": 1.32, "TYT Fen": 1.36, "AYT Edebiyat-Sosyal": 6.0 }
+    };
+    function tgtState() {
+      state.targetPrograms = state.targetPrograms || [];
+      state.studentTargets = state.studentTargets || [];
+      return state;
+    }
+    async function loadTargetsFromCloud() {
+      tgtState();
+      if (!usingCloudData() || !currentUser) { ensureLocalTargets(); return; }
+      try {
+        const [p, t] = await Promise.all([
+          supaClient.from("target_programs").select("*").order("base_score", { ascending: false }).limit(5000),
+          supaClient.from("student_targets").select("*").limit(5000)
+        ]);
+        if (!p.error) state.targetPrograms = p.data || [];
+        if (!t.error) state.studentTargets = t.data || [];
+        saveState();
+      } catch (err) { console.error("targets", err); }
+    }
+    function ensureLocalTargets() {
+      if (!p4LocalDemo() || state.tgtSeeded) return;
+      state.tgtSeeded = true;
+      const add = (track, name, city, score_type, base_score, percentile) => state.targetPrograms.push({ id: newUuid(), track, name, city, score_type, base_score, percentile, year: 2026, quota: null, note: "Demo — örnek değer", created_at: new Date().toISOString() });
+      add("LGS", "Örnek Fen Lisesi", "Ankara", "LGS", 480, 1.2);
+      add("LGS", "Örnek Anadolu Lisesi", "Ankara", "LGS", 440, 6.5);
+      add("LGS", "Örnek Sosyal Bilimler Lisesi", "İstanbul", "LGS", 455, 3.8);
+      add("YKS", "Örnek Üniversitesi — Tıp", "İzmir", "SAY", 520, 0.5);
+      add("YKS", "Örnek Üniversitesi — Bilgisayar Mühendisliği", "Ankara", "SAY", 470, 4);
+      add("YKS", "Örnek Üniversitesi — Hukuk", "İstanbul", "EA", 455, 2.5);
+      const ahmet = state.students.find(s => s.username === "ahmet");
+      if (ahmet) state.studentTargets.push({ student_username: "ahmet", program_ids: [state.targetPrograms[0].id, state.targetPrograms[1].id], diploma: null, updated_at: new Date().toISOString() });
+    }
+    function myTargetRow(stu) { return (state.studentTargets || []).find(t => t.student_username === stu?.username) || null; }
+    function programById(id) { return (state.targetPrograms || []).find(p => p.id === id) || null; }
+    function avgSubjectNets(stu, type, n = 3) {
+      const ex = studentExamsSorted(stu).filter(e => (e.examType || (inferStudentTrack(stu) === "LGS" ? "LGS" : "TYT")) === type).slice(0, n);
+      const out = {};
+      ex.forEach(e => Object.entries(e.subjects || {}).forEach(([k, v]) => { const x = Number(v?.net); if (!Number.isNaN(x)) (out[k] = out[k] || []).push(x); }));
+      Object.keys(out).forEach(k => { out[k] = out[k].reduce((a, b) => a + b, 0) / out[k].length; });
+      return { nets: out, n: ex.length };
+    }
+    function targetDefs(scoreType) {
+      if (scoreType === "LGS") return LGS_EXAM_SUBJECTS.map(s => ({ ...s, coef: SIM_COEF.LGS[s.key] || 1 }));
+      const c = YKS_COEF[scoreType] || YKS_COEF.TYT;
+      return [...TYT_EXAM_SUBJECTS, ...AYT_EXAM_SUBJECTS].filter(s => c[s.key]).map(s => ({ ...s, coef: c[s.key] }));
+    }
+    function targetScoreOf(scoreType, defs, nets, obp) {
+      if (scoreType === "LGS") return simScore("LGS", defs, nets);
+      const raw = 100 + defs.reduce((a, d) => a + d.coef * Math.min(d.max, Number(nets[d.key]) || 0), 0);
+      return Math.min(560, raw + (obp || 0));
+    }
+    function targetAnalysis(stu, prog) {
+      const defs = targetDefs(prog.score_type);
+      let nets = {}, examN = 0, missing = [];
+      if (prog.score_type === "LGS") {
+        const a = avgSubjectNets(stu, "LGS"); nets = a.nets; examN = a.n;
+      } else {
+        const t = avgSubjectNets(stu, "TYT"), y = avgSubjectNets(stu, "AYT");
+        nets = { ...t.nets, ...y.nets }; examN = t.n + y.n;
+        if (!t.n) missing.push("TYT");
+        if (prog.score_type !== "TYT" && !y.n) missing.push("AYT");
+      }
+      const row = myTargetRow(stu);
+      const obp = prog.score_type === "LGS" || !row?.diploma ? 0 : Number(row.diploma) * 5 * 0.12;
+      const score = targetScoreOf(prog.score_type, defs, nets, obp);
+      const target = Number(prog.base_score);
+      const gap = target - score;
+      const plan = [];
+      let reach = gap <= 0;
+      if (gap > 0) {
+        const work = { ...nets };
+        const order = defs.slice().sort((a, b) => b.coef - a.coef || (b.max - (work[b.key] || 0)) - (a.max - (work[a.key] || 0)));
+        let guard = 0;
+        while (targetScoreOf(prog.score_type, defs, work, obp) < target && guard++ < 4000) {
+          // katsayısı yüksek derslerden, her derse en çok %70 doluluğa kadar sırayla ekle; sonra tam nete kadar
+          const d = order.find(x => (work[x.key] || 0) + 0.25 <= x.max * 0.85) || order.find(x => (work[x.key] || 0) + 0.25 <= x.max);
+          if (!d) break;
+          work[d.key] = (work[d.key] || 0) + 0.25;
+        }
+        reach = targetScoreOf(prog.score_type, defs, work, obp) >= target;
+        defs.forEach(d => { const plus = Math.round(((work[d.key] || 0) - (nets[d.key] || 0)) * 4) / 4; if (plus > 0) plan.push({ key: d.key, from: nets[d.key] || 0, to: work[d.key], plus }); });
+      }
+      const totalPlus = plan.reduce((a, p) => a + p.plus, 0);
+      const level = gap <= 0 ? "ok" : (gap <= 20 ? "near" : (reach ? "far" : "out"));
+      return { defs, nets, score, target, gap, plan, totalPlus, reach, level, examN, missing, obp };
+    }
+    const TGT_LEVEL = { ok: ["✅ Ulaşıyor", "pill-green"], near: ["🟡 Çok yakın", "pill-amber"], far: ["🔵 Çalışmayla ulaşılabilir", "pill-blue"], out: ["🔴 Şu an çok uzak", "pill-red"] };
+    function targetCardHtml(stu, prog, canEdit) {
+      const a = targetAnalysis(stu, prog);
+      const pct = Math.max(3, Math.min(100, Math.round(a.score / a.target * 100)));
+      const short = k => (SUBJECT_SHORT[k] || k).replace(/^TYT /, "TYT ").replace(/^AYT /, "AYT ");
+      return `<div class="tg-card tg-${a.level}">
+        <div class="tg-head">
+          <div><b>${escapeHtml(prog.name)}</b><div class="tg-meta">${escapeHtml(prog.city || "")}${prog.city ? " • " : ""}${escapeHtml(SCORE_TYPE_LABEL[prog.score_type] || prog.score_type)} taban <b>${Number(prog.base_score).toFixed(2)}</b>${prog.percentile ? (prog.track === "LGS" ? ` • %${Number(prog.percentile)} dilim` : ` • başarı sırası ${Number(prog.percentile).toLocaleString("tr-TR")}`) : ""}${prog.year ? ` • ${prog.year}` : ""}</div></div>
+          <div style="display:flex; gap:6px; align-items:center;"><span class="pill ${TGT_LEVEL[a.level][1]}">${TGT_LEVEL[a.level][0]}</span>${canEdit ? `<button type="button" class="link-btn" title="Hedeften çıkar" onclick="removeTarget('${escapeHtml(stu.username)}', '${escapeHtml(prog.id)}')">✕</button>` : ""}</div>
+        </div>
+        ${a.examN ? `<div class="tg-bar"><i style="width:${pct}%"></i><span>Tahmini ${a.score.toFixed(1)} / ${a.target.toFixed(1)}</span></div>
+          <div class="tg-gap">${a.gap <= 0 ? `Son denemelere göre taban puanın <b>${Math.abs(a.gap).toFixed(1)} puan üzerinde</b>. Bu düzeyi korumak hedef! 👏` : `Hedefe <b>${a.gap.toFixed(1)} puan</b> var${a.reach ? ` — yaklaşık <b>+${a.totalPlus.toFixed(2)} net</b> gerekiyor.` : ". Tüm derslerde neredeyse tam net gerekiyor; ara hedef belirlemek iyi olur."}`}</div>
+          ${a.plan.length && a.reach ? `<div class="tg-plan">${a.plan.map(p => `<span class="tg-chip"><b>${escapeHtml(short(p.key))}</b> ${p.from.toFixed(1)} → ${p.to.toFixed(1)} <em>+${p.plus}</em></span>`).join("")}</div>` : ""}
+          ${a.missing.length ? `<div class="tg-meta" style="margin-top:4px;">⚠️ ${a.missing.join(" ve ")} denemesi kaydı yok; tahmin eksik veriyle yapıldı.</div>` : ""}`
+        : `<div class="tg-meta" style="margin-top:6px;">Henüz ${prog.score_type === "LGS" ? "LGS" : "TYT/AYT"} denemesi yok; ilk deneme girildiğinde hedefe uzaklık burada hesaplanır.</div>`}
+      </div>`;
+    }
+    function targetsBoxHtml(stu, canEdit) {
+      tgtState();
+      const track = inferStudentTrack(stu);
+      if (!["LGS", "YKS"].includes(track)) return `<small style="color:var(--muted);">Hedef okul takibi LGS (8. sınıf) ve YKS (12. sınıf / mezun) öğrencileri içindir.</small>`;
+      const row = myTargetRow(stu);
+      const ids = row?.program_ids || [];
+      const progs = ids.map(programById).filter(Boolean);
+      const field = track === "YKS" ? inferStudentFieldType(stu) : "LGS";
+      const options = (state.targetPrograms || []).filter(p => p.track === track && !ids.includes(p.id))
+        .sort((a, b) => (track === "YKS" ? Number(b.score_type === field) - Number(a.score_type === field) : 0) || Number(b.base_score) - Number(a.base_score));
+      const listId = "tgList_" + stu.username.replace(/[^a-z0-9_]/gi, "");
+      return `
+        <div class="tg-title"><b>🎯 Hedef ${track === "LGS" ? "Liselerim" : "Bölümlerim"}</b> <small>en çok 3 hedef • tahmin son 3 denemeye göre</small></div>
+        ${progs.length ? progs.map(p => targetCardHtml(stu, p, canEdit)).join("") : `<small style="color:var(--muted); display:block; margin-bottom:6px;">${canEdit ? `Hedef ${track === "LGS" ? "liseni" : "bölümünü"} seç; hangi derste kaç net artırman gerektiğini gösterelim.` : "Henüz hedef seçilmedi."}</small>`}
+        ${canEdit && progs.length < 3 ? (options.length ? `<div class="row-actions" style="margin-top:6px;">
+            <input id="${listId}_in" list="${listId}" placeholder="${track === "LGS" ? "Lise ara (ör. Fen Lisesi, şehir)" : "Üniversite / bölüm ara"}" style="max-width:360px; margin:0;" />
+            <datalist id="${listId}">${options.map(p => `<option value="${escapeHtml(p.name)}${p.city ? " — " + escapeHtml(p.city) : ""} (${escapeHtml(SCORE_TYPE_LABEL[p.score_type])} ${Number(p.base_score).toFixed(1)})"></option>`).join("")}</datalist>
+            <button type="button" class="chip-btn" onclick="addTargetFromInput('${escapeHtml(stu.username)}', '${listId}_in')">+ Hedef ekle</button>
+          </div>` : `<small style="color:var(--muted);">Okul/bölüm listesi henüz girilmedi; Süper Admin "Hedef Okul & Bölüm Listesi"nden ekleyebilir.</small>`) : ""}
+        ${canEdit && track === "YKS" ? `<div class="row-actions" style="margin-top:6px;"><label style="margin:0; display:flex; gap:6px; align-items:center;">Diploma notu (OBP için, isteğe bağlı) <input type="number" min="50" max="100" step="0.01" value="${row?.diploma ?? ""}" style="width:100px; margin:0;" onchange="saveTargetDiploma('${escapeHtml(stu.username)}', this.value)" /></label></div>` : ""}
+        <small style="color:var(--muted); display:block; margin-top:6px;">Tahmin yaklaşık katsayılarla yapılır${track === "YKS" ? "; SÖZ puanı için Sosyal-2 testi uygulamada olmadığından Edebiyat-Sosyal neti iki kat sayılır" : ""}. Kesin taban puanları her yıl değişir; güncel tercih kılavuzundan kontrol edin.</small>`;
+    }
+    async function saveStudentTargets(username, ids, diploma) {
+      const row = myTargetRow({ username }) || { student_username: username, program_ids: [], diploma: null };
+      const next = { student_username: username, program_ids: ids ?? row.program_ids, diploma: diploma === undefined ? row.diploma : diploma, updated_at: new Date().toISOString() };
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("student_targets").upsert(next, { onConflict: "student_username" });
+        if (error) { alert(error.message); return false; }
+      }
+      state.studentTargets = (state.studentTargets || []).filter(t => t.student_username !== username).concat(next);
+      saveState();
+      renderTargetBoxes();
+      return true;
+    }
+    async function addTargetFromInput(username, inputId) {
+      const val = document.getElementById(inputId)?.value.trim();
+      if (!val) return;
+      const stu = state.students.find(s => s.username === username);
+      const track = inferStudentTrack(stu);
+      const prog = (state.targetPrograms || []).find(p => p.track === track && val.startsWith(p.name) && (!p.city || val.includes(p.city)))
+        || (state.targetPrograms || []).find(p => p.track === track && p.name.toLocaleLowerCase("tr-TR").includes(val.toLocaleLowerCase("tr-TR")));
+      if (!prog) return alert("Listeden bir okul/bölüm seçin.");
+      const ids = (myTargetRow(stu)?.program_ids || []).filter(x => x !== prog.id);
+      if (ids.length >= 3) return alert("En çok 3 hedef seçebilirsiniz.");
+      if (await saveStudentTargets(username, [...ids, prog.id])) showNotice(`🎯 ${prog.name} hedeflerine eklendi.`);
+    }
+    async function removeTarget(username, id) {
+      const ids = (myTargetRow({ username })?.program_ids || []).filter(x => x !== id);
+      await saveStudentTargets(username, ids);
+    }
+    async function saveTargetDiploma(username, v) {
+      const n = v === "" ? null : Math.max(50, Math.min(100, Number(v)));
+      await saveStudentTargets(username, undefined, Number.isFinite(n) ? n : null);
+    }
+    function canEditTargetsFor(stu) {
+      if (currentUser?.role === "student") return stu.id === currentUser.id;
+      if (currentUser?.role === "teacher") return Boolean(currentUser.superAdmin) || lowerU(stu.mentorUsername) === lowerU(currentUser.username);
+      return false;
+    }
+    function renderTargetBoxes() {
+      const sb = document.getElementById("stuTargetBox");
+      if (sb && currentUser?.role === "student") { const stu = state.students.find(s => s.id === currentUser.id) || currentUser; sb.innerHTML = targetsBoxHtml(stu, true); }
+      const pb = document.getElementById("parentTargetBox");
+      if (pb && currentUser?.role === "parent") { const stu = getLinkedStudentForParent(); pb.innerHTML = stu ? targetsBoxHtml(stu, false) : ""; }
+      const db = document.getElementById("detailTargetBox");
+      if (db && currentUser?.role === "teacher" && typeof detailTargetStudentId !== "undefined" && detailTargetStudentId) {
+        const stu = state.students.find(s => s.id === detailTargetStudentId);
+        db.innerHTML = stu ? targetsBoxHtml(stu, canEditTargetsFor(stu)) : "";
+      }
+    }
+
+    // ---------- Süper Admin: okul / bölüm listesi ----------
+    function renderTargetProgramAdmin() {
+      const box = document.getElementById("targetProgramBox");
+      if (!box || !currentUser?.superAdmin) return;
+      tgtState();
+      const tr = state.tpTrack === "YKS" ? "YKS" : "LGS";
+      const q = (state.tpQuery || "").toLocaleLowerCase("tr-TR");
+      const list = state.targetPrograms.filter(p => p.track === tr && (!q || `${p.name} ${p.city}`.toLocaleLowerCase("tr-TR").includes(q)));
+      const used = id => (state.studentTargets || []).filter(t => (t.program_ids || []).includes(id)).length;
+      box.innerHTML = `
+        <div class="row-actions">
+          ${["LGS", "YKS"].map(t => `<button type="button" class="chip-btn ${t === tr ? "active" : ""}" onclick="state.tpTrack='${t}'; renderTargetProgramAdmin();">${t === "LGS" ? "🏫 Liseler (LGS)" : "🎓 Üniversite bölümleri (YKS)"}</button>`).join("")}
+          <input placeholder="Ara…" value="${escapeHtml(state.tpQuery || "")}" style="max-width:200px; margin:0;" oninput="state.tpQuery=this.value; clearTimeout(window.__tpT); window.__tpT=setTimeout(renderTargetProgramAdmin, 300);" />
+        </div>
+        <div class="sub-panel">
+          <h4 style="margin:0 0 6px;">+ ${tr === "LGS" ? "Lise" : "Bölüm"} ekle</h4>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+            <div style="grid-column: span 2;"><label>${tr === "LGS" ? "Lise adı" : "Üniversite — Bölüm"}</label><input id="tpName" placeholder="${tr === "LGS" ? "ör. Ankara Fen Lisesi" : "ör. Ankara Üniversitesi — Hukuk"}" /></div>
+            <div><label>Şehir</label><input id="tpCity" /></div>
+            ${tr === "YKS" ? `<div><label>Puan türü</label><select id="tpType"><option>SAY</option><option>EA</option><option value="SOZ">SÖZ</option><option>TYT</option></select></div>` : ""}
+            <div><label>Taban puan</label><input id="tpScore" type="number" step="0.001" min="100" max="560" /></div>
+            <div><label>Yüzdelik / başarı sırası (ops.)</label><input id="tpPct" type="number" step="0.001" min="0" /></div>
+            <div><label>Yıl</label><input id="tpYear" type="number" value="${new Date().getFullYear() - 1}" /></div>
+          </div>
+          <div class="row-actions"><button type="button" class="primary" onclick="saveTargetProgram()">Ekle</button></div>
+          <details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700;">📋 Toplu ekle (Excel'den kopyala-yapıştır)</summary>
+            <small style="color:var(--muted); display:block; margin:6px 0;">Her satıra bir ${tr === "LGS" ? "lise" : "bölüm"}: <code>${tr === "LGS" ? "Ad ; Şehir ; Taban puan ; Yüzdelik" : "Ad ; Şehir ; Puan türü (SAY/EA/SOZ/TYT) ; Taban puan ; Başarı sırası"}</code> — sekme ya da noktalı virgülle ayrılabilir.</small>
+            <textarea id="tpBulk" rows="5" placeholder="${tr === "LGS" ? "Ankara Fen Lisesi;Ankara;485,5;0,35" : "Ankara Üniversitesi — Hukuk;Ankara;EA;455,2;12500"}"></textarea>
+            <div class="row-actions"><button type="button" class="chip-btn" onclick="bulkAddTargetPrograms()">Toplu ekle</button></div>
+          </details>
+        </div>
+        <div class="table-wrap"><table class="p3-table"><thead><tr><th>Ad</th><th>Şehir</th><th>Tür</th><th>Taban</th><th>${tr === "LGS" ? "Yüzdelik" : "Başarı sırası"}</th><th>Yıl</th><th>Hedefleyen</th><th></th></tr></thead><tbody>
+          ${list.map(p => `<tr><td><b>${escapeHtml(p.name)}</b></td><td>${escapeHtml(p.city || "")}</td><td>${escapeHtml(SCORE_TYPE_LABEL[p.score_type])}</td><td>${Number(p.base_score).toFixed(2)}</td><td>${p.percentile ?? "–"}</td><td>${p.year ?? "–"}</td><td>${used(p.id)}</td><td><button type="button" class="link-btn" style="color:#b91c1c;" onclick="deleteTargetProgram('${escapeHtml(p.id)}')">Sil</button></td></tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted);">Liste boş. Güncel taban puanlarını tercih kılavuzundan ekleyin.</td></tr>`}
+        </tbody></table></div>`;
+    }
+    function parseTrNum(v) { const s = String(v ?? "").trim().replace(/\s/g, ""); if (!s) return null; const n = Number(s.includes(",") && !s.includes(".") ? s.replace(",", ".") : s.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(n) ? n : null; }
+    async function insertTargetPrograms(rows) {
+      if (!rows.length) return;
+      const full = rows.map(r => ({ id: newUuid(), year: null, quota: null, note: "", created_by: currentUser.username || "", ...r }));
+      if (usingCloudData()) { const { error } = await supaClient.from("target_programs").insert(full); if (error) return alert(error.message); }
+      state.targetPrograms = state.targetPrograms.concat(full.map(r => ({ ...r, created_at: new Date().toISOString() })));
+      saveState(); renderTargetProgramAdmin();
+      showNotice(`🎯 ${full.length} kayıt eklendi.`);
+    }
+    async function saveTargetProgram() {
+      const tr = state.tpTrack === "YKS" ? "YKS" : "LGS";
+      const v = id => document.getElementById(id)?.value.trim() || "";
+      const name = v("tpName"), score = parseTrNum(v("tpScore"));
+      if (!name || !score || score < 100 || score > 560) return alert("Ad ve geçerli bir taban puan (100–560) girin.");
+      await insertTargetPrograms([{ track: tr, name: name.slice(0, 160), city: v("tpCity").slice(0, 60), score_type: tr === "LGS" ? "LGS" : (v("tpType") || "SAY"), base_score: score, percentile: parseTrNum(v("tpPct")), year: parseTrNum(v("tpYear")) }]);
+    }
+    async function bulkAddTargetPrograms() {
+      const tr = state.tpTrack === "YKS" ? "YKS" : "LGS";
+      const lines = (document.getElementById("tpBulk")?.value || "").split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const rows = [], bad = [];
+      lines.forEach((l, i) => {
+        const c = l.split(/\t|;/).map(x => x.trim());
+        const r = tr === "LGS"
+          ? { track: "LGS", name: c[0], city: c[1] || "", score_type: "LGS", base_score: parseTrNum(c[2]), percentile: parseTrNum(c[3]) }
+          : { track: "YKS", name: c[0], city: c[1] || "", score_type: (c[2] || "").toUpperCase().replace("SÖZ", "SOZ"), base_score: parseTrNum(c[3]), percentile: parseTrNum(c[4]) };
+        if (!r.name || !r.base_score || r.base_score < 100 || r.base_score > 560 || !["LGS", "TYT", "SAY", "EA", "SOZ"].includes(r.score_type)) bad.push(i + 1); else rows.push({ ...r, year: new Date().getFullYear() - 1 });
+      });
+      if (bad.length) alert(`Şu satırlar okunamadı ve atlandı: ${bad.join(", ")}`);
+      await insertTargetPrograms(rows);
+    }
+    async function deleteTargetProgram(id) {
+      const p = programById(id);
+      if (!p || !confirm(`${p.name} listeden silinsin mi? Bunu hedefleyen öğrencilerin hedefinden de çıkar.`)) return;
+      if (usingCloudData()) { const { error } = await supaClient.from("target_programs").delete().eq("id", id); if (error) return alert(error.message); }
+      state.targetPrograms = state.targetPrograms.filter(x => x.id !== id);
+      saveState(); renderTargetProgramAdmin(); renderTargetBoxes();
+    }
+    let tgtTimer = null;
+    function debouncedTgt() {
+      clearTimeout(tgtTimer);
+      tgtTimer = setTimeout(async () => {
+        await loadTargetsFromCloud();
+        if (!(document.activeElement && /^tg|^tp/.test(document.activeElement.id || ""))) { renderTargetBoxes(); if (currentUser?.superAdmin) renderTargetProgramAdmin(); }
+      }, 900);
+    }
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -2822,414 +3318,5 @@
         hour: "2-digit",
         minute: "2-digit"
       });
-    }
-
-    function nowTrClockOnly() {
-      return new Date().toLocaleTimeString("tr-TR", {
-        timeZone: "Europe/Istanbul",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-    }
-
-    function updateLastSyncClock(labelPrefix = "Son Eşitleme") {
-      const el = document.getElementById("lastSyncBadge");
-      if (el) el.textContent = `${labelPrefix}: ${nowTrClockOnly()}`;
-    }
-
-    // =========================================================
-    // NET / PUAN HESAPLAMA
-    // =========================================================
-    function calcNet(correct, wrong, track = "LGS") {
-      const c = Math.max(0, Number(correct) || 0);
-      const w = Math.max(0, Number(wrong) || 0);
-      const divisor = isYksFam(track) ? 4 : 3;
-      return Number(Math.max(0, c - w / divisor).toFixed(2));
-    }
-
-    function calcEstimatedScoreFromNet(totalNet, track = "LGS", examType = "LGS", maxQuestionsOverride = null) {
-      const net = Math.max(0, Number(totalNet) || 0);
-      if (isYksFam(track)) {
-        const maxQ = maxQuestionsOverride || (examType === "AYT" ? 80 : 120);
-        const clamped = Math.min(maxQ, net);
-        return Number(Math.min(500, Math.max(100, 150 + (clamped / maxQ) * 350)).toFixed(2));
-      }
-      const clampedNet = Math.min(90, net);
-      return Number(Math.min(500, Math.max(100, 200 + (clampedNet / 90) * 300)).toFixed(2));
-    }
-
-    function buildExamPayload(student, examName, examDate, subjectMap, explicitScore = null, errorTag = "Genel Değerlendirme", topicNote = "", examType = null, fieldType = null) {
-      const track = inferStudentTrack(student);
-      const resolvedField = track === "YKS" ? (fieldType || inferStudentFieldType(student)) : "LGS";
-      const resolvedExamType = isYksFam(track) ? (examType === "AYT" ? "AYT" : "TYT") : "LGS";
-      const subDefs = getExamSubjectsForConfig(track, resolvedExamType, resolvedField);
-
-      const details = {};
-      let totalCorrect = 0;
-      let totalWrong = 0;
-      let totalNet = 0;
-      let maxQuestionsSum = 0;
-
-      subDefs.forEach(s => {
-        maxQuestionsSum += s.max;
-        const raw = subjectMap[s.key] || { correct: 0, wrong: 0 };
-        const correct = Math.max(0, Math.min(s.max, parseInt(raw.correct, 10) || 0));
-        const wrong = Math.max(0, Math.min(s.max, parseInt(raw.wrong, 10) || 0));
-        const net = calcNet(correct, wrong, track);
-        details[s.key] = { correct, wrong, net };
-        totalCorrect += correct;
-        totalWrong += wrong;
-        totalNet = Number((totalNet + net).toFixed(2));
-      });
-
-      const score = explicitScore !== null && !Number.isNaN(Number(explicitScore))
-        ? Number(Number(explicitScore).toFixed(3))
-        : calcEstimatedScoreFromNet(totalNet, track, resolvedExamType, maxQuestionsSum);
-
-      return {
-        studentId: student.id,
-        studentNo: String(student.studentNo),
-        username: student.username,
-        studentName: student.name,
-        branch: student.branch,
-        track,
-        fieldType: resolvedField,
-        examType: resolvedExamType,
-        name: examName,
-        date: examDate,
-        errorTag: errorTag || "Genel Değerlendirme",
-        topicNote: topicNote || "",
-        subjects: details,
-        correct: totalCorrect,
-        wrong: totalWrong,
-        net: totalNet,
-        score
-      };
-    }
-
-    function recomputeInstitutionRanks() {
-      const groups = new Map();
-      state.exams.forEach(ex => {
-        const stu = state.students.find(s => s.id === ex.studentId || s.username === ex.username);
-        const track = ex.track || inferStudentTrack(stu);
-        ex.track = track;
-        ex.fieldType = ex.fieldType || inferStudentFieldType(stu);
-        ex.examType = ex.examType || (isYksFam(track) ? "TYT" : "LGS");
-        const groupScope = ex.examType === "AYT" ? `${track}__AYT__${ex.fieldType}` : `${track}__${ex.examType}`;
-        const key = `${groupScope}__${ex.name}__${ex.date}`;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(ex);
-      });
-
-      groups.forEach(list => {
-        const sorted = [...list].sort((a, b) => b.net - a.net || b.score - a.score);
-        const totalInInstitution = sorted.length;
-        sorted.forEach((item, idx) => {
-          item.institutionRank = `${idx + 1} / ${totalInInstitution}`;
-          item.rankNum = idx + 1;
-          item.totalParticipants = totalInInstitution;
-        });
-      });
-    }
-
-    // =========================================================
-    // VARSAYILAN (ÖRNEK) VERİ & YEREL DEPOLAMA
-    // =========================================================
-    function defaultState() {
-      const d0 = todayStr(0);
-      const d1 = todayStr(-1);
-      const d2 = todayStr(-2);
-      const d3 = todayStr(-3);
-      const d4 = todayStr(-4);
-      const d5 = todayStr(-5);
-      const d6 = todayStr(-6);
-      const d10 = todayStr(-10);
-
-      const s1 = {
-        id: "s1", track: "LGS", fieldType: "LGS", studentNo: "101", username: "ahmet", password: "123",
-        name: "Ahmet Yılmaz", branch: "8-A", mentorUsername: "yakup",
-        specialNote: "Matematik ve paragraf düzenin çok iyi gidiyor. Bugünkü hedefini tamamlayarak sıralamadaki yerini koruyabilirsin.",
-        actionTask: "Her gün 25 paragraf + deneme yanlışlarının çözümü",
-        actionDueDate: todayStr(4),
-        actionCompleted: false,
-        actionCompletedAt: "",
-        noteReadAt: "",
-        studentFeedback: "",
-        parentNoteToStudent: "Bugünkü emeğin için gurur duyuyoruz, yanındayız! 💙",
-        parentNoteToStudentAt: d1,
-        parentNoteToTeacher: "Evdeki çalışma düzeni gayet iyi, yeni nesil sorularda süre takibi yapıyor.",
-        parentNoteToTeacherAt: d1,
-        parentNotesHistory: [
-          { id: "pn1", date: d1, target: "student", text: "Bugünkü emeğin için gurur duyuyoruz, yanındayız! 💙" },
-          { id: "pn2", date: d1, target: "teacher", text: "Evdeki çalışma düzeni gayet iyi, yeni nesil sorularda süre takibi yapıyor." }
-        ],
-        targetGoalLabel: "Ankara Fen Lisesi",
-        targetNet: 83,
-        habitContract: "Her sabah 20 paragraf + 15 dk kitap",
-        habitDays: [true, true, true, true, false, false, false],
-        focusMinutesToday: 25,
-        focusDate: d0,
-        weeklyCheckin: { best: "Paragraf rutinini hiç aksatmadım", hard: "Matematik çarpanlar yeni nesil", updatedAt: d1 },
-        mistakeReviews: [
-          { id: "mr1", subject: "Matematik", reason: "Konu Eksikliği", topic: "Üslü İfadeler", wrongCount: 4, source: "Özdebir LGS-3", addedAt: d3, d1: true, d7: false, d21: false },
-          { id: "mr1b", subject: "Matematik", reason: "Dikkat / İşlem Hatası", topic: "Üslü İfadeler", wrongCount: 2, source: "Ödev testi", addedAt: d1, d1: false, d7: false, d21: false },
-          { id: "mr1c", subject: "Fen Bilimleri", reason: "Yorum / Yeni Nesil", topic: "Basınç", wrongCount: 3, source: "Özdebir LGS-3", addedAt: d3, d1: true, d7: false, d21: false },
-          { id: "mr1d", subject: "Paragraf", reason: "Süre Yetmedi", topic: "Ana Düşünce", wrongCount: 2, source: "Günlük paragraf", addedAt: d2, d1: false, d7: false, d21: false },
-          { id: "mr1e", subject: "Türkçe", reason: "Konu Eksikliği", topic: "Fiilde Çatı", wrongCount: 2, source: "Özdebir LGS-3", addedAt: d3, d1: true, d7: true, d21: true }
-        ],
-        weeklyPlan: { items: (() => {
-          const m = weekMonday(0);
-          return [
-            [0, "Matematik", "Üslü İfadeler", 30], [0, "Paragraf", "Ana Düşünce", 25],
-            [1, "Fen Bilimleri", "Basınç", 25], [2, "Matematik", "Kareköklü İfadeler", 30],
-            [3, "Türkçe", "Fiilimsiler", 20], [4, "Matematik", "Üslü İfadeler", 20], [5, "Fen Bilimleri", "Basınç", 20]
-          ].map(([i, subject, topic, target], k) => ({ id: "wpseed" + k, date: todayStrFrom(m, i), subject, topic, target, done: false, by: k % 2 ? "teacher" : "student" }));
-        })() },
-        coachingMeetings: [
-          { id: "cm1", date: d3, action: "Günlük 25 paragraf + yanlış analizi rutini", followup: d0, baselineAvg: 92, currentAvg: 108 }
-        ],
-        noteUpdatedAt: d0, noteAuthor: "Yakup Gürpınar"
-      };
-      const s2 = {
-        id: "s2", track: "LGS", fieldType: "LGS", studentNo: "102", username: "zeynep", password: "123",
-        name: "Zeynep Kaya", branch: "8-A", mentorUsername: "yakup",
-        specialNote: "Fen bilimleri netlerin gayet istikrarlı. Deneme sonrası yanlışlarını analiz etmeyi unutma.",
-        actionTask: "Matematik yeni nesil 20 soru/gün",
-        actionDueDate: todayStr(5),
-        actionCompleted: false,
-        actionCompletedAt: "",
-        noteReadAt: "",
-        studentFeedback: "",
-        parentNoteToStudent: "", parentNoteToStudentAt: "",
-        parentNoteToTeacher: "", parentNoteToTeacherAt: "",
-        parentNotesHistory: [],
-        targetGoalLabel: "Atatürk Anadolu Lisesi",
-        targetNet: 78,
-        habitContract: "Her gün 15 dk kitap okuma",
-        habitDays: [true, true, false, false, false, false, false],
-        focusMinutesToday: 0,
-        weeklyCheckin: { best: "", hard: "", updatedAt: "" },
-        mistakeReviews: [
-          { id: "mr3", subject: "Matematik", reason: "Konu Eksikliği", topic: "Üslü İfadeler", wrongCount: 3, source: "Özdebir LGS-3", addedAt: d2, d1: true, d7: false, d21: false },
-          { id: "mr3b", subject: "Fen Bilimleri", reason: "Konu Eksikliği", topic: "Basınç", wrongCount: 2, source: "Özdebir LGS-3", addedAt: d2, d1: false, d7: false, d21: false }
-        ],
-        coachingMeetings: [],
-        noteUpdatedAt: d0, noteAuthor: "Yakup Gürpınar"
-      };
-      const s3 = {
-        id: "s3", track: "LGS", fieldType: "LGS", studentNo: "103", username: "kerem", password: "123",
-        name: "Kerem Demir", branch: "8-B", mentorUsername: "ayse",
-        specialNote: "", actionTask: "", actionDueDate: "", actionCompleted: false, actionCompletedAt: "",
-        noteReadAt: "", studentFeedback: "",
-        parentNoteToStudent: "", parentNoteToStudentAt: "",
-        parentNoteToTeacher: "", parentNoteToTeacherAt: "",
-        parentNotesHistory: [],
-        targetGoalLabel: "", targetNet: 0,
-        habitContract: "Günlük düzenli tekrar", habitDays: [false, false, false, false, false, false, false],
-        focusMinutesToday: 0,
-        weeklyCheckin: { best: "", hard: "", updatedAt: "" }, mistakeReviews: [], coachingMeetings: [],
-        noteUpdatedAt: "", noteAuthor: ""
-      };
-      const s4 = {
-        id: "s4", track: "LGS", fieldType: "LGS", studentNo: "104", username: "elif", password: "123",
-        name: "Elif Şahin", branch: "8-B", mentorUsername: "ayse",
-        specialNote: "", actionTask: "", actionDueDate: "", actionCompleted: false, actionCompletedAt: "",
-        noteReadAt: "", studentFeedback: "",
-        parentNoteToStudent: "", parentNoteToStudentAt: "",
-        parentNoteToTeacher: "", parentNoteToTeacherAt: "",
-        parentNotesHistory: [],
-        targetGoalLabel: "", targetNet: 0,
-        habitContract: "Günlük düzenli tekrar", habitDays: [false, false, false, false, false, false, false],
-        focusMinutesToday: 0,
-        weeklyCheckin: { best: "", hard: "", updatedAt: "" }, mistakeReviews: [], coachingMeetings: [],
-        noteUpdatedAt: "", noteAuthor: ""
-      };
-      const y1 = {
-        id: "y1", track: "YKS", fieldType: "SAY", studentNo: "201", username: "mert", password: "123",
-        name: "Mert Arslan", branch: "YKS-12A", mentorUsername: "yakup",
-        specialNote: "TYT Matematik problem hızın yükseliyor. AYT Fizik ve Kimya tekrarlarını aksatma.",
-        actionTask: "Her gün 30 paragraf + 40 AYT Matematik",
-        actionDueDate: todayStr(5),
-        actionCompleted: false,
-        actionCompletedAt: "",
-        noteReadAt: "",
-        studentFeedback: "",
-        parentNoteToStudent: "", parentNoteToStudentAt: "",
-        parentNoteToTeacher: "", parentNoteToTeacherAt: "",
-        parentNotesHistory: [],
-        targetGoalLabel: "ODTÜ Bilgisayar Mühendisliği",
-        targetNet: 105,
-        habitContract: "Her sabah 30 paragraf + AYT formül tekrarı",
-        habitDays: [true, true, true, false, false, false, false],
-        focusMinutesToday: 50,
-        focusDate: d0,
-        weeklyCheckin: { best: "AYT Matematik türev tekrarını bitirdim", hard: "TYT Geometri süre yönetimi", updatedAt: d1 },
-        mistakeReviews: [
-          { id: "mr2", subject: "TYT Matematik", reason: "Süre Yetmedi", topic: "Hareket Problemleri", wrongCount: 3, source: "3D TYT-4", addedAt: d2, d1: true, d7: false, d21: false },
-          { id: "mr2b", subject: "AYT Fizik", reason: "Konu Eksikliği", topic: "Vektörler", wrongCount: 2, source: "3D AYT-2", addedAt: d2, d1: false, d7: false, d21: false },
-          { id: "mr2c", subject: "AYT Matematik", reason: "Konu Eksikliği", topic: "Logaritma", wrongCount: 3, source: "3D AYT-2", addedAt: d1, d1: false, d7: false, d21: false }
-        ],
-        coachingMeetings: [],
-        noteUpdatedAt: d0, noteAuthor: "Yakup Gürpınar"
-      };
-      const y2 = {
-        id: "y2", track: "YKS", fieldType: "EA", studentNo: "202", username: "selin", password: "123",
-        name: "Selin Yıldız", branch: "YKS-Mezun", mentorUsername: "yakup",
-        specialNote: "TYT net istikrarın çok iyi; AYT Matematik ve Edebiyat-Sosyal denemelerine ağırlık verelim.",
-        actionTask: "Haftada 2 TYT Türkçe + 2 AYT EA denemesi",
-        actionDueDate: todayStr(6),
-        actionCompleted: false,
-        actionCompletedAt: "",
-        noteReadAt: "",
-        studentFeedback: "",
-        parentNoteToStudent: "", parentNoteToStudentAt: "",
-        parentNoteToTeacher: "", parentNoteToTeacherAt: "",
-        parentNotesHistory: [],
-        targetGoalLabel: "Ankara Hukuk Fakültesi",
-        targetNet: 108,
-        habitContract: "Haftada 4 branş denemesi analizi",
-        habitDays: [true, false, true, false, false, false, false],
-        focusMinutesToday: 0,
-        weeklyCheckin: { best: "", hard: "", updatedAt: "" },
-        mistakeReviews: [],
-        coachingMeetings: [],
-        noteUpdatedAt: d0, noteAuthor: "Yakup Gürpınar"
-      };
-
-      const sampleLogs = [
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d6, bookTitle: "Çalıkuşu", bookPages: 20, counts: { Matematik: 30, "Fen Bilimleri": 25, "Türkçe": 20, Paragraf: 20, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d5, bookTitle: "Çalıkuşu", bookPages: 22, counts: { Matematik: 35, "Fen Bilimleri": 30, "Türkçe": 20, Paragraf: 25, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d4, bookTitle: "Çalıkuşu", bookPages: 18, counts: { Matematik: 25, "Fen Bilimleri": 25, "Türkçe": 15, Paragraf: 20, "İnkılap Tarihi": 10, "Din Kültürü": 5, "İngilizce": 10 } },
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d3, bookTitle: "Çalıkuşu", bookPages: 25, counts: { Matematik: 40, "Fen Bilimleri": 30, "Türkçe": 20, Paragraf: 25, "İnkılap Tarihi": 15, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d2, bookTitle: "Çalıkuşu", bookPages: 20, counts: { Matematik: 35, "Fen Bilimleri": 30, "Türkçe": 20, Paragraf: 20, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s1", track: "LGS", studentNo: "101", username: "ahmet", studentName: "Ahmet Yılmaz", branch: "8-A", date: d1, bookTitle: "Çalıkuşu", bookPages: 25, counts: { Matematik: 45, "Fen Bilimleri": 35, "Türkçe": 25, Paragraf: 30, "İnkılap Tarihi": 15, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s2", track: "LGS", studentNo: "102", username: "zeynep", studentName: "Zeynep Kaya", branch: "8-A", date: d3, bookTitle: "Kürk Mantolu Madonna", bookPages: 18, counts: { Matematik: 30, "Fen Bilimleri": 25, "Türkçe": 20, Paragraf: 20, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s2", track: "LGS", studentNo: "102", username: "zeynep", studentName: "Zeynep Kaya", branch: "8-A", date: d2, bookTitle: "Kürk Mantolu Madonna", bookPages: 20, counts: { Matematik: 30, "Fen Bilimleri": 30, "Türkçe": 20, Paragraf: 25, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s2", track: "LGS", studentNo: "102", username: "zeynep", studentName: "Zeynep Kaya", branch: "8-A", date: d1, bookTitle: "Kürk Mantolu Madonna", bookPages: 20, counts: { Matematik: 35, "Fen Bilimleri": 30, "Türkçe": 25, Paragraf: 25, "İnkılap Tarihi": 10, "Din Kültürü": 10, "İngilizce": 10 } },
-        { studentId: "s3", track: "LGS", studentNo: "103", username: "kerem", studentName: "Kerem Demir", branch: "8-B", date: d3, bookTitle: "Sefiller", bookPages: 12, counts: { Matematik: 15, "Fen Bilimleri": 15, "Türkçe": 10, Paragraf: 10, "İnkılap Tarihi": 5, "Din Kültürü": 5, "İngilizce": 5 } },
-        { studentId: "s4", track: "LGS", studentNo: "104", username: "elif", studentName: "Elif Şahin", branch: "8-B", date: d4, bookTitle: "Beyaz Zambaklar Ülkesinde", bookPages: 10, counts: { Matematik: 10, "Fen Bilimleri": 10, "Türkçe": 10, Paragraf: 10, "İnkılap Tarihi": 5, "Din Kültürü": 5, "İngilizce": 0 } },
-        { studentId: "y1", track: "YKS", studentNo: "201", username: "mert", studentName: "Mert Arslan", branch: "YKS-12A", date: d3, bookTitle: "Suç ve Ceza", bookPages: 20, counts: { "TYT Türkçe": 25, Paragraf: 30, "TYT Matematik": 40, "TYT Fen": 25, "TYT Sosyal": 15, "AYT Matematik": 35, "AYT Fizik": 20, "AYT Kimya": 15, "AYT Biyoloji": 15, "AYT Edebiyat-Sosyal": 0 } },
-        { studentId: "y1", track: "YKS", studentNo: "201", username: "mert", studentName: "Mert Arslan", branch: "YKS-12A", date: d2, bookTitle: "Suç ve Ceza", bookPages: 25, counts: { "TYT Türkçe": 20, Paragraf: 30, "TYT Matematik": 45, "TYT Fen": 30, "TYT Sosyal": 15, "AYT Matematik": 40, "AYT Fizik": 25, "AYT Kimya": 20, "AYT Biyoloji": 15, "AYT Edebiyat-Sosyal": 0 } },
-        { studentId: "y1", track: "YKS", studentNo: "201", username: "mert", studentName: "Mert Arslan", branch: "YKS-12A", date: d1, bookTitle: "Suç ve Ceza", bookPages: 20, counts: { "TYT Türkçe": 30, Paragraf: 35, "TYT Matematik": 50, "TYT Fen": 25, "TYT Sosyal": 20, "AYT Matematik": 45, "AYT Fizik": 20, "AYT Kimya": 20, "AYT Biyoloji": 20, "AYT Edebiyat-Sosyal": 0 } },
-        { studentId: "y2", track: "YKS", studentNo: "202", username: "selin", studentName: "Selin Yıldız", branch: "YKS-Mezun", date: d2, bookTitle: "Simyacı", bookPages: 30, counts: { "TYT Türkçe": 35, Paragraf: 35, "TYT Matematik": 45, "TYT Fen": 30, "TYT Sosyal": 20, "AYT Matematik": 45, "AYT Fizik": 20, "AYT Kimya": 25, "AYT Biyoloji": 20, "AYT Edebiyat-Sosyal": 0 } },
-        { studentId: "y2", track: "YKS", studentNo: "202", username: "selin", studentName: "Selin Yıldız", branch: "YKS-Mezun", date: d1, bookTitle: "Simyacı", bookPages: 25, counts: { "TYT Türkçe": 30, Paragraf: 40, "TYT Matematik": 50, "TYT Fen": 35, "TYT Sosyal": 20, "AYT Matematik": 50, "AYT Fizik": 25, "AYT Kimya": 25, "AYT Biyoloji": 20, "AYT Edebiyat-Sosyal": 0 } }
-      ];
-
-      const e0 = {
-        id: "e0",
-        ...buildExamPayload(s1, "TÖDER LGS PROVA DENEMESİ", d10, {
-          "Türkçe": { correct: 16, wrong: 3 },
-          "İnkılap Tarihi": { correct: 8, wrong: 2 },
-          "Din Kültürü": { correct: 9, wrong: 1 },
-          "İngilizce": { correct: 8, wrong: 2 },
-          "Matematik": { correct: 14, wrong: 3 },
-          "Fen Bilimleri": { correct: 17, wrong: 2 }
-        }, null, "Dikkat / İşlem Hatası", "Çarpanlar ve katlar işlem kontrolü", "LGS", "LGS")
-      };
-      const e1 = {
-        id: "e1",
-        ...buildExamPayload(s1, "ÖZDEBİR LGS GENEL DENEME SINAVI 1", d3, {
-          "Türkçe": { correct: 17, wrong: 2 },
-          "İnkılap Tarihi": { correct: 9, wrong: 1 },
-          "Din Kültürü": { correct: 9, wrong: 0 },
-          "İngilizce": { correct: 8, wrong: 1 },
-          "Matematik": { correct: 16, wrong: 2 },
-          "Fen Bilimleri": { correct: 18, wrong: 1 }
-        }, null, "Genel Değerlendirme", "İstikrarlı yükseliş", "LGS", "LGS")
-      };
-      const e2 = {
-        id: "e2",
-        ...buildExamPayload(s2, "ÖZDEBİR LGS GENEL DENEME SINAVI 1", d3, {
-          "Türkçe": { correct: 16, wrong: 3 },
-          "İnkılap Tarihi": { correct: 8, wrong: 1 },
-          "Din Kültürü": { correct: 9, wrong: 1 },
-          "İngilizce": { correct: 8, wrong: 2 },
-          "Matematik": { correct: 14, wrong: 3 },
-          "Fen Bilimleri": { correct: 16, wrong: 2 }
-        }, null, "Süre Yetmedi", "Son 5 soruda zaman sıkışıklığı", "LGS", "LGS")
-      };
-      const ye1 = {
-        id: "ye1",
-        ...buildExamPayload(y1, "3D TYT TÜRKİYE GENELİ 1", d3, {
-          "TYT Türkçe": { correct: 32, wrong: 6 },
-          "TYT Sosyal": { correct: 15, wrong: 4 },
-          "TYT Matematik": { correct: 30, wrong: 5 },
-          "TYT Fen": { correct: 16, wrong: 3 }
-        }, null, "Süre Yetmedi", "TYT Matematik son 6 geometri sorusu", "TYT", "SAY")
-      };
-      const ye2 = {
-        id: "ye2",
-        ...buildExamPayload(y2, "3D TYT TÜRKİYE GENELİ 1", d3, {
-          "TYT Türkçe": { correct: 35, wrong: 4 },
-          "TYT Sosyal": { correct: 17, wrong: 2 },
-          "TYT Matematik": { correct: 33, wrong: 4 },
-          "TYT Fen": { correct: 18, wrong: 2 }
-        }, null, "Genel Değerlendirme", "Güçlü TYT başlangıcı", "TYT", "EA")
-      };
-
-      // Varsayılan sınav tarihleri: bu yılın tarihi geçtiyse bir sonraki yıl
-      const curYear = Number(todayStr(0).slice(0, 4)) || 2026;
-      const nextExamDate = (mmdd) => {
-        const d = `${curYear}-${mmdd}`;
-        return d < todayStr(0) ? `${curYear + 1}-${mmdd}` : d;
-      };
-      return {
-        theme: "light",
-        dailyTarget: 80,
-        yksDailyTarget: 150,
-        examDates: {
-          LGS: nextExamDate("06-06"),
-          YKS: nextExamDate("06-20")
-        },
-        assignments: !DEFAULT_SUPABASE_URL ? [
-          { id: "asg_demo1", title: "Üslü İfadeler Tarama-1", track: "LGS", branch: "", subject: "Matematik", topic: "Üslü İfadeler", question_count: 10, answer_key: "ABCDABCDAB", due_date: todayStr(2), active: true, created_by: "yakup", created_at: new Date().toISOString() },
-          { id: "asg_demo2", title: "TYT Paragraf Hız Testi", track: "YKS", branch: "", subject: "Paragraf", topic: "Ana Düşünce", question_count: 12, answer_key: "ABCDEABCDEAB", due_date: todayStr(3), active: true, created_by: "yakup", created_at: new Date().toISOString() }
-        ] : [],
-        submissions: !DEFAULT_SUPABASE_URL ? [
-          { id: "sub_demo1", assignment_id: "asg_demo1", student_username: "zeynep", answers: "ABCDABCDBB", correct: 9, wrong: 1, blank: 0, net: 8.67, submitted_at: new Date().toISOString() }
-        ] : [],
-        books: !DEFAULT_SUPABASE_URL ? [
-          { id: "bk_demo1", title: "Fen Bilimleri Soru Bankası", publisher: "Örnek Yayınları", subject: "Fen Bilimleri", track: "LGS", branch: "", student_username: "", total_units: 48, unit_label: "Test", units: ["Mevsimler ve İklim", "DNA ve Genetik Kod", "Basınç", "Madde ve Endüstri", "Basit Makineler", "Enerji Dönüşümleri ve Çevre Bilimi", "Elektrik Yükleri ve Elektrik Enerjisi"].map(name => ({ name })), created_by: "ayse", created_at: new Date().toISOString() },
-          { id: "bk_demo2", title: "Matematik Yeni Nesil", publisher: "Örnek Yayınları", subject: "Matematik", track: "LGS", branch: "8-A", student_username: "", total_units: 60, unit_label: "Test", units: ["Çarpanlar ve Katlar", "Üslü İfadeler", "Kareköklü İfadeler", "Veri Analizi", "Basit Olayların Olma Olasılığı", "Cebirsel İfadeler ve Özdeşlikler", "Doğrusal Denklemler", "Eşitsizlikler", "Üçgenler", "Eşlik ve Benzerlik", "Dönüşüm Geometrisi", "Geometrik Cisimler"].map(name => ({ name })), created_by: "yakup", created_at: new Date().toISOString() }
-        ] : [],
-        bookHomeworks: !DEFAULT_SUPABASE_URL ? [
-          { id: "hw_demo0", book_id: "bk_demo1", subject: "Fen Bilimleri", title: "DNA ve Genetik Kod • Test 1–4", unit: "DNA ve Genetik Kod", track: "LGS", branch: "", student_username: "", due_date: todayStr(-4), note: "", assignment_id: null, created_by: "ayse", created_at: new Date(Date.now() - 6 * 864e5).toISOString() },
-          { id: "hw_demo1", book_id: "bk_demo1", subject: "Fen Bilimleri", title: "Basınç • Test 5–8", unit: "Basınç", track: "LGS", branch: "", student_username: "", due_date: todayStr(-1), note: "Basınç testleri", assignment_id: null, created_by: "ayse", created_at: new Date().toISOString() },
-          { id: "hw_demo2", book_id: "bk_demo1", subject: "Fen Bilimleri", title: "Madde ve Endüstri • Test 9–10", unit: "Madde ve Endüstri", track: "LGS", branch: "", student_username: "", due_date: todayStr(1), note: "", assignment_id: null, created_by: "ayse", created_at: new Date().toISOString() },
-          { id: "hw_demo3", book_id: "bk_demo2", subject: "Matematik", title: "Üslü İfadeler • Test 12–15", unit: "Üslü İfadeler", track: "LGS", branch: "8-A", student_username: "", due_date: todayStr(1), note: "Üslü ifadeler", assignment_id: "asg_demo1", created_by: "yakup", created_at: new Date().toISOString() }
-        ] : [],
-        homeworkStatus: !DEFAULT_SUPABASE_URL ? [
-          { homework_id: "hw_demo0", student_username: "zeynep", done: true, done_at: new Date().toISOString(), teacher_status: "complete", checked_by: "Ayşe Demir", checked_at: new Date().toISOString(), correct_n: 14, wrong_n: 2, blank_n: 0, parent_checked: true, parent_checked_at: new Date().toISOString() },
-          { homework_id: "hw_demo0", student_username: "kerem", done: false, teacher_status: "missing", checked_by: "Ayşe Demir", checked_at: new Date().toISOString() },
-          { homework_id: "hw_demo1", student_username: "zeynep", done: true, done_at: new Date().toISOString(), teacher_status: "complete", checked_by: "Ayşe Demir", checked_at: new Date().toISOString(), correct_n: 13, wrong_n: 3, blank_n: 0 },
-          { homework_id: "hw_demo1", student_username: "kerem", done: true, done_at: new Date().toISOString(), correct_n: 10, wrong_n: 4, blank_n: 2 }
-        ] : [],
-        helpRequests: !DEFAULT_SUPABASE_URL ? [
-          { id: "h_demo1", student_username: "zeynep", subject: "Fen Bilimleri", topic: "Basınç", note: "Sıvı basıncında kabın şekli neden önemli değil, anlamadım.", photo_path: null, status: "open", created_at: new Date().toISOString() },
-          { id: "h_demo2", student_username: "ahmet", subject: "Matematik", topic: "Üslü İfadeler", note: "Negatif üslü ifadeyi kesre çevirirken işaret karışıyor.", photo_path: null, status: "answered", answer_text: "a⁻ⁿ = 1/aⁿ — üssün işareti değişir, tabanın işareti değişmez. Örnek: (−2)⁻² = 1/4.", answered_by: "Yakup Gürpınar", answered_at: new Date().toISOString(), created_at: new Date(Date.now() - 86400000).toISOString() }
-        ] : [],
-        nextExams: !DEFAULT_SUPABASE_URL ? {
-          LGS: { enabled: true, name: "Özdebir LGS Deneme-4", date: todayStr(3), time: "10:00" },
-          YKS: { enabled: true, name: "3D TYT Deneme-5", date: todayStr(4), time: "10:15" },
-          updatedBy: "", updatedAt: ""
-        } : { LGS: { enabled: false, name: "", date: "", time: "10:00" }, YKS: { enabled: false, name: "", date: "", time: "10:00" } },
-        activeTrackFilter: "ALL",
-        guidanceQuickFilter: "ALL",
-        studentSearchQuery: "",
-        activeExamTab: 1,
-        activeTeacherTab: "guidance",
-        activeStudentTab: "stu_entry",
-        branches: ["8-A", "8-B", "YKS-12A", "YKS-Mezun"],
-        students: [s1, s2, s3, s4, y1, y2],
-        teachers: [
-          { id: "t1", username: "yakup", password: "1q2w3e", name: "Yakup Gürpınar", superAdmin: true },
-          { id: "t2", username: "ayse", password: "123", name: "Ayşe Demir", superAdmin: false, subjects: ["Fen Bilimleri"], teachBranches: ["8-A", "8-B"] }
-        ],
-        supabase: { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_KEY },
-        telegram: { teacherChatId: "", history: [] },
-        logs: sampleLogs,
-        exams: [e0, e1, e2, ye1, ye2]
-      };
     }
 

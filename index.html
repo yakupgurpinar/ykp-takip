@@ -13,7 +13,7 @@
   <title>LGS &amp; YKS Günlük Soru ve Deneme Takip Sistemi — Yakup Gürpınar</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 46 46%22%3E%3Crect width=%2246%22 height=%2246%22 rx=%2212%22 fill=%22%232563eb%22/%3E%3Cpath d=%22M12 31C16 14 21 14 23 23C25 32 30 32 34 15%22 stroke=%22%23fef08a%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=40" />
+  <link rel="stylesheet" href="app.css?v=42" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -160,6 +160,7 @@
         <div class="row-actions" style="margin:0;">
           <button type="button" id="sieOpenBtn" class="hidden" onclick="openStudentInfoEditor(detailTargetStudentId)">✏️ Bilgileri düzenle</button>
           <button type="button" id="srReportBtn" class="primary hidden" onclick="openStudentWeeklyReport(detailTargetStudentId)">📄 Haftalık Öğrenci Raporu</button>
+          <button type="button" class="primary" onclick="openMonthlyReport(detailTargetStudentId)">📄 Aylık Karne</button>
           <button type="button" class="primary" onclick="openParentMeetingReport(detailTargetStudentId)">🖨️ Veli Görüşme Raporu</button>
           <button type="button" onclick="closeStudentDetailModal()" aria-label="Pencereyi kapat">✕ Kapat</button>
         </div>
@@ -172,6 +173,7 @@
       <div id="detailMistakePhotosBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
       <div id="detailReflectionBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
       <div id="detailHomeworkBox"></div>
+      <div id="detailTargetBox" class="tg-box"></div>
       <div id="detailScoreSim" style="margin-top:10px;"></div>
       <details class="panel" style="margin-top:10px;" open>
         <summary>🗓️ Haftalık Çalışma Planı</summary>
@@ -380,8 +382,10 @@
           <div id="parentHeroBanner" class="parent-hero-banner"></div>
 
           <div class="stats" id="parentStatsGrid"></div>
+          <div class="row-actions" style="margin-top:10px;"><button type="button" class="primary" onclick="openMonthlyReport()">📄 Aylık Karne (PDF)</button><small style="color:var(--muted);">Bu ayın ve geçmiş ayların karnesini açıp yazdırabilir ya da PDF olarak kaydedebilirsiniz.</small></div>
           <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📊 Kademedeki Yeri</h4><div id="parentPercentileBox"></div></div>
           <div class="sub-panel" style="margin-top:12px;"><div id="parentBadgesBox"></div></div>
+          <div class="sub-panel" style="margin-top:12px;"><div id="parentTargetBox"></div></div>
           <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📝 Devam Durumu (son 30 gün)</h4><div id="parentAttendanceBox"></div></div>
           <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📚 Sınıfta İşlenen Konular</h4><div id="parentCurriculumBox"></div></div>
 
@@ -805,6 +809,7 @@
             <small class="section-desc">Hedefini belirle, haftanı 2 dakikada değerlendir ve yanlış yaptığın konuları tekrar takvimine ekle.</small>
           </div>
         </div>
+        <div class="row-actions" style="margin:0 0 10px;"><button type="button" class="chip-btn" onclick="openMonthlyReport()">📄 Aylık karnem</button></div>
         <div class="sub-panel" style="margin-bottom:16px;"><div id="stuBadgesBox"></div></div>
         <div class="sub-panel" style="margin-bottom:16px;"><div id="stuPracticeBox"></div></div>
         <div class="sub-panel" style="margin-bottom:16px;"><div id="stuCurriculumBox"></div></div>
@@ -827,6 +832,7 @@
               </div>
             </div>
             <div id="stuTargetGapSummary" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+            <div id="stuTargetBox" class="tg-box"></div>
             <div id="stuScoreSim" style="margin-top:10px;"></div>
           </div>
 
@@ -1433,6 +1439,16 @@
           <div class="panel-body"><div id="branchTeacherBox"></div></div>
         </details>
 
+        <details id="targetProgramPanel" class="panel hidden">
+          <summary>🎯 Hedef Okul &amp; Bölüm Listesi <small>Liselerin / bölümlerin taban puanları</small></summary>
+          <div class="panel-body"><div id="targetProgramBox"></div></div>
+        </details>
+
+        <details id="monthlyApprovalPanel" class="panel hidden">
+          <summary>📄 Aylık Karne Onayı <small>Velilere gitmeden önce önizle ve onayla</small></summary>
+          <div class="panel-body"><div id="monthlyApprovalBox"></div></div>
+        </details>
+
         <details id="schoolDashPanel" class="panel hidden" open>
           <summary>🏫 Okul Geneli Pano <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
           <div class="panel-body"><div id="schoolDashBox"></div></div>
@@ -1596,9 +1612,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=40"></script>
-  <script defer src="app-2.js?v=40"></script>
-  <script defer src="app-3.js?v=40"></script>
-  <script defer src="app-4.js?v=40"></script>
+  <script defer src="app-1.js?v=42"></script>
+  <script defer src="app-2.js?v=42"></script>
+  <script defer src="app-3.js?v=42"></script>
+  <script defer src="app-4.js?v=42"></script>
 </body>
 </html>
