@@ -1,5 +1,5 @@
 // =====================================================================
-// Öğrenci Takip Sistemi — "push-send" Edge Function (telefon bildirimi)
+// Ykp's Takip — "push-send" Edge Function (telefon bildirimi)
 // ---------------------------------------------------------------------
 //  { action: "key" }   → tarayıcının abone olması için açık (public) VAPID anahtarı
 //  { action: "flush" } → push_outbox kuyruğundaki bildirimleri gönderir
@@ -18,7 +18,7 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-const SITE = "https://yakupgurpinar.github.io/lgs-ogrenci-takip/";
+const SITE = "https://yakupgurpinar.github.io/ykp-takip/";
 
 async function getKeys(admin: SupabaseClient) {
   let { data } = await admin.from("push_vapid").select("public_key, private_key").eq("id", 1).maybeSingle();
