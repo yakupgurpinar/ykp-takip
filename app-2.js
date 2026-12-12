@@ -1407,7 +1407,7 @@
       const nets = [];
       studs.forEach(s => {
         const logs = p3Logs(s, 6, 0);
-        const goal = getDailyTargetForTrack(inferStudentTrack(s));
+        const goal = getStudentDailyTarget(s);
         if (logs.some(l => sumCounts(l.counts) > 0)) active++;
         weekQ += logs.reduce((a, l) => a + sumCounts(l.counts), 0);
         goalDays += logs.filter(l => sumCounts(l.counts) >= goal).length;
@@ -1566,7 +1566,7 @@
     function computeStudentBadges(stu) {
       if (!stu) return [];
       const track = inferStudentTrack(stu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const streak = computeStudentStreak(stu.id);
       const week = p3Logs(stu, 6, 0);
       const goalDays = week.filter(l => sumCounts(l.counts) >= goal).length;
@@ -2392,7 +2392,7 @@
     }
     function monthStats(stu, ym) {
       const track = inferStudentTrack(stu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const today = todayStr(0);
       const days = ymDays(ym);
       const counted = days.filter(d => d <= today);
@@ -2938,6 +2938,102 @@
       sec.parentNode.insertBefore(el, sec.nextSibling);
     }
     document.addEventListener("DOMContentLoaded", () => { try { renderLoginSignature(); } catch (_) {} });
+    // =========================================================
+    // GÜNLÜK SORU HEDEFLERİ: genel (sunucuda) + öğrenciye özel
+    // =========================================================
+    function trackGoalOf(x) { const t = inferStudentTrack(x); return getDailyTargetForTrack(t); }
+    function studentGoalOverride(stu) {
+      const g = (state.studentGoals || {})[stu?.username];
+      return Number(g) > 0 ? Number(g) : null;
+    }
+    function getStudentDailyTarget(stu) {
+      return studentGoalOverride(stu) || trackGoalOf(stu);
+    }
+    async function loadGoalSettings() {
+      if (!usingCloudData() || !supaClient || !currentUser) return;
+      try {
+        const [g, sg] = await Promise.all([
+          supaClient.rpc("get_goal_settings"),
+          supaClient.from("student_goals").select("student_username, daily_goal").limit(10000)
+        ]);
+        if (!g.error && g.data) {
+          state.dailyTarget = Number(g.data.lgs) || 80;
+          state.yksDailyTarget = Number(g.data.yks) || 150;
+          state.ortaDailyTarget = Number(g.data.orta) || 50;
+          state.liseDailyTarget = Number(g.data.lise) || 100;
+        }
+        if (!sg.error) {
+          state.studentGoals = {};
+          (sg.data || []).forEach(r => { if (r.daily_goal) state.studentGoals[r.student_username] = r.daily_goal; });
+        }
+        saveState();
+        fillGoalInputs();
+      } catch (err) { console.error("goals", err); }
+    }
+    function fillGoalInputs() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+      set("cfgDailyTarget", state.dailyTarget || 80);
+      set("cfgYksDailyTarget", state.yksDailyTarget || 150);
+      set("cfgOrtaDailyTarget", state.ortaDailyTarget || 50);
+      set("cfgLiseDailyTarget", state.liseDailyTarget || 100);
+      const canEdit = currentUser?.role === "teacher" && (Boolean(currentUser.superAdmin) || !usingCloudData());
+      ["cfgDailyTarget", "cfgYksDailyTarget", "cfgOrtaDailyTarget", "cfgLiseDailyTarget"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.disabled = !canEdit; el.title = canEdit ? "" : "Genel hedefleri Süper Admin değiştirir; öğrenciye özel hedefi aşağıdan verebilirsiniz."; }
+      });
+      renderStudentGoalEditor();
+    }
+    function canSetGoalFor(stu) {
+      if (currentUser?.role !== "teacher" || !stu) return false;
+      if (currentUser.superAdmin || !usingCloudData()) return true;
+      return lowerU(stu.mentorUsername) === lowerU(currentUser.username) || myTeachBranches().includes(stu.branch);
+    }
+    async function saveStudentGoal(username, goal) {
+      const stu = state.students.find(s => s.username === username);
+      if (!canSetGoalFor(stu)) return alert("Bu öğrencinin hedefini değiştirme yetkiniz yok.");
+      const g = goal === null || goal === "" ? null : Math.round(Number(goal));
+      if (g !== null && (!Number.isFinite(g) || g < 1 || g > 2000)) return alert("Hedef 1–2000 arasında olmalı.");
+      if (usingCloudData()) {
+        const { error } = await supaClient.rpc("set_student_goal", { p_username: username, p_goal: g });
+        if (error) return alert(error.message);
+      }
+      state.studentGoals = { ...(state.studentGoals || {}) };
+      if (g) state.studentGoals[username] = g; else delete state.studentGoals[username];
+      saveState();
+      showNotice(g ? `🎯 ${stu?.name || username} için günlük hedef ${g} soru olarak kaydedildi.` : `${stu?.name || username} genel hedefe döndü (${trackGoalOf(stu)} soru).`);
+      renderStudentGoalEditor();
+      renderDetailGoalBox();
+      renderDashboard();
+    }
+    function renderStudentGoalEditor() {
+      const box = document.getElementById("studentGoalEditor");
+      if (!box) return;
+      if (currentUser?.role !== "teacher") { box.innerHTML = ""; return; }
+      const studs = state.students.filter(canSetGoalFor).sort((a, b) => String(a.branch).localeCompare(String(b.branch), "tr", { numeric: true }) || String(a.name).localeCompare(String(b.name), "tr"));
+      const overrides = state.students.filter(s => studentGoalOverride(s));
+      const sel = state.goalEditStu && studs.some(s => s.username === state.goalEditStu) ? state.goalEditStu : (studs[0]?.username || "");
+      const selStu = studs.find(s => s.username === sel);
+      box.innerHTML = `
+        <h4 style="margin:14px 0 6px;">🎯 Öğrenciye özel günlük hedef</h4>
+        ${studs.length ? `<div class="row-actions" style="margin:0;">
+          <select style="max-width:260px; margin:0;" onchange="state.goalEditStu=this.value; renderStudentGoalEditor();">${studs.map(s => `<option value="${escapeHtml(s.username)}" ${s.username === sel ? "selected" : ""}>${escapeHtml(s.branch || "-")} • ${escapeHtml(s.name)}${studentGoalOverride(s) ? " ★" : ""}</option>`).join("")}</select>
+          <input id="stuGoalInput" type="number" min="1" max="2000" placeholder="Genel: ${selStu ? trackGoalOf(selStu) : ""}" value="${selStu && studentGoalOverride(selStu) ? studentGoalOverride(selStu) : ""}" style="max-width:130px; margin:0;" onkeydown="if(event.key==='Enter') saveStudentGoal('${escapeHtml(sel)}', this.value)" />
+          <button type="button" class="primary" onclick="saveStudentGoal('${escapeHtml(sel)}', document.getElementById('stuGoalInput').value)">Kaydet</button>
+          ${selStu && studentGoalOverride(selStu) ? `<button type="button" onclick="saveStudentGoal('${escapeHtml(sel)}', null)">Genel hedefe döndür</button>` : ""}
+        </div>` : `<small class="muted">Mentörü olduğunuz ya da ders verdiğiniz öğrenci yok.</small>`}
+        ${overrides.length ? `<div class="goal-chips">${overrides.map(s => `<span class="goal-chip"><b>${escapeHtml(s.name)}</b> ${studentGoalOverride(s)} soru <small>(genel ${trackGoalOf(s)})</small>${canSetGoalFor(s) ? ` <button type="button" title="Genel hedefe döndür" onclick="saveStudentGoal('${escapeHtml(s.username)}', null)">✕</button>` : ""}</span>`).join("")}</div>` : `<small class="muted" style="display:block; margin-top:6px;">Özel hedefi olan öğrenci yok; herkes kademesinin genel hedefini kullanıyor.</small>`}
+        <small class="muted" style="display:block; margin-top:6px;">Özel hedef; öğrencinin ekranında, veli panelinde, rozetlerde, raporlarda ve Telegram / telefon hatırlatmalarında genel hedefin yerine geçer.</small>`;
+    }
+    function renderDetailGoalBox() {
+      const box = document.getElementById("detailGoalBox");
+      if (!box) return;
+      const stu = currentUser?.role === "teacher" && typeof detailTargetStudentId !== "undefined" ? state.students.find(s => s.id === detailTargetStudentId) : null;
+      if (!stu) { box.innerHTML = ""; return; }
+      const ov = studentGoalOverride(stu), gen = trackGoalOf(stu);
+      const can = canSetGoalFor(stu);
+      box.innerHTML = `<div class="goal-detail"><span>🎯 Günlük soru hedefi: <b>${ov || gen}</b> ${ov ? `<span class="pill pill-purple">özel</span> <small class="muted">(genel ${gen})</small>` : `<small class="muted">(kademe genel hedefi)</small>`}</span>
+        ${can ? `<span class="row-actions" style="margin:0;"><input id="detGoalInput" type="number" min="1" max="2000" placeholder="Özel hedef" value="${ov || ""}" style="width:110px; margin:0;" /><button type="button" class="chip-btn" onclick="saveStudentGoal('${escapeHtml(stu.username)}', document.getElementById('detGoalInput').value)">Kaydet</button>${ov ? `<button type="button" class="chip-btn" onclick="saveStudentGoal('${escapeHtml(stu.username)}', null)">Genele döndür</button>` : ""}</span>` : ""}</div>`;
+    }
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -3300,26 +3396,5 @@
           <div class="exam-countdown-days-lbl">${escapeHtml(bigLabelText)}</div>
         </div>
       `;
-    }
-
-    function formatShortDate(isoStr) {
-      if (!isoStr || isoStr.length < 10) return isoStr || "";
-      return `${isoStr.slice(8, 10)}.${isoStr.slice(5, 7)}`;
-    }
-
-    function getWeekdayShortTr(isoStr) {
-      if (!isoStr || isoStr.length < 10) return "";
-      const [y, m, d] = isoStr.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
-      const names = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-      return names[dt.getUTCDay()] || "";
-    }
-
-    function isWeekendIsoDate(isoStr) {
-      if (!isoStr || isoStr.length < 10) return false;
-      const [y, m, d] = isoStr.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
-      const day = dt.getUTCDay();
-      return day === 0 || day === 6;
     }
 

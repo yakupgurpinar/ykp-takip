@@ -1,3 +1,29 @@
+    // =========================================================
+    // İSTATİSTİK, SERİ, ROZET & ODAK SAYACI
+    // =========================================================
+    function getLogsInRange(daysAgoStart, daysAgoEnd = 0) {
+      const start = todayStr(-daysAgoStart);
+      const end = todayStr(-daysAgoEnd);
+      return state.logs.filter(l => l.date >= start && l.date <= end);
+    }
+
+    function computeStudentStreak(studentId) {
+      let streak = 0;
+      for (let offset = 0; offset <= 180; offset++) {
+        const dStr = todayStr(-offset);
+        const log = state.logs.find(l => l.studentId === studentId && l.date === dStr);
+        const total = log ? sumCounts(log.counts) : 0;
+        if (total > 0) {
+          streak++;
+        } else if (offset === 0) {
+          continue;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
     function getPersonalBadgesForStudent(stu) {
       if (!stu) return [];
       const badges = [];
@@ -124,7 +150,7 @@
 
       const avgTotal = allTotals.length ? allTotals.reduce((a, b) => a + b.total, 0) / allTotals.length : 0;
       const myTotal = allTotals[rankIndex]?.total || 0;
-      const weeklyTarget = getDailyTargetForTrack(track) * 7;
+      const weeklyTarget = getStudentDailyTarget(stu) * 7;
       const isAboveAvgAndTarget = myTotal > avgTotal && myTotal >= weeklyTarget;
 
       let symbols = "";
@@ -265,6 +291,7 @@
         document.getElementById("cfgYksDailyTarget").value = state.yksDailyTarget || 150;
         if (document.getElementById("cfgOrtaDailyTarget")) document.getElementById("cfgOrtaDailyTarget").value = state.ortaDailyTarget || 50;
         if (document.getElementById("cfgLiseDailyTarget")) document.getElementById("cfgLiseDailyTarget").value = state.liseDailyTarget || 100;
+        fillGoalInputs();
         toggleNewStudentFieldSelector();
         setGuidanceQuickFilter(state.guidanceQuickFilter || "ALL");
         syncTrackFilter(state.activeTrackFilter || "ALL");
@@ -278,6 +305,8 @@
       else renderDashboard();
       tgState.pendingLink = {};
       await refreshPushState().catch(() => {});
+      await loadGoalSettings();
+      renderDashboard();
       await loadTelegramState();
       await loadConsents();
       await loadCommFromCloud();
@@ -312,8 +341,15 @@
       state.ortaDailyTarget = Number.isNaN(ortaVal) || ortaVal < 1 ? 50 : ortaVal;
       state.liseDailyTarget = Number.isNaN(liseVal) || liseVal < 1 ? 100 : liseVal;
       saveState();
-      syncTelegramGoals();
+      saveGoalSettings();
       renderDashboard();
+    }
+    async function saveGoalSettings() {
+      if (!usingCloudData()) { showNotice("✅ Günlük hedefler kaydedildi."); return; }
+      if (!currentUser?.superAdmin) { showNotice("Genel hedefleri yalnızca Süper Admin değiştirebilir."); return loadGoalSettings().then(renderDashboard); }
+      const { error } = await supaClient.rpc("set_goal_settings", { p_lgs: state.dailyTarget, p_yks: state.yksDailyTarget, p_orta: state.ortaDailyTarget, p_lise: state.liseDailyTarget });
+      if (error) { alert("Hedefler kaydedilemedi: " + error.message); return loadGoalSettings().then(renderDashboard); }
+      showNotice(`✅ Günlük hedefler kaydedildi: LGS ${state.dailyTarget} • YKS ${state.yksDailyTarget} • Ortaokul ${state.ortaDailyTarget} • Lise ${state.liseDailyTarget}. Tüm öğrenci ve veli ekranlarında ve Telegram hatırlatmalarında geçerli.`);
     }
 
     // =========================================================
@@ -369,7 +405,7 @@
       const strip = document.getElementById("studentTodayFocusStrip");
       if (!strip || !freshStu) return;
       const track = inferStudentTrack(freshStu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(freshStu);
       const remaining = Math.max(0, goal - draftTotal);
       const stat = computeLastNStatsForStudents([freshStu], 3)[0];
       const weakLabel = stat.weakestSubject ? `${stat.weakestSubject.key} (-${stat.weakestSubject.loss.toFixed(1)} net)` : "Henüz deneme kaydı yok";
@@ -796,7 +832,7 @@
 
       renderStudentTodayFocusStrip(freshStu, draftTotal);
 
-      const dailyGoal = getDailyTargetForTrack(track);
+      const dailyGoal = getStudentDailyTarget(freshStu);
       const pct = Math.min(100, Math.round((draftTotal / dailyGoal) * 100));
       const streak = computeStudentStreak(currentUser.id);
       const focusMins = getFocusMinutesToday(freshStu);
@@ -1817,7 +1853,7 @@
       const hwBox = document.getElementById("detailHomeworkBox");
       if (hwBox) hwBox.innerHTML = homeworkSummaryHtml(stu);
       renderScoreSimulator(stu, "detailScoreSim");
-      try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
+      try { renderTargetBoxes(); renderDetailGoalBox(); } catch (e) { console.error("targets", e); }
       if (reflBox) reflBox.innerHTML = `<strong>🧠 Deneme Sonrası Öz-Analiz</strong><div style="margin-top:6px;">${reflectionInsightHtml(stu, true)}</div>`;
       wpWeekOffset.det = 0;
       renderWeeklyPlan(stu, "detailWeeklyPlanBox", "det", true);
@@ -2041,7 +2077,7 @@
 
       document.getElementById("detailChartContainer").innerHTML =
         buildChartRhythmBarHtml(series, `${stu.name} (${inferStudentTrack(stu)})`) +
-        buildVerticalColumnChartHtml(series, getDailyTargetForTrack(inferStudentTrack(stu)), false, (() => {
+        buildVerticalColumnChartHtml(series, getStudentDailyTarget(stu), false, (() => {
           const peers = state.students.filter(s => inferStudentTrack(s) === inferStudentTrack(stu));
           return peers.length > 1
             ? { compareSeries: computeDailySeriesForCohort(peers, daysCount), compareLabel: `${inferStudentTrack(stu)} ortalaması (${peers.length} öğrenci)` }
@@ -2052,7 +2088,7 @@
         ? (series.reduce((acc, item) => acc + item.count, 0) / series.length).toFixed(1)
         : "0.0";
       const totalVal = series.reduce((acc, item) => acc + item.count, 0);
-      const goal = getDailyTargetForTrack(inferStudentTrack(stu));
+      const goal = getStudentDailyTarget(stu);
       const metDays = series.filter(x => x.count >= goal).length;
       document.getElementById("detailChartSummary").innerHTML =
         `Seçili aralık (<strong>${daysCount} gün</strong>): Toplam <strong>${totalVal}</strong> soru • Günlük ortalama: <strong>${avgVal}</strong> soru • Hedef (${goal}) tutturulan gün: <strong>${metDays}/${daysCount}</strong>`;
@@ -2431,7 +2467,7 @@
       if (currentUser.role === "student") {
         const freshStu = state.students.find(s => s.id === currentUser.id) || currentUser;
         const series = computeDailySeriesForStudent(freshStu, daysCount);
-        const goal = getDailyTargetForTrack(inferStudentTrack(freshStu));
+        const goal = getStudentDailyTarget(freshStu);
         if (chartTitleEl) chartTitleEl.textContent = `Gün Gün Soru Sayısı Grafiğiniz — Son ${daysCount} Gün (${inferStudentTrack(freshStu)})`;
         document.getElementById("chartContainer").innerHTML =
           buildChartRhythmBarHtml(series, `${freshStu.name} (${inferStudentTrack(freshStu)})`) +
@@ -2446,7 +2482,7 @@
       if (pickedStu) {
         const series = computeDailySeriesForStudent(pickedStu, daysCount);
         const pickedTrack = inferStudentTrack(pickedStu);
-        const goal = getDailyTargetForTrack(pickedTrack);
+        const goal = getStudentDailyTarget(pickedStu);
         const peers = studentsList.filter(s => inferStudentTrack(s) === pickedTrack);
         const compareSeries = peers.length > 1 ? computeDailySeriesForCohort(peers, daysCount) : null;
         if (chartTitleEl) chartTitleEl.textContent = `${pickedStu.name} (${pickedStu.branch}) — Son ${daysCount} Gün Soru Grafiği`;
@@ -2915,7 +2951,7 @@
         }
       }
 
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const weeklyGoal = goal * 7;
       const reasons = [];
       let score = 0;

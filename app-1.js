@@ -751,7 +751,7 @@
     // ---------------------------------------------------------
     function buildParentMeetingReportHtml(stu) {
       const track = inferStudentTrack(stu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const today = todayStr(0);
       const start = todayStr(-27);
       const days = [...Array(28)].map((_, i) => todayStr(-27 + i));
@@ -2440,7 +2440,7 @@
 
     function buildStudentWeeklyReportHtml(stu) {
       const track = inferStudentTrack(stu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const days = [...Array(7)].map((_, i) => todayStr(-6 + i));
       const mine = l => l.studentId === stu.id || l.username === stu.username;
       const logs = state.logs.filter(l => mine(l) && l.date >= days[0] && l.date <= days[6]);

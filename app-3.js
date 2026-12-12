@@ -1,3 +1,24 @@
+    function formatShortDate(isoStr) {
+      if (!isoStr || isoStr.length < 10) return isoStr || "";
+      return `${isoStr.slice(8, 10)}.${isoStr.slice(5, 7)}`;
+    }
+
+    function getWeekdayShortTr(isoStr) {
+      if (!isoStr || isoStr.length < 10) return "";
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+      const names = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+      return names[dt.getUTCDay()] || "";
+    }
+
+    function isWeekendIsoDate(isoStr) {
+      if (!isoStr || isoStr.length < 10) return false;
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+      const day = dt.getUTCDay();
+      return day === 0 || day === 6;
+    }
+
     function nowTrTimestamp() {
       return new Date().toLocaleString("tr-TR", {
         timeZone: "Europe/Istanbul",
@@ -799,6 +820,8 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "curriculum_progress" }, () => debouncedP4())
         .on("postgres_changes", { event: "*", schema: "public", table: "attendance_sessions" }, () => debouncedAtt())
         .on("postgres_changes", { event: "*", schema: "public", table: "target_programs" }, () => debouncedTgt())
+        .on("postgres_changes", { event: "*", schema: "public", table: "student_goals" }, () => { clearTimeout(window.__goalT); window.__goalT = setTimeout(() => loadGoalSettings().then(renderDashboard), 900); })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "telegram_settings" }, () => { clearTimeout(window.__goalT); window.__goalT = setTimeout(() => loadGoalSettings().then(renderDashboard), 900); })
         .on("postgres_changes", { event: "*", schema: "public", table: "student_targets" }, () => debouncedTgt())
         .on("postgres_changes", { event: "*", schema: "public", table: "attendance_marks" }, () => debouncedAtt())
         .on("postgres_changes", { event: "*", schema: "public", table: "practice_items" }, () => debouncedP4())
@@ -2558,7 +2581,7 @@ notify pgrst, 'reload schema';`;
 
       const track = inferStudentTrack(stu);
       const fieldType = inferStudentFieldType(stu);
-      const dailyGoal = getDailyTargetForTrack(track);
+      const dailyGoal = getStudentDailyTarget(stu);
       const todayTr = todayStr(0);
 
       const todayLog = state.logs.find(l => (l.studentId === stu.id || l.username === stu.username) && l.date === todayTr);
@@ -2798,7 +2821,7 @@ notify pgrst, 'reload schema';`;
     /** Öğrencinin son 7 gününe ait özet metrikler */
     function computeParentWeekInsights(stu) {
       const track = inferStudentTrack(stu);
-      const goal = getDailyTargetForTrack(track);
+      const goal = getStudentDailyTarget(stu);
       const weeklyGoal = goal * 7;
       const mine = l => l.studentId === stu.id || l.username === stu.username;
       let activeDays = 0, weekQ = 0, metDays = 0;
@@ -2938,7 +2961,7 @@ notify pgrst, 'reload schema';`;
     function renderParentHeatmap(stu, selectedDate) {
       const box = document.getElementById("parentHeatmapBox");
       if (!box) return;
-      const goal = getDailyTargetForTrack(inferStudentTrack(stu));
+      const goal = getStudentDailyTarget(stu);
       const mine = l => l.studentId === stu.id || l.username === stu.username;
       const todayIso = todayStr(0);
       const [ty, tm, td] = todayIso.split("-").map(Number);
@@ -3336,31 +3359,5 @@ notify pgrst, 'reload schema';`;
       if (currentUser?.role === "student") {
         checkAndShowTop3Modal(currentUser.id);
       }
-    }
-
-    // =========================================================
-    // İSTATİSTİK, SERİ, ROZET & ODAK SAYACI
-    // =========================================================
-    function getLogsInRange(daysAgoStart, daysAgoEnd = 0) {
-      const start = todayStr(-daysAgoStart);
-      const end = todayStr(-daysAgoEnd);
-      return state.logs.filter(l => l.date >= start && l.date <= end);
-    }
-
-    function computeStudentStreak(studentId) {
-      let streak = 0;
-      for (let offset = 0; offset <= 180; offset++) {
-        const dStr = todayStr(-offset);
-        const log = state.logs.find(l => l.studentId === studentId && l.date === dStr);
-        const total = log ? sumCounts(log.counts) : 0;
-        if (total > 0) {
-          streak++;
-        } else if (offset === 0) {
-          continue;
-        } else {
-          break;
-        }
-      }
-      return streak;
     }
 
