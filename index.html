@@ -11,9 +11,10 @@
   <meta name="apple-mobile-web-app-title" content="Ykp's Takip" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Ykp's Takip — Öğrenci Takip Sistemi • Yakup Gürpınar</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 46 46%22%3E%3Crect width=%2246%22 height=%2246%22 rx=%2212%22 fill=%22%232563eb%22/%3E%3Cpath d=%22M12 31C16 14 21 14 23 23C25 32 30 32 34 15%22 stroke=%22%23fef08a%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=43" />
+  <link rel="stylesheet" href="app.css?v=44" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -79,7 +80,7 @@
   <!-- ================= ÜST BAŞLIK ================= -->
   <header>
     <div class="brand">
-      <svg width="44" height="44" role="img" aria-label="Yakup Gürpınar logosu"><use href="#ygLogo"/></svg>
+      <img class="brand-emblem" src="img/emblem-128.webp" width="44" height="44" alt="Ykp's Takip amblemi" />
       <div>
         <h1>Ykp's Takip <span class="brand-sub">Öğrenci Takip Sistemi</span></h1>
         <small>Yakup Gürpınar — Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</small>
@@ -257,11 +258,12 @@
 
     <!-- ================= GİRİŞ EKRANI ================= -->
     <section id="loginSection" class="card login-card">
-      <div class="login-brand-hero">
-        <svg width="136" height="136" role="img" aria-label="Yakup Gürpınar logosu: fen (atom), matematik (pi) ve bilgisayar mühendisliği (kod) sembolleri"><use href="#ygLogo"/></svg>
-        <div class="hero-app">Ykp's Takip</div>
-        <h2>Yakup Gürpınar</h2>
-        <div class="hero-role">Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</div>
+      <div class="login-brand-hero lx-hero">
+        <div class="lx-stars" aria-hidden="true"></div>
+        <div class="lx-emblem-wrap"><img class="lx-emblem" src="img/emblem-400.webp" width="168" height="168" alt="Ykp's Takip amblemi: geometrik baykuş, fen, matematik ve kod sembolleri" /></div>
+        <div class="lx-title">Ykp's Takip</div>
+        <div class="lx-tagline">Günlük soru • deneme • ödev • yoklama — 5–12. sınıf öğrenci takip sistemi</div>
+        <div class="lx-author"><b>Yakup Gürpınar</b> · Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</div>
         <div class="discipline-row">
           <span class="disc disc-sci">⚛️ Fen Bilimleri</span>
           <span class="disc disc-math">π Matematik</span>
@@ -272,9 +274,9 @@
       <div id="installHint" class="info-box hidden install-only-browser" style="margin:0 auto 14px; max-width:560px;"></div>
 
       <div class="tabs login-tabs" role="tablist">
-        <button type="button" class="tab-btn role-tab role-stu active" role="tab" aria-selected="true" onclick="switchLoginTab('student')"><span class="role-ico">🎒</span><span class="role-name">Öğrenci</span></button>
-        <button type="button" class="tab-btn role-tab role-par" role="tab" aria-selected="false" onclick="switchLoginTab('parent')"><span class="role-ico">👨‍👩‍👧</span><span class="role-name">Veli</span></button>
-        <button type="button" class="tab-btn role-tab role-tch" role="tab" aria-selected="false" onclick="switchLoginTab('teacher')"><span class="role-ico">🧑‍🏫</span><span class="role-name">Öğretmen</span></button>
+        <button type="button" class="tab-btn role-tab role-stu active" role="tab" aria-selected="true" onclick="switchLoginTab('student')"><span class="role-ico role-img"><img src="img/mascot-astronaut.webp" alt="" /></span><span class="role-name">Öğrenci</span></button>
+        <button type="button" class="tab-btn role-tab role-par" role="tab" aria-selected="false" onclick="switchLoginTab('parent')"><span class="role-ico role-img"><img src="img/mascot-tablet.webp" alt="" /></span><span class="role-name">Veli</span></button>
+        <button type="button" class="tab-btn role-tab role-tch" role="tab" aria-selected="false" onclick="switchLoginTab('teacher')"><span class="role-ico role-img"><img src="img/mascot-professor.webp" alt="" /></span><span class="role-name">Öğretmen</span></button>
       </div>
 
       <div id="studentLoginForm">
@@ -795,20 +797,20 @@
       <!-- ===== İLETİŞİM (öğretmen & öğrenci) ===== -->
       <div id="commCard" class="card hidden">
         <div class="section-head">
-          <div>
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-headset.webp" alt="" /><div>
             <h3>💬 İletişim</h3>
             <small class="section-desc">Duyurular, öğretmen–veli/öğrenci mesajları ve görüşme randevuları. Yeni duyuru ve mesajlar Telegram'a da bildirilir.</small>
-          </div>
+          </div></div>
         </div>
         <div id="commBox"></div>
       </div>
 
       <div id="studentCoachCard" class="card hidden">
         <div class="section-head">
-          <div>
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-astronaut.webp" alt="" /><div>
             <h3>🎯 Kişisel Hedef Net, Yanlış Tekrar Döngüsü &amp; Haftalık Check-in</h3>
             <small class="section-desc">Hedefini belirle, haftanı 2 dakikada değerlendir ve yanlış yaptığın konuları tekrar takvimine ekle.</small>
-          </div>
+          </div></div>
         </div>
         <div class="row-actions" style="margin:0 0 10px;"><button type="button" class="chip-btn" onclick="openMonthlyReport()">📄 Aylık karnem</button></div>
         <div class="sub-panel" style="margin-bottom:16px;"><div id="stuBadgesBox"></div></div>
@@ -914,10 +916,10 @@
       <!-- ===== ÖĞRETMEN › REHBERLİK & RİSK ===== -->
       <div id="teacherGuidanceCard" class="card hidden">
         <div class="section-head">
-          <div>
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-professor.webp" alt="" /><div>
             <h3>🧭 Öğretmen Rehberlik ve Karar Destek Panosu</h3>
             <small class="section-desc">LGS &amp; YKS erken uyarı sinyalleri, risk skoru (0–100), konu ısı haritası ve iki yönlü koçluk iletişimi. Bir öğrencinin adına tıklayarak detay penceresini açabilirsiniz.</small>
-          </div>
+          </div></div>
           <div class="section-actions">
             <button type="button" class="primary" onclick="copyWeeklyMentorSummary()">📋 Haftalık Mentör Özeti Kopyala</button>
           </div>
@@ -1613,9 +1615,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=43"></script>
-  <script defer src="app-2.js?v=43"></script>
-  <script defer src="app-3.js?v=43"></script>
-  <script defer src="app-4.js?v=43"></script>
+  <script defer src="app-1.js?v=44"></script>
+  <script defer src="app-2.js?v=44"></script>
+  <script defer src="app-3.js?v=44"></script>
+  <script defer src="app-4.js?v=44"></script>
 </body>
 </html>

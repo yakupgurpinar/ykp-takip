@@ -203,6 +203,7 @@
       const role = which || (currentUser?.role === "teacher" ? "teacher" : (currentUser?.role || "all"));
       const keys = role === "all" ? ["student", "parent", "teacher"] : [role];
       const ov = hwDialog("❓ Nasıl kullanılır?", `
+        <div class="help-sign"><img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Fen • Matematik • Bilişim" /><div><b>Ykp's Takip</b><div>Yakup Gürpınar tarafından öğrencilerin günlük çalışmasını, ödevlerini ve sınav hazırlığını kolayca takip etmek için geliştirildi.</div></div></div>
         ${role === "all" ? "" : `<div class="chip-row" style="margin-bottom:8px;">${["student", "parent", "teacher"].map(k => `<button type="button" class="chip-btn ${k === role ? "hw-tab-on" : ""}" onclick="openHelpGuide('${k}')">${HELP_GUIDES[k].title}</button>`).join("")}</div>`}
         ${keys.map(k => `<div class="help-block"><h4>${HELP_GUIDES[k].title}</h4><ol>${HELP_GUIDES[k].items.map(([t, d]) => `<li><b>${escapeHtml(t)}:</b> ${escapeHtml(d)}</li>`).join("")}</ol></div>`).join("")}
         <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()">🔒 KVKK Aydınlatma Metni</button></div>`);
@@ -1599,7 +1600,7 @@
       const list = computeStudentBadges(stu);
       const earned = list.filter(b => b.earned).length;
       return `
-        <div class="p3-badge-head"><b>🏅 Rozetler</b> <span class="pill ${earned ? "pill-green" : "pill-blue"}">${earned}/${list.length} kazanıldı</span></div>
+        <div class="p3-badge-head"><img class="badge-mascot" src="img/mascot-flat.webp" alt="" /><b>🏅 Rozetler</b> <span class="pill ${earned ? "pill-green" : "pill-blue"}">${earned}/${list.length} kazanıldı</span></div>
         <div class="p3-badges ${compact ? "compact" : ""}">
           ${list.map(b => `
             <div class="p3-badge ${b.earned ? "on" : ""}" title="${escapeHtml(b.desc)}">
@@ -2467,7 +2468,7 @@
       return `
         <div class="sr-head km-head">
           <div class="sr-head-l">
-            <svg width="46" height="46" aria-hidden="true"><use href="#ygLogo"/></svg>
+            <img class="sr-emblem" src="img/emblem-128.webp" width="46" height="46" alt="" />
             <div>
               <div class="sr-eyebrow">Aylık Veli Karnesi</div>
               <h1>${escapeHtml(stu.name)}</h1>
@@ -2925,6 +2926,18 @@
         if (!(document.activeElement && /^tg|^tp/.test(document.activeElement.id || ""))) { renderTargetBoxes(); if (currentUser?.superAdmin) renderTargetProgramAdmin(); }
       }, 900);
     }
+    function renderLoginSignature() {
+      const card = document.getElementById("loginSignatureCard");
+      if (card) return;
+      const sec = document.getElementById("loginSection");
+      if (!sec || !sec.parentNode) return;
+      const el = document.createElement("div");
+      el.id = "loginSignatureCard";
+      el.className = "lx-signature";
+      el.innerHTML = `<img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Science • Math • Engineering" loading="lazy" /><div><b>Hazırlayan: Yakup Gürpınar</b><span>Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</span><span class="lx-sig-chips"><em>📊 Soru &amp; deneme</em><em>📋 Ödev</em><em>✅ Yoklama</em><em>📄 Veli karnesi</em></span></div>`;
+      sec.parentNode.insertBefore(el, sec.nextSibling);
+    }
+    document.addEventListener("DOMContentLoaded", () => { try { renderLoginSignature(); } catch (_) {} });
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -3308,15 +3321,5 @@
       const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
       const day = dt.getUTCDay();
       return day === 0 || day === 6;
-    }
-
-    function nowTrTimestamp() {
-      return new Date().toLocaleString("tr-TR", {
-        timeZone: "Europe/Istanbul",
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
     }
 

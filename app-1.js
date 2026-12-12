@@ -802,7 +802,7 @@
       const kpi = (v, l) => `<div class="report-kpi"><b>${v}</b><span>${l}</span></div>`;
       return `
         <div class="report-head">
-          <svg width="56" height="56" aria-hidden="true"><use href="#ygLogo"/></svg>
+          <img src="img/emblem-128.webp" width="56" height="56" alt="" style="border-radius:14px;" />
           <div style="flex:1;">
             <h1>Veli Görüşme Raporu</h1>
             <div style="color:#475569;">${escapeHtml(stu.name)} • No: ${escapeHtml(stu.studentNo || "-")} • ${escapeHtml(stu.branch || "-")} • ${escapeHtml(track)}${track === "YKS" ? "/" + escapeHtml(inferStudentFieldType(stu)) : ""}</div>
@@ -2495,7 +2495,7 @@
       return `
         <div class="sr-head">
           <div class="sr-head-l">
-            <svg width="46" height="46" aria-hidden="true"><use href="#ygLogo"/></svg>
+            <img class="sr-emblem" src="img/emblem-128.webp" width="46" height="46" alt="" />
             <div>
               <div class="sr-eyebrow">Haftalık Öğrenci Raporu</div>
               <h1>${escapeHtml(stu.name)}</h1>

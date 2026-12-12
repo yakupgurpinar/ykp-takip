@@ -260,7 +260,50 @@
     /* =========================================================
        5) GİRİŞ EKRANI
        ========================================================= */
-    .login-card { max-width: 540px; margin: 32px auto; padding: 28px 26px; box-shadow: var(--shadow); }
+    .login-card { max-width: 560px; margin: 32px auto; padding: 0 26px 28px; box-shadow: var(--shadow); overflow:hidden; }
+    .brand-emblem { border-radius:12px; box-shadow:0 0 0 2px rgba(255,255,255,.25), 0 6px 16px rgba(56,189,248,.35); }
+    .sr-emblem { border-radius:12px; background:#0f1b30; }
+    .lx-hero { position:relative; margin:0 -26px 20px !important; padding:30px 22px 22px !important; border-bottom:none !important; color:#e0f2fe;
+      background: radial-gradient(120% 90% at 50% 0%, #1e3a8a 0%, #0f1b38 55%, #0b1224 100%); overflow:hidden; }
+    .lx-stars { position:absolute; inset:0; pointer-events:none; opacity:.55;
+      background-image: radial-gradient(1.4px 1.4px at 12% 22%, #a5f3fc 50%, transparent 51%), radial-gradient(1.2px 1.2px at 78% 18%, #c4b5fd 50%, transparent 51%), radial-gradient(1.6px 1.6px at 88% 64%, #67e8f9 50%, transparent 51%), radial-gradient(1px 1px at 24% 74%, #e0e7ff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 52% 90%, #a78bfa 50%, transparent 51%), radial-gradient(1px 1px at 64% 40%, #bae6fd 50%, transparent 51%),
+        linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size: auto, auto, auto, auto, auto, auto, 28px 28px, 28px 28px; }
+    .lx-emblem-wrap { position:relative; width:168px; height:168px; margin:0 auto; }
+    .lx-emblem-wrap::before { content:""; position:absolute; inset:-18px; border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,.45), rgba(139,92,246,.25) 45%, transparent 70%); filter:blur(6px); animation: lxPulse 4s ease-in-out infinite; }
+    .lx-emblem { position:relative; width:168px; height:168px; border-radius:38px; animation: lxFloat 6s ease-in-out infinite; filter: drop-shadow(0 14px 26px rgba(14,165,233,.35)); }
+    @keyframes lxFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+    @keyframes lxPulse { 0%,100% { opacity:.75; transform:scale(1); } 50% { opacity:1; transform:scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .lx-emblem, .lx-emblem-wrap::before { animation:none; } }
+    .lx-title { position:relative; margin-top:14px; font-size:2.1rem; font-weight:900; letter-spacing:.01em; line-height:1.1;
+      background:linear-gradient(90deg,#67e8f9,#a5b4fc 55%,#c084fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .lx-tagline { position:relative; margin-top:6px; font-size:0.86rem; color:#bae6fd; }
+    .lx-author { position:relative; margin-top:10px; font-size:0.8rem; color:#cbd5e1; }
+    .lx-author b { color:#fff; }
+    .lx-hero .discipline-row { position:relative; margin-top:12px; }
+    .lx-hero .disc { background:rgba(255,255,255,.08) !important; border-color:rgba(148,197,253,.35) !important; color:#e0f2fe !important; }
+    #loginSection .role-ico.role-img { width:58px; height:58px; padding:0; background:transparent; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(15,23,42,.18); }
+    #loginSection .role-ico.role-img img { width:100%; height:100%; object-fit:cover; display:block; }
+    #loginSection .role-tab.active .role-ico.role-img { background:transparent; box-shadow:0 0 0 3px var(--role), 0 8px 18px -6px var(--role); }
+    #loginSection .role-tab:not(.active) .role-ico.role-img img { filter:saturate(.75); opacity:.9; }
+    .lx-signature { max-width:560px; margin:-14px auto 28px; display:flex; gap:14px; align-items:center; padding:12px 16px; border-radius:18px; color:#e2e8f0;
+      background:linear-gradient(120deg,#0f1b38,#1e1b4b); border:1px solid rgba(129,140,248,.35); box-shadow:0 10px 26px rgba(30,27,75,.25); }
+    .lx-signature img { width:92px; height:92px; border-radius:18px; flex:none; }
+    .lx-signature b { display:block; color:#fff; }
+    .lx-signature span { display:block; font-size:0.8rem; color:#c7d2fe; margin-top:2px; }
+    .lx-sig-chips em { display:inline-block; font-style:normal; font-size:0.72rem; padding:2px 8px; margin:4px 4px 0 0; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(165,180,252,.3); }
+    body.logged-in .lx-signature, #loginSection.hidden + .lx-signature { display:none; }
+    .sec-with-mascot { display:flex; gap:12px; align-items:center; }
+    .sec-mascot { width:58px; height:58px; border-radius:16px; flex:none; box-shadow:0 6px 16px rgba(30,58,138,.25); }
+    .badge-mascot { width:34px; height:34px; border-radius:10px; }
+    .hero-mascot { width:96px; height:96px; border-radius:22px; box-shadow:0 8px 22px rgba(0,0,0,.3); border:1px solid rgba(147,197,253,.35); }
+    .help-sign { display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:14px; margin-bottom:10px; background:linear-gradient(120deg,#0f1b38,#1e1b4b); color:#c7d2fe; font-size:0.84rem; }
+    .help-sign img { width:84px; height:84px; border-radius:16px; flex:none; }
+    .help-sign b { color:#fff; font-size:1rem; }
+    @media (max-width:640px) { .sec-mascot { width:44px; height:44px; border-radius:12px; } .hero-mascot { width:72px; height:72px; } .lx-title { font-size:1.75rem; } .lx-emblem-wrap, .lx-emblem { width:140px; height:140px; } .lx-signature { margin:-10px 12px 24px; } .lx-signature img { width:72px; height:72px; } #loginSection .role-ico.role-img { width:48px; height:48px; } }
+    #loginSection.login-card { padding:0 26px 28px; }
+    @media (max-width:640px) { #loginSection.login-card { padding:0 16px 20px; margin:16px 12px; } #loginSection .lx-hero { margin:0 -16px 16px !important; padding:24px 14px 18px !important; } }
+    @media print { .sec-mascot, .hero-mascot, .badge-mascot { display:none !important; } }
     .login-brand-hero {
       display: flex; flex-direction: column; align-items: center; text-align: center;
       margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border);

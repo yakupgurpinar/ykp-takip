@@ -6,7 +6,7 @@
  * - Telefon bildirimleri (Web Push) burada gösterilir.
  * Yeni sürüm yayınlarken CACHE_VERSION değerini artırın.
  */
-const CACHE_VERSION = "v6-2026-12-12";
+const CACHE_VERSION = "v7-2026-12-12";
 const SHELL_CACHE = "lgs-shell-" + CACHE_VERSION;
 const CDN_CACHE = "lgs-cdn-" + CACHE_VERSION;
 const SHELL_FILES = [
@@ -15,7 +15,9 @@ const SHELL_FILES = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./img/emblem-128.webp",
+  "./img/emblem-400.webp"
 ];
 const CDN_HOSTS = ["cdn.jsdelivr.net"];
 
@@ -69,7 +71,7 @@ self.addEventListener("fetch", event => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(r => r || fetch(req).then(res => {
-        if (res.ok && (url.search.includes("v=") || /\.(png|webmanifest)$/.test(url.pathname))) {
+        if (res.ok && (url.search.includes("v=") || /\.(png|webp|ico|webmanifest)$/.test(url.pathname))) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then(c => c.put(req, copy)).catch(() => {});
         }

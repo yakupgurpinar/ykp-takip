@@ -1,3 +1,13 @@
+    function nowTrTimestamp() {
+      return new Date().toLocaleString("tr-TR", {
+        timeZone: "Europe/Istanbul",
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
     function nowTrClockOnly() {
       return new Date().toLocaleTimeString("tr-TR", {
         timeZone: "Europe/Istanbul",
@@ -2575,6 +2585,7 @@ notify pgrst, 'reload schema';`;
               <strong>${escapeHtml(track)}${track === "YKS" ? " • " + escapeHtml(fieldType) : ""}</strong> • Şube: <strong>${escapeHtml(stu.branch)}</strong> • Öğrenci No: <strong>${escapeHtml(stu.studentNo || "-")}</strong> • Mentör: <strong>${escapeHtml(mentorObj?.name || stu.mentorUsername || "-")}</strong>
             </div>
           </div>
+          <img class="hero-mascot" src="img/mascot-tablet.webp" alt="" />
           <div class="parent-observer-chip">
             <div><span class="pill pill-blue">👁️ İzleyici Modu</span></div>
             <div style="margin-top:4px;">Veriler salt-okunur izlenir; öğrencinize ve öğretmeninize not yazabilirsiniz.</div>
