@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=45" />
+  <link rel="stylesheet" href="app.css?v=46" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -488,6 +488,10 @@
             <div class="panel-body"><div id="parentHomeworkBox"></div></div>
           </details>
           <details class="panel" open>
+            <summary>📊 Tüm Derslerin Ödev Tablosu <small>Ders × kitap × konu</small></summary>
+            <div class="panel-body"><div id="parentKonuBox"></div></div>
+          </details>
+          <details class="panel" open>
             <summary>📣 Duyurular, Mesajlar &amp; Görüşmeler <span id="parentCommBadge" class="pill pill-red hidden"></span> <small>Öğretmenlere yazın, randevu alın</small></summary>
             <div class="panel-body"><div id="parentCommBox"></div></div>
           </details>
@@ -589,6 +593,9 @@
             </button>
             <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
               <span class="tab-ico">📋</span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
+            </button>
+            <button type="button" id="secTab_konu" class="section-tab-btn" onclick="switchSectionTab('konu')">
+              <span class="tab-ico">✅</span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
             </button>
             <button type="button" id="secTab_comm" class="section-tab-btn" onclick="switchSectionTab('comm')">
               <span class="tab-ico">💬</span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
@@ -993,6 +1000,17 @@
           <small style="color:var(--muted); display:block; margin-bottom:8px;">Öğrencilerin yanlış defterine eklediği konular; kaç öğrencide ve toplam kaç soruda görüldüğüne göre sıralanır. Üzerine gelince öğrenci adları görünür.</small>
           <div id="guidanceTopicHeatmap" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
+      </div>
+
+      <!-- ===== ÖĞRETMEN › KONU BAZLI ÖDEV KONTROLÜ ===== -->
+      <div id="konuCheckCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3>✅ Konu Bazlı Ödev Kontrolü</h3>
+            <small class="section-desc">Satır: öğrenci × kaynak kitap • Sütun: dersin konuları • Hücreye dokun → durumu değiştir • Konu başlığına dokun → toplu işlem</small>
+          </div>
+        </div>
+        <div id="konuCheckWrap"></div>
       </div>
 
       <!-- ===== ÖĞRETMEN › SORU & DENEME GİRİŞİ ===== -->
@@ -1617,9 +1635,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=45"></script>
-  <script defer src="app-2.js?v=45"></script>
-  <script defer src="app-3.js?v=45"></script>
-  <script defer src="app-4.js?v=45"></script>
+  <script defer src="app-1.js?v=46"></script>
+  <script defer src="app-2.js?v=46"></script>
+  <script defer src="app-3.js?v=46"></script>
+  <script defer src="app-4.js?v=46"></script>
 </body>
 </html>

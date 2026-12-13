@@ -1659,7 +1659,7 @@
       }
       if (st) Object.assign(st, row); else state.homeworkStatus.push(row);
       saveState();
-      renderParentHomeworkCheck(stu);
+      renderParentHomeworkCheck(stu); renderParentKonuGrid(stu);
       if (next) showNotice("Teşekkürler! Kontrol bilgisi öğretmene iletildi.");
     }
 
@@ -2618,6 +2618,7 @@
         if (!h.error) state.bookHomeworks = h.data || [];
         if (!s.error) state.homeworkStatus = s.data || [];
         if (isT && !t.error && t.data) state.hwTemplates = t.data;
+        await loadTopicExtras();
         if (!ct.error && ct.data) { state.classTeachers = ct.data; syncLocalTeacherSummary(); if (currentUser?.superAdmin) renderBranchTeacherAdmin(); }
         saveState();
       } catch (err) { console.error("homework", err); }
@@ -3392,4 +3393,89 @@
       if (!currentUser || currentUser.role !== "teacher") return false;
       return Boolean(currentUser.superAdmin || canTeachIn(h.subject, s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
     }
+
+    function syncLocalTeacherSummary() {
+      (state.teachers || []).forEach(t => {
+        const mine = classTeacherRows().filter(r => lowerU(r.teacher_username) === lowerU(t.username));
+        t.subjects = Array.from(new Set(mine.map(r => r.subject)));
+        t.teachBranches = Array.from(new Set(mine.map(r => r.branch)));
+      });
+    }
+
+    function allClassBranches() {
+      return Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+    }
+    function branchTrack(br) {
+      const s = state.students.find(x => x.branch === br);
+      return s ? inferStudentTrack(s) : inferStudentTrack({ branch: br });
+    }
+
+    // ---------- Süper Admin: sınıf × ders öğretmen tablosu ----------
+    function renderBranchTeacherAdmin() {
+      const box = document.getElementById("branchTeacherBox");
+      if (!box || !currentUser?.superAdmin) return;
+      const track = TRACKS.includes(state.ctTrack) ? state.ctTrack : "LGS";
+      const brs = allClassBranches().filter(b => branchTrack(b) === track);
+      const subs = getDailySubjectsForTrack(track);
+      const teachers = state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
+      const empty = brs.reduce((a, b) => a + subs.filter(s => !teacherOf(b, s)).length, 0);
+      const tName = u => (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u;
+      const summary = teachers.map(t => {
+        const mine = classTeacherRows().filter(r => lowerU(r.teacher_username) === lowerU(t.username));
+        if (!mine.length) return `<div class="ct-sum-row"><b>${escapeHtml(t.name)}</b> <span style="color:var(--muted);">— atama yok</span></div>`;
+        const bySub = {};
+        mine.forEach(r => (bySub[r.subject] = bySub[r.subject] || []).push(r.branch));
+        return `<div class="ct-sum-row"><b>${escapeHtml(t.name)}</b> — ${Object.entries(bySub).map(([s, b]) => `${escapeHtml(s)} <small>(${escapeHtml(b.sort((x, y) => x.localeCompare(y, "tr", { numeric: true })).join(", "))})</small>`).join(" • ")}</div>`;
+      }).join("");
+      box.innerHTML = `
+        <small style="color:var(--muted); display:block; margin-bottom:8px;">Her sınıfın her dersine ayrı öğretmen seçin. Öğretmen yalnızca atandığı sınıfta o dersin kitabını kullanıp ödev verebilir, kontrol edebilir ve o sınıfın netlerini görür. Bir ders bütün kademelere tek öğretmene bağlanmaz. Mentörlük ayrıca öğrenci kaydından belirlenir.</small>
+        <div class="chip-row" style="margin-bottom:8px;">
+          ${TRACKS.map(t => `<button type="button" class="chip-btn ${t === track ? "hw-tab-on" : ""}" onclick="state.ctTrack='${t}'; renderBranchTeacherAdmin();">${trackShort(t)} sınıfları <small>${allClassBranches().filter(b => branchTrack(b) === t).length}</small></button>`).join("")}
+          ${empty ? `<span class="pill pill-amber" style="align-self:center;">${empty} boş atama</span>` : (brs.length ? `<span class="pill pill-green" style="align-self:center;">Tüm dersler atanmış ✔</span>` : "")}
+        </div>
+        ${brs.length ? `<div class="g-wrap"><table class="ct-table">
+          <thead><tr><th class="g-sticky">Sınıf</th>${subs.map(s => `<th>${escapeHtml(s)}</th>`).join("")}</tr></thead>
+          <tbody>${brs.map(b => `<tr><th class="g-sticky">${escapeHtml(b)} <small>${state.students.filter(s => s.branch === b).length} öğr.</small></th>${subs.map(s => { const cur = teacherOf(b, s);
+            return `<td class="${cur ? "" : "ct-empty"}"><select aria-label="${escapeHtml(b + " " + s)} öğretmeni" data-b="${escapeHtml(b)}" data-s="${escapeHtml(s)}" onchange="setClassTeacher(this.dataset.b, this.dataset.s, this.value)">
+              <option value="">—</option>${teachers.map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(cur) ? "selected" : ""}>${escapeHtml(t.name)}</option>`).join("")}
+              ${cur && !teachers.some(t => lowerU(t.username) === lowerU(cur)) ? `<option value="${escapeHtml(cur)}" selected>${escapeHtml(tName(cur))}</option>` : ""}
+            </select></td>`; }).join("")}</tr>`).join("")}</tbody>
+        </table></div>` : `<div style="color:var(--muted);">${track} sınıfı yok.</div>`}
+        <div class="ct-sum"><div class="hw-step-t" style="margin-bottom:4px;">Öğretmenlere göre özet</div>${summary}</div>`;
+    }
+
+    async function setClassTeacher(branch, subject, username) {
+      if (!currentUser?.superAdmin) return;
+      if (usingCloudData()) {
+        const q = username
+          ? supaClient.from("class_teachers").upsert({ branch, subject, teacher_username: username }, { onConflict: "branch,subject" })
+          : supaClient.from("class_teachers").delete().eq("branch", branch).eq("subject", subject);
+        const { error } = await q;
+        if (error) { alert("Kaydedilemedi: " + error.message); return renderBranchTeacherAdmin(); }
+      }
+      const rows = classTeacherRows().filter(r => !(r.branch === branch && r.subject === subject));
+      if (username) rows.push({ branch, subject, teacher_username: username });
+      state.classTeachers = rows;
+      syncLocalTeacherSummary();
+      saveState();
+      renderBranchTeacherAdmin();
+      const t = state.teachers.find(x => x.username === username);
+      showNotice(`${branch} • ${subject}: ${username ? (t?.name || username) : "atama kaldırıldı"}`);
+    }
+
+    // =========================================================
+    // KVKK • KULLANIM REHBERİ • TELEGRAM/KVKK DURUMU • SİSTEM DURUMU • YEDEK PROVASI
+    // =========================================================
+    const KVKK_VERSION = "2026-12";
+    const CRON_LABELS = {
+      "telegram-risk-kontrol": "Risk uyarıları (mentöre)",
+      "telegram-odev-takip": "Ödev hatırlatmaları ve kontrol özeti",
+      "telegram-ilk-hatirlatma": "Kayıt girmeyenlere ilk hatırlatma",
+      "telegram-ogretmen-ara-rapor": "Öğretmen ara raporu",
+      "telegram-aksam-bildirimi": "Akşam veli/öğrenci bildirimi",
+      "telegram-ogretmen-gun-sonu": "Öğretmen gün sonu raporu",
+      "haftalik-yedek": "Haftalık otomatik yedek",
+      "odev-sablonlari": "Tekrarlanan ödevleri oluşturma",
+      "odev-foto-temizligi": "60 günlük fotoğraf temizliği"
+    };
 

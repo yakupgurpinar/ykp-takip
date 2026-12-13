@@ -1,4 +1,73 @@
     // =========================================================
+    // ÖĞRENCİ: KOÇLUK NOTU PENCERESİ
+    // =========================================================
+    function openStudentLoginNoteModal(stu) {
+      document.getElementById("loginNoteMeta").textContent =
+        `Gönderen: ${stu.noteAuthor || "Öğretmen"} • Tarih: ${stu.noteUpdatedAt || todayStr(0)}`;
+      document.getElementById("loginNoteBody").textContent = stu.specialNote || "Öğretmeniniz size haftalık bir koçluk hedefi tanımladı.";
+      const actBox = document.getElementById("loginActionBox");
+      if (stu.actionTask && stu.actionTask.trim()) {
+        actBox.classList.remove("hidden");
+        const statusTxt = stu.actionCompleted ? ` [Tamamlandı${stu.actionCompletedAt ? " • " + stu.actionCompletedAt : ""}]` : " [Devam Ediyor]";
+        actBox.innerHTML = `<strong>🎯 Haftalık Öğretmen Adımı${escapeHtml(statusTxt)}:</strong> ${escapeHtml(stu.actionTask)}${stu.actionDueDate ? ` (Hedef Tarih: ${escapeHtml(stu.actionDueDate)})` : ""}`;
+      } else {
+        actBox.classList.add("hidden");
+      }
+      const fbInp = document.getElementById("modalStudentFeedbackInput");
+      if (fbInp) fbInp.value = stu.studentFeedback || "";
+      document.getElementById("studentLoginNoteModal").classList.remove("hidden");
+    }
+
+    async function markStudentActionCompleted(closeAfter = false, inlineFeedback = null) {
+      if (!currentUser || currentUser.role !== "student") return;
+      const stu = state.students.find(s => s.id === currentUser.id);
+      if (!stu) return;
+      const modalFb = document.getElementById("modalStudentFeedbackInput")?.value.trim();
+      const resolvedFb = inlineFeedback !== null ? inlineFeedback : modalFb;
+      if (resolvedFb) stu.studentFeedback = resolvedFb;
+      stu.noteReadAt = stu.noteReadAt || nowTrTimestamp();
+      stu.actionCompleted = true;
+      stu.actionCompletedAt = nowTrTimestamp();
+      saveState();
+      await upsertCoachingToCloud(stu, ["studentAction"]);
+      loadStudentTodayForm();
+      showNotice("Haftalık koçluk görevi 'Tamamlandı' olarak işaretlendi ve öğretmeninize iletildi.");
+      if (closeAfter) closeStudentLoginNoteModal(false);
+    }
+
+    async function sendInlineStudentFeedback() {
+      if (!currentUser || currentUser.role !== "student") return;
+      const stu = state.students.find(s => s.id === currentUser.id);
+      if (!stu) return;
+      const fb = (document.getElementById("inlineStudentFeedbackInput")?.value || "").trim();
+      if (!fb) return alert("Lütfen öğretmeninize iletilecek kısa notu yazın.");
+      stu.studentFeedback = fb;
+      stu.noteReadAt = stu.noteReadAt || nowTrTimestamp();
+      saveState();
+      await upsertCoachingToCloud(stu, ["studentAction"]);
+      loadStudentTodayForm();
+      showNotice("Kısa geri bildiriminiz öğretmeninize kaydedildi.");
+    }
+
+    function closeStudentLoginNoteModal(markRead = true) {
+      if (markRead && currentUser?.role === "student") {
+        const stu = state.students.find(s => s.id === currentUser.id);
+        if (stu) {
+          const modalFb = document.getElementById("modalStudentFeedbackInput")?.value.trim();
+          if (modalFb) stu.studentFeedback = modalFb;
+          stu.noteReadAt = nowTrTimestamp();
+          saveState();
+          upsertCoachingToCloud(stu, ["studentAction"]);
+          loadStudentTodayForm();
+        }
+      }
+      document.getElementById("studentLoginNoteModal").classList.add("hidden");
+      if (currentUser?.role === "student") {
+        checkAndShowTop3Modal(currentUser.id);
+      }
+    }
+
+    // =========================================================
     // İSTATİSTİK, SERİ, ROZET & ODAK SAYACI
     // =========================================================
     function getLogsInRange(daysAgoStart, daysAgoEnd = 0) {

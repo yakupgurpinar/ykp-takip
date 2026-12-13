@@ -1,88 +1,3 @@
-    function syncLocalTeacherSummary() {
-      (state.teachers || []).forEach(t => {
-        const mine = classTeacherRows().filter(r => lowerU(r.teacher_username) === lowerU(t.username));
-        t.subjects = Array.from(new Set(mine.map(r => r.subject)));
-        t.teachBranches = Array.from(new Set(mine.map(r => r.branch)));
-      });
-    }
-
-    function allClassBranches() {
-      return Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
-    }
-    function branchTrack(br) {
-      const s = state.students.find(x => x.branch === br);
-      return s ? inferStudentTrack(s) : inferStudentTrack({ branch: br });
-    }
-
-    // ---------- Süper Admin: sınıf × ders öğretmen tablosu ----------
-    function renderBranchTeacherAdmin() {
-      const box = document.getElementById("branchTeacherBox");
-      if (!box || !currentUser?.superAdmin) return;
-      const track = TRACKS.includes(state.ctTrack) ? state.ctTrack : "LGS";
-      const brs = allClassBranches().filter(b => branchTrack(b) === track);
-      const subs = getDailySubjectsForTrack(track);
-      const teachers = state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
-      const empty = brs.reduce((a, b) => a + subs.filter(s => !teacherOf(b, s)).length, 0);
-      const tName = u => (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u;
-      const summary = teachers.map(t => {
-        const mine = classTeacherRows().filter(r => lowerU(r.teacher_username) === lowerU(t.username));
-        if (!mine.length) return `<div class="ct-sum-row"><b>${escapeHtml(t.name)}</b> <span style="color:var(--muted);">— atama yok</span></div>`;
-        const bySub = {};
-        mine.forEach(r => (bySub[r.subject] = bySub[r.subject] || []).push(r.branch));
-        return `<div class="ct-sum-row"><b>${escapeHtml(t.name)}</b> — ${Object.entries(bySub).map(([s, b]) => `${escapeHtml(s)} <small>(${escapeHtml(b.sort((x, y) => x.localeCompare(y, "tr", { numeric: true })).join(", "))})</small>`).join(" • ")}</div>`;
-      }).join("");
-      box.innerHTML = `
-        <small style="color:var(--muted); display:block; margin-bottom:8px;">Her sınıfın her dersine ayrı öğretmen seçin. Öğretmen yalnızca atandığı sınıfta o dersin kitabını kullanıp ödev verebilir, kontrol edebilir ve o sınıfın netlerini görür. Bir ders bütün kademelere tek öğretmene bağlanmaz. Mentörlük ayrıca öğrenci kaydından belirlenir.</small>
-        <div class="chip-row" style="margin-bottom:8px;">
-          ${TRACKS.map(t => `<button type="button" class="chip-btn ${t === track ? "hw-tab-on" : ""}" onclick="state.ctTrack='${t}'; renderBranchTeacherAdmin();">${trackShort(t)} sınıfları <small>${allClassBranches().filter(b => branchTrack(b) === t).length}</small></button>`).join("")}
-          ${empty ? `<span class="pill pill-amber" style="align-self:center;">${empty} boş atama</span>` : (brs.length ? `<span class="pill pill-green" style="align-self:center;">Tüm dersler atanmış ✔</span>` : "")}
-        </div>
-        ${brs.length ? `<div class="g-wrap"><table class="ct-table">
-          <thead><tr><th class="g-sticky">Sınıf</th>${subs.map(s => `<th>${escapeHtml(s)}</th>`).join("")}</tr></thead>
-          <tbody>${brs.map(b => `<tr><th class="g-sticky">${escapeHtml(b)} <small>${state.students.filter(s => s.branch === b).length} öğr.</small></th>${subs.map(s => { const cur = teacherOf(b, s);
-            return `<td class="${cur ? "" : "ct-empty"}"><select aria-label="${escapeHtml(b + " " + s)} öğretmeni" data-b="${escapeHtml(b)}" data-s="${escapeHtml(s)}" onchange="setClassTeacher(this.dataset.b, this.dataset.s, this.value)">
-              <option value="">—</option>${teachers.map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(cur) ? "selected" : ""}>${escapeHtml(t.name)}</option>`).join("")}
-              ${cur && !teachers.some(t => lowerU(t.username) === lowerU(cur)) ? `<option value="${escapeHtml(cur)}" selected>${escapeHtml(tName(cur))}</option>` : ""}
-            </select></td>`; }).join("")}</tr>`).join("")}</tbody>
-        </table></div>` : `<div style="color:var(--muted);">${track} sınıfı yok.</div>`}
-        <div class="ct-sum"><div class="hw-step-t" style="margin-bottom:4px;">Öğretmenlere göre özet</div>${summary}</div>`;
-    }
-
-    async function setClassTeacher(branch, subject, username) {
-      if (!currentUser?.superAdmin) return;
-      if (usingCloudData()) {
-        const q = username
-          ? supaClient.from("class_teachers").upsert({ branch, subject, teacher_username: username }, { onConflict: "branch,subject" })
-          : supaClient.from("class_teachers").delete().eq("branch", branch).eq("subject", subject);
-        const { error } = await q;
-        if (error) { alert("Kaydedilemedi: " + error.message); return renderBranchTeacherAdmin(); }
-      }
-      const rows = classTeacherRows().filter(r => !(r.branch === branch && r.subject === subject));
-      if (username) rows.push({ branch, subject, teacher_username: username });
-      state.classTeachers = rows;
-      syncLocalTeacherSummary();
-      saveState();
-      renderBranchTeacherAdmin();
-      const t = state.teachers.find(x => x.username === username);
-      showNotice(`${branch} • ${subject}: ${username ? (t?.name || username) : "atama kaldırıldı"}`);
-    }
-
-    // =========================================================
-    // KVKK • KULLANIM REHBERİ • TELEGRAM/KVKK DURUMU • SİSTEM DURUMU • YEDEK PROVASI
-    // =========================================================
-    const KVKK_VERSION = "2026-12";
-    const CRON_LABELS = {
-      "telegram-risk-kontrol": "Risk uyarıları (mentöre)",
-      "telegram-odev-takip": "Ödev hatırlatmaları ve kontrol özeti",
-      "telegram-ilk-hatirlatma": "Kayıt girmeyenlere ilk hatırlatma",
-      "telegram-ogretmen-ara-rapor": "Öğretmen ara raporu",
-      "telegram-aksam-bildirimi": "Akşam veli/öğrenci bildirimi",
-      "telegram-ogretmen-gun-sonu": "Öğretmen gün sonu raporu",
-      "haftalik-yedek": "Haftalık otomatik yedek",
-      "odev-sablonlari": "Tekrarlanan ödevleri oluşturma",
-      "odev-foto-temizligi": "60 günlük fotoğraf temizliği"
-    };
-
     function kvkkTextHtml() {
       return `
         <p><b>Veri sorumlusu:</b> Yakup Gürpınar (Ykp's Takip). Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
@@ -3034,6 +2949,363 @@
       box.innerHTML = `<div class="goal-detail"><span>🎯 Günlük soru hedefi: <b>${ov || gen}</b> ${ov ? `<span class="pill pill-purple">özel</span> <small class="muted">(genel ${gen})</small>` : `<small class="muted">(kademe genel hedefi)</small>`}</span>
         ${can ? `<span class="row-actions" style="margin:0;"><input id="detGoalInput" type="number" min="1" max="2000" placeholder="Özel hedef" value="${ov || ""}" style="width:110px; margin:0;" /><button type="button" class="chip-btn" onclick="saveStudentGoal('${escapeHtml(stu.username)}', document.getElementById('detGoalInput').value)">Kaydet</button>${ov ? `<button type="button" class="chip-btn" onclick="saveStudentGoal('${escapeHtml(stu.username)}', null)">Genele döndür</button>` : ""}</span>` : ""}</div>`;
     }
+    // =========================================================
+    // ✅ KONU BAZLI ÖDEV KONTROLÜ (branş öğretmeni)
+    // =========================================================
+    const kcState = { subject: "", mode: "branch", branch: "", grade: 0, filter: "all" };
+    let kcPop = null;
+    const KC_LBL = { complete: ["✓", "kc-ok"], partial: ["Eks", "kc-eks"], missing: ["Yok", "kc-yok"], assigned: ["At", "kc-at"], none: ["·", "kc-none"] };
+
+    function kcSubjects() {
+      const subs = mySubjectsList();
+      return subs.filter(s => currentUser?.superAdmin ? (state.books || []).some(b => b.subject === s) || (state.bookHomeworks || []).some(h => h.subject === s) : true).sort((a, b) => a.localeCompare(b, "tr"));
+    }
+    function kcBranches(subject) {
+      const all = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean)));
+      const list = currentUser?.superAdmin ? all : myClassPairs().filter(r => r.subject === subject).map(r => r.branch);
+      return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, "tr"));
+    }
+    function kcGrades(subject) {
+      const brs = new Set(kcBranches(subject));
+      return Array.from(new Set(state.students.filter(s => brs.has(s.branch)).map(studentGrade).filter(Boolean))).sort((a, b) => a - b);
+    }
+    function kcStudents() {
+      const subj = kcState.subject;
+      const brs = new Set(kcBranches(subj));
+      return state.students.filter(s => brs.has(s.branch)
+        && (kcState.mode === "branch" ? s.branch === kcState.branch : studentGrade(s) === Number(kcState.grade)))
+        .sort((a, b) => (a.branch || "").localeCompare(b.branch || "", "tr") || (a.name || "").localeCompare(b.name || "", "tr"));
+    }
+    function kcBooksFor(stu, subject) {
+      const g = studentGrade(stu);
+      return (state.books || []).filter(b => b.subject === subject && inAudience(stu, b) && (!Number(b.grade) || !g || Number(b.grade) === g));
+    }
+    function kcTopicKey(t) { const c = String(t || "").replace(/^\s*\d+\s*[.)\-–:]\s*/, "").trim(); return typeof normalizeTopicKey === "function" ? normalizeTopicKey(c) : c.toLocaleLowerCase("tr-TR"); }
+    function kcHwFor(stu, book, topic) {
+      const k = kcTopicKey(topic);
+      const list = (state.bookHomeworks || []).filter(h => h.book_id === book.id && h.unit && kcTopicKey(h.unit) === k && inAudience(stu, h));
+      list.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+      return list[0] || null;
+    }
+    function kcCellStatus(stu, h) {
+      if (!h) return "none";
+      const st = hwStatusRow(h, stu.username);
+      return st?.teacher_status || "assigned";
+    }
+    function kcClean(t) { return String(t || "").replace(/^\s*\d+\s*[.)\-–:]\s*/, "").trim(); }
+    function kcExtrasFor(subject, grade) {
+      return (state.topicExtras || []).filter(x => x.subject === subject && (!Number(x.grade) || Number(x.grade) === Number(grade)))
+        .sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
+    }
+    function kcIsExtra(subject, grade, name) { return kcExtrasFor(subject, grade).some(x => kcTopicKey(x.name) === kcTopicKey(name)); }
+    function kcYearTopics(subject, grade) {
+      const base = getTopicsForSubject(subject, grade).map(kcClean).filter(Boolean);
+      kcExtrasFor(subject, grade).forEach(x => {
+        if (base.some(t => kcTopicKey(t) === kcTopicKey(x.name))) return;
+        if (x.after_topic === "^") return base.unshift(x.name);
+        const i = base.findIndex(t => kcTopicKey(t) === kcTopicKey(x.after_topic));
+        if (i < 0) base.push(x.name); else base.splice(i + 1, 0, x.name);
+      });
+      return base;
+    }
+    function kcTopicsFor(subject, grade, students) {
+      const base = kcYearTopics(subject, grade);
+      const seen = new Set(base.map(kcTopicKey));
+      const bookIds = new Set();
+      students.forEach(s => kcBooksFor(s, subject).forEach(b => bookIds.add(b.id)));
+      (state.bookHomeworks || []).filter(h => bookIds.has(h.book_id) && h.unit).forEach(h => { const k = kcTopicKey(h.unit); if (!seen.has(k)) { seen.add(k); base.push(h.unit); } });
+      return base;
+    }
+    function kcCurGrade(students) {
+      if (kcState.mode === "grade") return Number(kcState.grade) || 0;
+      return gradeFromBranch(kcState.branch) || studentGrade(students[0]) || 0;
+    }
+    function kcTopics(students) { return kcTopicsFor(kcState.subject, kcCurGrade(students), students); }
+    async function loadTopicExtras() {
+      if (!usingCloudData()) return;
+      const { data, error } = await supaClient.from("subject_topics_extra").select("*").limit(3000);
+      if (!error) state.topicExtras = data || [];
+    }
+
+    function kcBuild() {
+      const students = kcStudents();
+      const topics = kcTopics(students);
+      const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+      const rows = students.map(stu => {
+        const books = kcBooksFor(stu, kcState.subject);
+        const bRows = books.map(b => {
+          const cells = topics.map(t => { const h = kcHwFor(stu, b, t); return { h, st: kcCellStatus(stu, h), canCheck: h ? hwCanCheckStudent(h, stu) : false }; });
+          const asg = cells.filter(c => c.h).length, ok = cells.filter(c => c.st === "complete").length;
+          return { book: b, cells, asg, ok };
+        });
+        const asg = bRows.reduce((a, r) => a + r.asg, 0), ok = bRows.reduce((a, r) => a + r.ok, 0);
+        return { stu, bRows, asg, ok };
+      });
+      const colInfo = topics.map((t, i) => {
+        let assigned = 0, bad = 0, recent = false;
+        rows.forEach(r => r.bRows.forEach(br => { const c = br.cells[i]; if (c.h) { assigned++; if (c.st === "partial" || c.st === "missing") bad++; if (String(c.h.created_at || "") >= weekAgo) recent = true; } }));
+        return { t, i, assigned, bad, recent };
+      });
+      let cols = colInfo;
+      if (kcState.filter === "assigned") cols = colInfo.filter(c => c.assigned);
+      if (kcState.filter === "missing") cols = colInfo.filter(c => c.bad);
+      const sum = { complete: 0, assigned: 0, partial: 0, missing: 0 };
+      rows.forEach(r => r.bRows.forEach(br => br.cells.forEach(c => { if (sum[c.st] !== undefined) sum[c.st]++; })));
+      return { students, topics, rows, cols, sum };
+    }
+
+    function kcPct(ok, asg) { return asg ? Math.round(ok * 100 / asg) : null; }
+    function kcPctCls(p) { return p === null ? "" : (p >= 85 ? "kc-p-g" : (p >= 60 ? "kc-p-a" : "kc-p-r")); }
+
+    function renderKonuCheck() {
+      const wrap = document.getElementById("konuCheckWrap");
+      if (!wrap || !currentUser || currentUser.role !== "teacher") return;
+      kcClosePop();
+      const subs = kcSubjects();
+      if (!subs.length) { wrap.innerHTML = `<div class="info-box">Size atanmış bir ders yok. Süper Admin, Ayarlar &gt; Branş Öğretmeni bölümünden ders/sınıf ataması yapmalı.</div>`; return; }
+      if (!subs.includes(kcState.subject)) kcState.subject = subs[0];
+      const brs = kcBranches(kcState.subject), grs = kcGrades(kcState.subject);
+      if (!brs.includes(kcState.branch)) kcState.branch = brs[0] || "";
+      if (!grs.includes(Number(kcState.grade))) kcState.grade = grs[0] || 0;
+      const d = kcBuild();
+      const opt = (v, l, sel) => `<option value="${escapeHtml(String(v))}" ${String(v) === String(sel) ? "selected" : ""}>${escapeHtml(l)}</option>`;
+      const toolbar = `<div class="kc-toolbar">
+        <select id="kcSubject" onchange="kcState.subject=this.value; renderKonuCheck()">${subs.map(s => opt(s, s, kcState.subject)).join("")}</select>
+        <div class="kc-seg"><button type="button" class="${kcState.mode === "grade" ? "on" : ""}" onclick="kcState.mode='grade'; renderKonuCheck()">Kademe</button><button type="button" class="${kcState.mode === "branch" ? "on" : ""}" onclick="kcState.mode='branch'; renderKonuCheck()">Sınıf</button></div>
+        ${kcState.mode === "branch"
+          ? `<select id="kcBranch" onchange="kcState.branch=this.value; renderKonuCheck()">${brs.map(b => opt(b, b, kcState.branch)).join("") || `<option>—</option>`}</select>`
+          : `<select id="kcGrade" onchange="kcState.grade=Number(this.value); renderKonuCheck()">${grs.map(g => opt(g, gradeLabel(g) + "lar", kcState.grade)).join("") || `<option>—</option>`}</select>`}
+        ${[["all", "Tüm konular"], ["assigned", "Yalnız ödev verilenler"], ["missing", "Yalnız eksikler"]].map(([k, l]) => `<button type="button" class="kc-chip ${kcState.filter === k ? "on" : ""}" onclick="kcState.filter='${k}'; renderKonuCheck()">${l}</button>`).join("")}
+        <span class="kc-sum"><span class="kc-ok">✓ ${d.sum.complete}</span><span class="kc-at">At ${d.sum.assigned}</span><span class="kc-eks">Eks ${d.sum.partial}</span><span class="kc-yok">Yok ${d.sum.missing}</span></span>
+        <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)">➕ Konu ekle</button>
+        <button type="button" class="chip-btn kc-print" onclick="window.print()">🖨️ Yazdır</button>
+      </div>`;
+      if (!d.students.length) { wrap.innerHTML = toolbar + `<div class="info-box" style="margin-top:10px;">Bu seçimde öğrenci yok.</div>`; return; }
+      if (!d.cols.length) { wrap.innerHTML = toolbar + `<div class="info-box" style="margin-top:10px;">${kcState.filter === "all" ? "Bu ders için konu kataloğu bulunamadı." : "Bu filtreye uyan konu yok."}</div>`; return; }
+      const head = `<tr><th class="kc-stu">Öğrenci</th><th class="kc-src">Kaynak</th>${d.cols.map(c => `<th class="kc-t ${c.recent ? "kc-recent" : ""}" title="${escapeHtml(c.t)} — tıkla: toplu işlem" onclick="kcColMenu(event, ${c.i})"><span class="kc-v">${escapeHtml(kcClean(c.t))}</span>${kcIsExtra(kcState.subject, kcCurGrade(d.students), c.t) ? `<i class="kc-xmark" title="Öğretmenin eklediği konu">＋</i>` : ""}${c.recent ? `<i class="kc-dot"></i>` : ""}</th>`).join("")}<th class="kc-tot">Tamam</th></tr>`;
+      const body = d.rows.map((r, ri) => {
+        const p = kcPct(r.ok, r.asg);
+        const n = Math.max(1, r.bRows.length);
+        const stuCell = `<td class="kc-stu" rowspan="${n}"><b>${escapeHtml(r.stu.name || r.stu.username)}</b><small>${escapeHtml(r.stu.branch || "")}</small><div class="kc-pills">${p !== null ? `<span class="kc-pill ${kcPctCls(p)}">%${p}</span>` : ""}<span class="kc-pill kc-p-b">${r.bRows.length} kitap</span></div></td>`;
+        if (!r.bRows.length) return `<tr class="kc-first">${stuCell}<td class="kc-src"><small class="muted">Bu derste kitabı yok</small></td>${d.cols.map(() => `<td class="kc-c"><span class="kc-none">·</span></td>`).join("")}<td class="kc-tot">—</td></tr>`;
+        return r.bRows.map((br, bi) => {
+          const bp = kcPct(br.ok, br.asg);
+          return `<tr class="${bi === 0 ? "kc-first" : ""}">${bi === 0 ? stuCell : ""}<td class="kc-src"><b>${escapeHtml(br.book.title || "")}</b><small>${escapeHtml(br.book.publisher || br.book.subject || "")}${br.book.student_username ? " • kişiye özel" : ""}</small></td>${d.cols.map(c => {
+            const cell = br.cells[c.i]; const [lbl, cls] = KC_LBL[cell.st];
+            const doneByStu = cell.h && cell.st === "assigned" && hwDone(cell.h, r.stu.username);
+            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
+          }).join("")}<td class="kc-tot"><span class="${kcPctCls(bp)}">${bp === null ? "—" : "%" + bp}</span></td></tr>`;
+        }).join("");
+      }).join("");
+      wrap.innerHTML = toolbar + `<div class="kc-scroll"><table class="kc-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+        <div class="kc-legend"><span><span class="kc-ok">✓</span> Yaptı</span><span><span class="kc-at">At</span> Atandı, kontrol bekliyor</span><span><span class="kc-eks">Eks</span> Eksik yaptı</span><span><span class="kc-yok">Yok</span> Yapmadı</span><span><span class="kc-none">·</span> Bu kitaptan ödev verilmedi</span><span><i class="kc-dot" style="position:static; display:inline-block;"></i> Son 7 günde ödev verilen konu</span><span><i class="kc-sdot" style="position:static; display:inline-block;"></i> Öğrenci "yaptım" dedi</span></div>`;
+      window._kcLast = d;
+    }
+
+    function kcClosePop() { if (kcPop) { kcPop.remove(); kcPop = null; } }
+    function kcPlace(el, ev) {
+      document.body.appendChild(el);
+      const r = ev.currentTarget.getBoundingClientRect();
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let x = r.left + window.scrollX, y = r.bottom + window.scrollY + 4;
+      x = Math.max(8, Math.min(x, window.scrollX + document.documentElement.clientWidth - w - 8));
+      if (r.bottom + h + 8 > window.innerHeight) y = r.top + window.scrollY - h - 4;
+      el.style.left = x + "px"; el.style.top = y + "px";
+      setTimeout(() => document.addEventListener("click", function off(e) { if (kcPop && !kcPop.contains(e.target)) { kcClosePop(); document.removeEventListener("click", off); } else if (!kcPop) document.removeEventListener("click", off); }), 0);
+    }
+
+    function kcCellPop(ev, ri, bi, ci) {
+      ev.stopPropagation(); kcClosePop();
+      const d = window._kcLast; const r = d?.rows[ri]; const br = r?.bRows[bi]; const cell = br?.cells[ci];
+      if (!cell?.h) return;
+      const st = hwStatusRow(cell.h, r.stu.username) || {};
+      const el = document.createElement("div");
+      el.className = "kc-pop";
+      el.innerHTML = `<b>${escapeHtml(r.stu.name)} • ${escapeHtml(kcClean(d.topics[ci]))}</b>
+        <small>${escapeHtml(br.book.title)}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}${st.done ? " • öğrenci yaptım dedi" : ""}${st.parent_checked ? " • 👪 veli kontrol etti" : ""}${st.photo_path ? " • 📷 fotoğraf var" : ""}</small>
+        <div class="kc-pop-btns">
+          <button type="button" class="kc-b-ok" onclick="kcSet('complete')">✓ Yaptı</button>
+          <button type="button" class="kc-b-eks" onclick="kcSet('partial')">Eks</button>
+          <button type="button" class="kc-b-yok" onclick="kcSet('missing')">Yok</button>
+          <button type="button" onclick="kcSet('')">Temizle</button>
+        </div>
+        <input id="kcNote" maxlength="200" placeholder="Not (ör. çözümsüz bıraktı)" value="${escapeHtml(st.teacher_note || "")}" />`;
+      kcPop = el; el._ctx = { hid: cell.h.id, u: r.stu.username };
+      kcPlace(el, ev);
+    }
+    async function kcSet(status) {
+      if (!kcPop?._ctx) return;
+      const { hid, u } = kcPop._ctx;
+      const note = document.getElementById("kcNote")?.value || "";
+      kcClosePop();
+      await setHomeworkCheck(hid, [u], status, note);
+      renderKonuCheck();
+    }
+
+    function kcColMenu(ev, ci) {
+      ev.stopPropagation(); kcClosePop();
+      const d = window._kcLast; if (!d) return;
+      const pend = [];
+      d.rows.forEach(r => r.bRows.forEach(br => { const c = br.cells[ci]; if (c.h && c.canCheck && c.st === "assigned") pend.push({ hid: c.h.id, u: r.stu.username }); }));
+      const el = document.createElement("div");
+      el.className = "kc-pop";
+      el.innerHTML = `<b>${escapeHtml(kcClean(d.topics[ci]))}</b><small>${pend.length} kontrol bekleyen hücre</small>
+        <div class="kc-pop-btns" style="grid-template-columns:1fr;">
+          <button type="button" class="kc-b-ok" ${pend.length ? "" : "disabled"} onclick="kcColAll(${ci})">✓ Bekleyenlerin hepsi yaptı</button>
+          <button type="button" onclick="kcGive(${ci})">📋 Bu konudan ödev ver</button>
+          <button type="button" onclick="kcAddTopicPop(event, ${ci})">➕ Arkasına konu ekle</button>
+          ${kcIsExtra(kcState.subject, kcCurGrade(d.students), d.topics[ci]) && canTeachSubject(kcState.subject) ? `<button type="button" class="kc-b-yok" onclick="kcRemoveTopic(${ci})">🗑 Eklenen konuyu kaldır</button>` : ""}
+        </div>`;
+      kcPop = el; kcPlace(el, ev);
+    }
+    async function kcColAll(ci) {
+      const d = window._kcLast; kcClosePop(); if (!d) return;
+      const byHw = {};
+      d.rows.forEach(r => r.bRows.forEach(br => { const c = br.cells[ci]; if (c.h && c.canCheck && c.st === "assigned") (byHw[c.h.id] = byHw[c.h.id] || []).push(r.stu.username); }));
+      const n = Object.values(byHw).reduce((a, x) => a + x.length, 0);
+      if (!n || !confirm(`"${d.topics[ci]}" konusunda kontrol bekleyen ${n} hücre "Yaptı" olarak işaretlensin mi?`)) return;
+      for (const [hid, us] of Object.entries(byHw)) await setHomeworkCheck(hid, us, "complete");
+      renderKonuCheck();
+    }
+    function kcGive(ci) {
+      const d = window._kcLast; kcClosePop(); if (!d) return;
+      const cls = kcState.mode === "branch" ? kcState.branch : (d.students[0]?.branch || "");
+      if (!cls) return;
+      assignTopicToClass(cls, kcState.subject, d.topics[ci]);
+    }
+
+
+    function kcAddTopicPop(ev, afterIdx) {
+      ev.stopPropagation(); kcClosePop();
+      if (!canTeachSubject(kcState.subject)) return alert("Bu derse konu ekleme yetkiniz yok.");
+      const d = window._kcLast; const students = d?.students || kcStudents();
+      const g = kcCurGrade(students);
+      const topics = kcYearTopics(kcState.subject, g);
+      const sel = afterIdx !== undefined && d ? d.topics[afterIdx] : topics[topics.length - 1];
+      const el = document.createElement("div");
+      el.className = "kc-pop";
+      el.innerHTML = `<b>➕ ${escapeHtml(kcState.subject)} • ${escapeHtml(gradeLabel(g))}</b>
+        <input id="kcNewTopic" maxlength="80" placeholder="Yeni konu adı" />
+        <label style="margin:0; font-size:.8rem;">Yeri</label>
+        <select id="kcAfter" style="margin:0;"><option value="^">En başa</option>${topics.map(t => `<option value="${escapeHtml(t)}" ${kcTopicKey(t) === kcTopicKey(sel) ? "selected" : ""}>${escapeHtml(kcClean(t))} — arkasına</option>`).join("")}</select>
+        <button type="button" class="primary" onclick="kcSaveTopic()">Ekle</button>
+        <small>Bu kademedeki tüm sınıflar için geçerli olur.</small>`;
+      el._ctx = { g };
+      kcPop = el; kcPlace(el, ev);
+      setTimeout(() => document.getElementById("kcNewTopic")?.focus(), 30);
+    }
+    async function kcSaveTopic() {
+      const name = kcClean(document.getElementById("kcNewTopic")?.value || "").slice(0, 80);
+      const after = document.getElementById("kcAfter")?.value || "";
+      const g = kcPop?._ctx?.g || 0;
+      if (!name) return alert("Konu adını yazın.");
+      if (kcYearTopics(kcState.subject, g).some(t => kcTopicKey(t) === kcTopicKey(name))) return alert("Bu konu zaten var.");
+      const row = { id: newUuid(), subject: kcState.subject, grade: g, name, after_topic: after, created_by: currentUser.username || "" };
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("subject_topics_extra").insert(row);
+        if (error) return alert("Konu eklenemedi: " + error.message);
+      }
+      state.topicExtras = [...(state.topicExtras || []), { ...row, created_at: new Date().toISOString() }];
+      saveState(); kcClosePop(); renderKonuCheck();
+      showNotice(`"${name}" konusu eklendi.`);
+    }
+    async function kcRemoveTopic(ci) {
+      const d = window._kcLast; kcClosePop(); if (!d) return;
+      const g = kcCurGrade(d.students), name = d.topics[ci];
+      const x = kcExtrasFor(kcState.subject, g).find(e => kcTopicKey(e.name) === kcTopicKey(name));
+      if (!x || !confirm(`"${name}" konusu listeden kaldırılsın mı? (Verilmiş ödevler silinmez.)`)) return;
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("subject_topics_extra").delete().eq("id", x.id);
+        if (error) return alert(error.message);
+      }
+      state.topicExtras = (state.topicExtras || []).filter(e => e.id !== x.id);
+      saveState(); renderKonuCheck();
+    }
+
+    // ---------- 👪 Veli: tüm derslerin ödev tablosu ----------
+    const pkState = { filter: "all" };
+    function renderParentKonuGrid(stu) {
+      const box = document.getElementById("parentKonuBox");
+      if (!box || !stu) return;
+      const g = studentGrade(stu);
+      const subjects = getDailySubjectsForTrack(inferStudentTrack(stu)).filter(sub => kcBooksFor(stu, sub).length);
+      if (!subjects.length) { box.innerHTML = `<div class="muted" style="font-size:.86rem;">Öğretmenler henüz kaynak kitap tanımlamadı.</div>`; return; }
+      const tot = { complete: 0, assigned: 0, partial: 0, missing: 0 };
+      const blocks = subjects.map(sub => {
+        const books = kcBooksFor(stu, sub);
+        const topics = kcTopicsFor(sub, g, [stu]);
+        const grid = books.map(b => topics.map(t => { const h = kcHwFor(stu, b, t); return { h, st: kcCellStatus(stu, h) }; }));
+        grid.forEach(r => r.forEach(c => { if (tot[c.st] !== undefined) tot[c.st]++; }));
+        let cols = topics.map((t, i) => ({ t, i, asg: grid.some(r => r[i].h), bad: grid.some(r => ["partial", "missing"].includes(r[i].st)) }));
+        if (pkState.filter === "assigned") cols = cols.filter(c => c.asg);
+        if (pkState.filter === "missing") cols = cols.filter(c => c.bad);
+        const asg = grid.flat().filter(c => c.h).length, ok = grid.flat().filter(c => c.st === "complete").length;
+        const p = kcPct(ok, asg);
+        if (!cols.length) return pkState.filter === "all" ? "" : `<div class="pk-block"><div class="pk-head"><b>${escapeHtml(sub)}</b><small class="muted">Bu filtreye uyan konu yok</small></div></div>`;
+        return `<div class="pk-block"><div class="pk-head"><b>${escapeHtml(sub)}</b>${p !== null ? `<span class="kc-pill ${kcPctCls(p)}">%${p} tamam</span>` : `<small class="muted">henüz ödev yok</small>`}</div>
+          <div class="kc-scroll" style="max-height:none;"><table class="kc-table"><thead><tr><th class="kc-stu">Kaynak</th>${cols.map(c => `<th class="kc-t" style="cursor:default;" title="${escapeHtml(c.t)}"><span class="kc-v">${escapeHtml(kcClean(c.t))}</span></th>`).join("")}<th class="kc-tot">Tamam</th></tr></thead>
+          <tbody>${books.map((b, bi) => { const r = grid[bi]; const ba = r.filter(c => c.h).length, bo = r.filter(c => c.st === "complete").length, bp = kcPct(bo, ba);
+            return `<tr><td class="kc-stu"><b>${escapeHtml(b.title || "")}</b><small>${escapeHtml(b.publisher || "")}</small></td>${cols.map(c => { const cell = r[c.i]; const [lbl, cls] = KC_LBL[cell.st]; const sd = cell.h && cell.st === "assigned" && hwDone(cell.h, stu.username);
+              return `<td class="kc-c" ${cell.h ? `title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}${hwStatusRow(cell.h, stu.username)?.teacher_note ? " • Not: " + escapeHtml(hwStatusRow(cell.h, stu.username).teacher_note) : ""}"` : ""}><span class="${cls}">${lbl}</span>${sd ? `<i class="kc-sdot"></i>` : ""}</td>`; }).join("")}<td class="kc-tot"><span class="${kcPctCls(bp)}">${bp === null ? "—" : "%" + bp}</span></td></tr>`; }).join("")}</tbody></table></div></div>`;
+      }).join("");
+      box.innerHTML = `<div class="kc-toolbar">${[["all", "Tüm konular"], ["assigned", "Yalnız ödev verilenler"], ["missing", "Yalnız eksikler"]].map(([k, l]) => `<button type="button" class="kc-chip ${pkState.filter === k ? "on" : ""}" onclick="pkState.filter='${k}'; renderParentKonuGrid(getLinkedStudentForParent())">${l}</button>`).join("")}
+        <span class="kc-sum"><span class="kc-ok">✓ ${tot.complete}</span><span class="kc-at">At ${tot.assigned}</span><span class="kc-eks">Eks ${tot.partial}</span><span class="kc-yok">Yok ${tot.missing}</span></span></div>
+        ${blocks || `<div class="muted">Gösterilecek konu yok.</div>`}
+        <div class="kc-legend"><span><span class="kc-ok">✓</span> Yaptı (öğretmen kontrol etti)</span><span><span class="kc-at">At</span> Ödev verildi, kontrol bekliyor</span><span><span class="kc-eks">Eks</span> Eksik yaptı</span><span><span class="kc-yok">Yok</span> Yapmadı</span><span><span class="kc-none">·</span> Bu konudan ödev yok</span><span><i class="kc-sdot" style="display:inline-block;"></i> Çocuğunuz "yaptım" dedi</span></div>`;
+    }
+
+    // =========================================================
+    // ÖĞRENCİ: GİRİŞTE GÜNLÜK SORU PENCERESİ
+    // =========================================================
+    let dailyPromptHome = null;
+    function studentHasTodayEntry(stu) {
+      const t = todayStr(0);
+      const log = state.logs.find(l => (l.studentId === stu.id || l.username === stu.username) && l.date === t);
+      return Boolean(log && (sumCounts(log.counts) > 0));
+    }
+    function maybeShowDailyEntryPrompt(stu) {
+      if (!currentUser || currentUser.role !== "student" || !stu || studentHasTodayEntry(stu)) return;
+      const panel = document.getElementById("subjectInputs")?.closest(".sub-panel");
+      if (!panel) return;
+      let modal = document.getElementById("dailyEntryModal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "dailyEntryModal";
+        modal.className = "modal-backdrop";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.innerHTML = `<div class="modal-card daily-prompt-card">
+          <div class="daily-prompt-head"><img src="img/mascot-astronaut.webp" alt="" /><div><h3>📝 Bugünkü sorularını girmedin</h3><small id="dailyPromptSub" class="muted"></small></div></div>
+          <div id="dailyPromptBody"></div>
+          <div class="row-actions" style="justify-content:flex-end;">
+            <button type="button" onclick="closeDailyEntryPrompt()">Daha sonra</button>
+            <button type="button" class="primary" onclick="saveDailyEntryPrompt()">💾 Kaydet</button>
+          </div></div>`;
+        document.body.appendChild(modal);
+      }
+      const goal = typeof getStudentDailyTarget === "function" ? getStudentDailyTarget(stu) : 0;
+      document.getElementById("dailyPromptSub").textContent = `${formatTurkishLongDate ? formatTurkishLongDate(todayStr(0)) : todayStr(0)}${goal ? ` • Günlük hedefin: ${goal} soru` : ""}`;
+      dailyPromptHome = document.createComment("dailyPromptHome");
+      panel.parentNode.insertBefore(dailyPromptHome, panel);
+      document.getElementById("dailyPromptBody").appendChild(panel);
+      modal.classList.remove("hidden");
+      setTimeout(() => panel.querySelector("#subjectInputs input")?.focus(), 80);
+    }
+    function closeDailyEntryPrompt() {
+      const modal = document.getElementById("dailyEntryModal");
+      const panel = document.querySelector("#dailyPromptBody > .sub-panel");
+      if (panel && dailyPromptHome?.parentNode) { dailyPromptHome.parentNode.insertBefore(panel, dailyPromptHome); dailyPromptHome.remove(); }
+      dailyPromptHome = null;
+      modal?.classList.add("hidden");
+    }
+    async function saveDailyEntryPrompt() {
+      let total = 0;
+      document.querySelectorAll("#subjectInputs input").forEach(inp => { total += Math.max(0, parseInt(inp.value, 10) || 0); });
+      if (!total) return alert("En az bir derse soru sayısı gir.");
+      await saveStudentLogs();
+      if (studentHasTodayEntry(currentUser)) closeDailyEntryPrompt();
+    }
+
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -3221,180 +3493,5 @@
     function normalizeNextExams(v) {
       const one = x => ({ enabled: Boolean(x?.enabled), name: String(x?.name || ""), date: String(x?.date || ""), time: String(x?.time || "10:00") });
       return { LGS: one(v?.LGS), YKS: one(v?.YKS), updatedBy: v?.updatedBy || "", updatedAt: v?.updatedAt || "" };
-    }
-
-    function nextExamTargetMs(ne) {
-      if (!ne?.date || !/^\d{4}-\d{2}-\d{2}$/.test(ne.date)) return null;
-      const [y, m, d] = ne.date.split("-").map(Number);
-      const [hh, mm] = (ne.time && /^\d{1,2}:\d{2}$/.test(ne.time) ? ne.time : "10:00").split(":").map(Number);
-      return Date.UTC(y, m - 1, d, hh, mm, 0) - 3 * 60 * 60 * 1000; // TSİ
-    }
-
-    function renderNextExamEditor() {
-      const box = document.getElementById("nextExamEditor");
-      if (!box) return;
-      const ne = normalizeNextExams(state.nextExams);
-      box.innerHTML = ["LGS", "YKS"].map(tr => `
-        <div class="ne-editor-row">
-          <label style="display:flex; gap:6px; align-items:center; margin:0;"><input type="checkbox" id="ne${tr}On" ${ne[tr].enabled ? "checked" : ""} /> <strong>${tr}</strong></label>
-          <div><label for="ne${tr}Name">Deneme adı</label><input id="ne${tr}Name" value="${escapeHtml(ne[tr].name)}" placeholder="${tr === "LGS" ? "Örn: Özdebir LGS-4" : "Örn: 3D TYT-5"}" /></div>
-          <div><label for="ne${tr}Date">Tarih</label><input id="ne${tr}Date" type="date" value="${escapeHtml(ne[tr].date)}" /></div>
-          <div><label for="ne${tr}Time">Saat</label><input id="ne${tr}Time" type="time" value="${escapeHtml(ne[tr].time)}" /></div>
-          <button type="button" class="chip-btn" onclick="clearNextExam('${tr}')">Temizle</button>
-        </div>`).join("") +
-        (ne.updatedBy ? `<div style="font-size:0.78rem; color:var(--muted);">Son güncelleyen: ${escapeHtml(ne.updatedBy)} • ${escapeHtml(ne.updatedAt)}</div>` : "");
-    }
-
-    function clearNextExam(tr) {
-      ["On", "Name", "Date"].forEach(k => {
-        const el = document.getElementById(`ne${tr}${k}`);
-        if (!el) return;
-        if (k === "On") el.checked = false; else el.value = "";
-      });
-    }
-
-    async function saveNextExams() {
-      if (!currentUser || currentUser.role !== "teacher" || !currentUser.superAdmin) return alert("Deneme sayaçlarını yalnızca Süper Admin değiştirebilir.");
-      const read = tr => ({
-        enabled: Boolean(document.getElementById(`ne${tr}On`)?.checked),
-        name: (document.getElementById(`ne${tr}Name`)?.value || "").trim(),
-        date: document.getElementById(`ne${tr}Date`)?.value || "",
-        time: document.getElementById(`ne${tr}Time`)?.value || "10:00"
-      });
-      const val = { LGS: read("LGS"), YKS: read("YKS"), updatedBy: currentUser.name || currentUser.username || "", updatedAt: nowTrTimestamp() };
-      for (const tr of ["LGS", "YKS"]) {
-        if (val[tr].enabled && (!val[tr].name || !val[tr].date)) {
-          return alert(`${tr} deneme sayacını açmak için deneme adı ve tarihi girin.`);
-        }
-      }
-      state.nextExams = normalizeNextExams(val);
-      saveState();
-      renderNextExamEditor();
-      renderNextExamStrips();
-      if (supaClient && authState.active) {
-        try {
-          const { error } = await supaClient.from("app_settings").upsert({ key: "next_exams", value: val, updated_by: currentUser.username || "", updated_at: new Date().toISOString() }, { onConflict: "key" });
-          if (error) throw error;
-          showNotice("Deneme sayaçları kaydedildi; öğrenci ve veliler bir sonraki açılışta görecek.");
-        } catch (err) {
-          showNotice("Bu cihazda kaydedildi ama buluta yazılamadı: " + (err.message || "bağlantı hatası"));
-        }
-      } else {
-        showNotice("Deneme sayaçları kaydedildi.");
-      }
-    }
-
-    function nextExamStripHtml(track) {
-      const ne = normalizeNextExams(state.nextExams)[track];
-      if (!ne || !ne.enabled || !ne.name) return "";
-      const target = nextExamTargetMs(ne);
-      if (!target) return "";
-      const diff = target - Date.now();
-      if (diff < -3 * 3600 * 1000) return ""; // denemeden 3 saat sonra gizle
-      const s = Math.max(0, Math.floor(diff / 1000));
-      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-      const started = diff <= 0;
-      return `
-        <div>
-          <div class="ne-title">📝 Sıradaki deneme: ${escapeHtml(ne.name)}</div>
-          <div class="ne-sub">${escapeHtml(formatTurkishLongDate(ne.date))} • saat ${escapeHtml(ne.time || "10:00")}${started ? " • <strong>Deneme başladı, başarılar!</strong>" : ""}</div>
-        </div>
-        ${started ? "" : `<div class="ne-clock" aria-label="Denemeye kalan süre">
-          <div class="ne-box"><div class="ne-num">${d}</div><div class="ne-lbl">Gün</div></div>
-          <div class="ne-box"><div class="ne-num">${String(h).padStart(2, "0")}</div><div class="ne-lbl">Saat</div></div>
-          <div class="ne-box"><div class="ne-num">${String(m).padStart(2, "0")}</div><div class="ne-lbl">Dakika</div></div>
-        </div>`}`;
-    }
-
-    function renderNextExamStrips() {
-      const put = (id, track) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const html = track ? nextExamStripHtml(track) : "";
-        el.innerHTML = html;
-        el.classList.toggle("hidden", !html);
-      };
-      if (currentUser?.role === "student") put("studentNextExamStrip", inferStudentTrack(currentUser));
-      else put("studentNextExamStrip", null);
-      if (currentUser?.role === "parent") {
-        const stu = getLinkedStudentForParent();
-        put("parentNextExamStrip", stu ? inferStudentTrack(stu) : null);
-      } else put("parentNextExamStrip", null);
-    }
-    setInterval(renderNextExamStrips, 30000);
-
-    function renderStudentExamCountdownBanner() {
-      const banner = document.getElementById("studentExamCountdownBanner");
-      if (!banner) return;
-      if (!currentUser || currentUser.role !== "student") {
-        banner.classList.add("hidden");
-        banner.innerHTML = "";
-        return;
-      }
-
-      const track = inferStudentTrack(currentUser);
-      if (track !== "LGS" && track !== "YKS") { banner.classList.add("hidden"); banner.innerHTML = ""; return; } // 5–7 ve 9–11: merkezi sınav sayacı yok
-      const targetDate = state.examDates?.[track] || "";
-      const examTitle = track === "YKS" ? "YKS Sınav Tarihi (TYT & AYT)" : "LGS Sınav Tarihi";
-
-      banner.classList.remove("hidden");
-      if (!targetDate) {
-        banner.innerHTML = `
-          <div>
-            <div class="exam-countdown-title">🗓️ ${escapeHtml(track)} Sınav Takvimi</div>
-            <div class="exam-countdown-main">${escapeHtml(examTitle)}</div>
-            <div class="exam-countdown-sub">Öğretmeniniz henüz ${escapeHtml(track)} sınav tarihini girmedi.</div>
-          </div>
-          <div class="exam-countdown-pill">
-            <div class="exam-countdown-days">—</div>
-            <div class="exam-countdown-days-lbl">BEKLENİYOR</div>
-          </div>
-        `;
-        return;
-      }
-
-      const diff = diffDaysFromTodayTr(targetDate);
-      const parts = getLiveCountdownPartsTr(targetDate);
-      const formattedDate = formatTurkishLongDate(targetDate);
-
-      let bigNumberText = "";
-      let bigLabelText = "";
-      let motivateText = "";
-
-      if (diff > 0) {
-        bigNumberText = `${diff}`;
-        bigLabelText = "GÜN KALDI";
-        motivateText = `Hedefin için her gün attığın düzenli adım seni ${escapeHtml(track)} gününe daha güçlü taşıyor.`;
-      } else if (diff === 0) {
-        bigNumberText = "BUGÜN";
-        bigLabelText = "SINAV GÜNÜ";
-        motivateText = `Bugün ${escapeHtml(track)} günü! Sakin ol, nefes al ve emeğinin karşılığını ortaya koy.`;
-      } else {
-        bigNumberText = `${Math.abs(diff)}`;
-        bigLabelText = "GÜN GEÇTİ";
-        motivateText = `${escapeHtml(track)} sınav tarihi geride kaldı (${escapeHtml(formattedDate)}).`;
-      }
-
-      const liveClockHtml = parts && !parts.isPast ? `
-        <div class="exam-countdown-clock-row" aria-label="Canlı kalan süre">
-          <div class="exam-clock-box"><div class="exam-clock-num">${parts.days}</div><div class="exam-clock-lbl">Gün</div></div>
-          <div class="exam-clock-box"><div class="exam-clock-num">${parts.hours}</div><div class="exam-clock-lbl">Saat</div></div>
-          <div class="exam-clock-box"><div class="exam-clock-num">${parts.minutes}</div><div class="exam-clock-lbl">Dakika</div></div>
-          <div class="exam-clock-box"><div class="exam-clock-num">${parts.seconds}</div><div class="exam-clock-lbl">Saniye</div></div>
-        </div>
-      ` : "";
-
-      banner.innerHTML = `
-        <div>
-          <div class="exam-countdown-title">⏳ SINAVA KALAN SÜRE • ${escapeHtml(track)} GERİ SAYIM</div>
-          <div class="exam-countdown-main">${escapeHtml(examTitle)} • ${escapeHtml(formattedDate)} (${escapeHtml(targetDate)})</div>
-          <div class="exam-countdown-sub">${motivateText}</div>
-        </div>
-        ${liveClockHtml}
-        <div class="exam-countdown-pill">
-          <div class="exam-countdown-days">${escapeHtml(bigNumberText)}</div>
-          <div class="exam-countdown-days-lbl">${escapeHtml(bigLabelText)}</div>
-        </div>
-      `;
     }
 
