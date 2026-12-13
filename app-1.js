@@ -291,7 +291,7 @@
         const lvl = t.score >= maxScore * 0.66 ? "lvl-high" : (t.score >= maxScore * 0.33 ? "lvl-mid" : "lvl-low");
         const pct = Math.max(8, Math.round((t.score / maxScore) * 100));
         const action = opts.assignFor
-          ? `<button type="button" class="chip-btn" onclick="assignTopicTask('${escapeHtml(opts.assignFor)}', ${i})" title="Bu konuyu haftalık koçluk görevine yaz">📌 Ödev ver</button>`
+          ? `<button type="button" class="chip-btn" onclick="assignTopicTask('${escapeHtml(opts.assignFor)}', ${i})" title="Bu konuyu haftalık koçluk adımına yaz">📌 Ödev ver</button>`
           : (t.pending ? `<span class="pill pill-amber">${t.pending} tekrar bekliyor</span>` : `<span class="pill pill-green">Pekişti</span>`);
         return `
           <div class="topic-weak-row ${lvl}">
@@ -3478,4 +3478,16 @@
       "odev-sablonlari": "Tekrarlanan ödevleri oluşturma",
       "odev-foto-temizligi": "60 günlük fotoğraf temizliği"
     };
+
+    function kvkkTextHtml() {
+      return `
+        <p><b>Veri sorumlusu:</b> Yakup Gürpınar (Ykp's Takip). Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
+        <p><b>İşlenen veriler:</b> Öğrencinin adı soyadı, okul numarası, şubesi ve kademesi; günlük soru sayıları, deneme sonuçları, konu eksikleri ve yanlış soru kayıtları; kitap ödevlerinin durumu, doğru/yanlış sayıları ve öğrencinin yüklediği ödev fotoğrafları; öğretmen notları; veli ve öğrencinin Telegram'a bağlanması hâlinde Telegram sohbet kimliği.</p>
+        <p><b>Amaç:</b> Öğrencinin çalışmasını ve ödevlerini takip etmek, öğretmen–öğrenci–veli arasında bilgilendirme ve hatırlatma yapmak, rehberlik ve veli görüşmesi raporları hazırlamak.</p>
+        <p><b>Hukuki sebep:</b> Eğitim ve rehberlik hizmetinin yürütülmesi için veri sorumlusunun meşru menfaati (KVKK m. 5/2-f). Ödev fotoğrafları ve Telegram bildirimleri ise yalnızca <b>açık rızanız</b> ile işlenir (KVKK m. 5/1); rızanızı her zaman geri alabilirsiniz.</p>
+        <p><b>Aktarım:</b> Veriler, sistemin altyapısını sağlayan Supabase (veritabanı ve dosya depolama; sunucuları yurt dışında olabilir) ve bildirimler için Telegram üzerinden işlenir. Yurt dışına aktarım açık rızanıza dayanır. Veriler reklam ya da ticari amaçla üçüncü kişilerle paylaşılmaz.</p>
+        <p><b>Saklama süresi:</b> Ödev fotoğrafları ödevin son gününden <b>60 gün sonra otomatik silinir</b>. Diğer kayıtlar öğrencinin takip süresi boyunca ve sonrasında en fazla 1 yıl saklanır, ardından silinir.</p>
+        <p><b>Haklarınız (KVKK m. 11):</b> Verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarınız vardır. Başvurularınızı öğretmeninize ya da veri sorumlusuna iletebilirsiniz.</p>
+        <p style="color:var(--muted); font-size:0.78rem;">Sürüm ${KVKK_VERSION}</p>`;
+    }
 

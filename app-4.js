@@ -9,7 +9,7 @@
       if (stu.actionTask && stu.actionTask.trim()) {
         actBox.classList.remove("hidden");
         const statusTxt = stu.actionCompleted ? ` [Tamamlandı${stu.actionCompletedAt ? " • " + stu.actionCompletedAt : ""}]` : " [Devam Ediyor]";
-        actBox.innerHTML = `<strong>🎯 Haftalık Öğretmen Adımı${escapeHtml(statusTxt)}:</strong> ${escapeHtml(stu.actionTask)}${stu.actionDueDate ? ` (Hedef Tarih: ${escapeHtml(stu.actionDueDate)})` : ""}`;
+        actBox.innerHTML = `<strong>🎯 Haftalık Koçluk Adımı${escapeHtml(statusTxt)}:</strong> ${escapeHtml(stu.actionTask)}${stu.actionDueDate ? ` (Hedef Tarih: ${escapeHtml(stu.actionDueDate)})` : ""}`;
       } else {
         actBox.classList.add("hidden");
       }
@@ -31,7 +31,7 @@
       saveState();
       await upsertCoachingToCloud(stu, ["studentAction"]);
       loadStudentTodayForm();
-      showNotice("Haftalık koçluk görevi 'Tamamlandı' olarak işaretlendi ve öğretmeninize iletildi.");
+      showNotice("Haftalık koçluk adımı 'Tamamlandı' olarak işaretlendi ve öğretmeninize iletildi.");
       if (closeAfter) closeStudentLoginNoteModal(false);
     }
 
@@ -311,6 +311,7 @@
       document.getElementById("superAdminBackupsPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("branchTeacherPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("systemStatusPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("sysSetupHeader")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("schoolDashPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("monthlyApprovalPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
@@ -480,7 +481,7 @@
       const weakLabel = stat.weakestSubject ? `${stat.weakestSubject.key} (-${stat.weakestSubject.loss.toFixed(1)} net)` : "Henüz deneme kaydı yok";
       const taskText = freshStu.actionTask
         ? `${freshStu.actionTask}${freshStu.actionCompleted ? " (Tamamlandı ✅)" : " (Bekliyor)"}`
-        : "Aktif koçluk görevi atanmadı";
+        : "Haftalık koçluk adımı yok";
 
       strip.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
@@ -488,7 +489,7 @@
           <span class="pill ${remaining === 0 ? "pill-green" : "pill-blue"}">${remaining === 0 ? "Günlük Hedef Tamamlandı 🎉" : `Hedefe Kalan: ${remaining} Soru`}</span>
         </div>
         <div style="font-size:0.86rem; color:var(--text);">
-          <div>• <strong>Aktif Koçluk Görevi:</strong> ${escapeHtml(taskText)}</div>
+          <div>• <strong>Haftalık Koçluk Adımı:</strong> ${escapeHtml(taskText)}</div>
           <div>• <strong>Deneme Öncelikli Odak Dersi:</strong> ${escapeHtml(weakLabel)}</div>
           ${(() => { const its = todayPlanItems(freshStu); if (!its.length) return ""; const ok = its.filter(it => planItemDone(freshStu, it)).length; return `<div>• <strong>Bugünkü Planım (${ok}/${its.length}):</strong> ${its.map(it => `${escapeHtml(it.subject)}${it.topic ? " – " + escapeHtml(it.topic) : ""}${Number(it.target) ? " " + Number(it.target) + " soru" : ""}${planItemDone(freshStu, it) ? " ✅" : ""}`).join(" • ")}</div>`; })()}
           ${(() => { const n = computeDueReviews(freshStu).length; return n ? `<div>• <strong>Yanlış Tekrarı:</strong> Bugün ${n} soru tekrarını bekliyor <button type="button" class="link-btn" onclick="switchSectionTab('stu_coach')">Aç →</button></div>` : ""; })()}
@@ -548,7 +549,7 @@
               : `<button type="button" class="success" style="padding:5px 11px; font-size:0.8rem; margin-left:8px;" onclick="markStudentActionCompleted(false, document.getElementById('inlineStudentFeedbackInput')?.value?.trim() || '')">✅ Tamamladım</button>`)
             : "";
           actionBanner.innerHTML = `
-            <div><strong>🎯 Öğretmen Koçluk Adımınız:</strong> ${escapeHtml(freshStu.actionTask || freshStu.specialNote)}${freshStu.actionDueDate ? ` <em>(Hedef Tarih: ${escapeHtml(freshStu.actionDueDate)})</em>` : ""} ${doneBtnHtml}</div>
+            <div><strong>🎯 Haftalık Koçluk Adımın:</strong> ${escapeHtml(freshStu.actionTask || freshStu.specialNote)}${freshStu.actionDueDate ? ` <em>(Hedef Tarih: ${escapeHtml(freshStu.actionDueDate)})</em>` : ""} ${doneBtnHtml}</div>
             <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
               <input id="inlineStudentFeedbackInput" value="${escapeHtml(freshStu.studentFeedback || "")}" placeholder="Öğretmene tek satırlık geri bildirim / takıldığım yer..." style="max-width:440px; margin-top:0;" />
               <button type="button" class="link-btn" onclick="sendInlineStudentFeedback()">💬 Öğretmene Not İlet</button>
@@ -2024,7 +2025,7 @@
       if (!stu) return;
       const action = (document.getElementById("meetingActionLogInput")?.value || "").trim();
       const followup = document.getElementById("meetingFollowupLogInput")?.value || todayStr(5);
-      if (!action) return alert("Lütfen görüşme veya aksiyon kararını yazın.");
+      if (!action) return alert("Lütfen görüşme notunu yazın.");
 
       const weekLogs = getLogsInRange(6, 0).filter(l => l.studentId === stu.id || l.username === stu.username);
       const weekSum = weekLogs.reduce((acc, l) => acc + sumCounts(l.counts), 0);
@@ -2103,7 +2104,7 @@
       saveState();
       await upsertCoachingToCloud(stu, ["teacher"]);
       renderDashboard();
-      showNotice(`${stu.name} için özel not ve koçluk adımı kaydedildi.`);
+      showNotice(`${stu.name} için öğretmen notu ve koçluk adımı kaydedildi.`);
     }
 
     async function clearStudentSpecialNote() {
@@ -2123,7 +2124,7 @@
       saveState();
       await upsertCoachingToCloud(stu, ["teacher"]);
       renderDashboard();
-      showNotice(`${stu.name} için özel not ve koçluk adımı temizlendi.`);
+      showNotice(`${stu.name} için öğretmen notu ve koçluk adımı temizlendi.`);
     }
 
     function getDetailDaysCount() {
@@ -2537,7 +2538,7 @@
         const freshStu = state.students.find(s => s.id === currentUser.id) || currentUser;
         const series = computeDailySeriesForStudent(freshStu, daysCount);
         const goal = getStudentDailyTarget(freshStu);
-        if (chartTitleEl) chartTitleEl.textContent = `Gün Gün Soru Sayısı Grafiğiniz — Son ${daysCount} Gün (${inferStudentTrack(freshStu)})`;
+        if (chartTitleEl) chartTitleEl.textContent = `Günlük Soru Grafiğin — ${daysCount} gün`;
         document.getElementById("chartContainer").innerHTML =
           buildChartRhythmBarHtml(series, `${freshStu.name} (${inferStudentTrack(freshStu)})`) +
           buildVerticalColumnChartHtml(series, goal, false);
@@ -2554,13 +2555,13 @@
         const goal = getStudentDailyTarget(pickedStu);
         const peers = studentsList.filter(s => inferStudentTrack(s) === pickedTrack);
         const compareSeries = peers.length > 1 ? computeDailySeriesForCohort(peers, daysCount) : null;
-        if (chartTitleEl) chartTitleEl.textContent = `${pickedStu.name} (${pickedStu.branch}) — Son ${daysCount} Gün Soru Grafiği`;
+        if (chartTitleEl) chartTitleEl.textContent = `${pickedStu.name} (${pickedStu.branch}) — ${daysCount} gün`;
         document.getElementById("chartContainer").innerHTML =
           buildChartRhythmBarHtml(series, `${pickedStu.name} (${pickedTrack})`) +
           buildVerticalColumnChartHtml(series, goal, false, { compareSeries, compareLabel: `${pickedTrack} ortalaması (${peers.length} öğrenci)` });
       } else {
         const series = computeDailySeriesForCohort(studentsList, daysCount);
-        if (chartTitleEl) chartTitleEl.textContent = `Seçili Grup Öğrenci Başına Ortalama Soru — Son ${daysCount} Gün`;
+        if (chartTitleEl) chartTitleEl.textContent = `Öğrenci başına ortalama soru — ${daysCount} gün`;
         document.getElementById("chartContainer").innerHTML =
           buildChartRhythmBarHtml(series, `Grup Ortalaması (${studentsList.length} öğrenci)`) +
           buildVerticalColumnChartHtml(series, "", false);
@@ -3123,6 +3124,7 @@
         .filter(p => p.risk.score >= 25)
         .sort((a, b) => b.risk.score - a.risk.score);
 
+      renderTodayActionStrip(missingToday, risky, studentsList);
       const warnEl = document.getElementById("earlyWarningList");
       if (warnEl) {
         warnEl.innerHTML = risky.length
@@ -3232,7 +3234,7 @@
         `📊 Ykp's Takip — Haftalık Rehberlik Özeti (${todayStr(0)} • Kademe: ${state.activeTrackFilter})`,
         `• İncelenen Öğrenci Sayısı: ${studentsList.length}`,
         `• Erken Uyarı / Riskli (${riskyNames.length}): ${riskyNames.length ? riskyNames.join(", ") : "Yok"}`,
-        `• Haftalık Koçluk Görevini Tamamlayanlar (${completedTasks.length}): ${completedTasks.length ? completedTasks.join(", ") : "Henüz yok"}`
+        `• Haftalık Koçluk Adımını Tamamlayanlar (${completedTasks.length}): ${completedTasks.length ? completedTasks.join(", ") : "Henüz yok"}`
       ].join("\n");
 
       copyTextWithFeedback(summary, "Haftalık mentör özeti panoya kopyalandı");

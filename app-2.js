@@ -1,15 +1,3 @@
-    function kvkkTextHtml() {
-      return `
-        <p><b>Veri sorumlusu:</b> Yakup Gürpınar (Ykp's Takip). Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
-        <p><b>İşlenen veriler:</b> Öğrencinin adı soyadı, okul numarası, şubesi ve kademesi; günlük soru sayıları, deneme sonuçları, konu eksikleri ve yanlış soru kayıtları; kitap ödevlerinin durumu, doğru/yanlış sayıları ve öğrencinin yüklediği ödev fotoğrafları; öğretmen notları; veli ve öğrencinin Telegram'a bağlanması hâlinde Telegram sohbet kimliği.</p>
-        <p><b>Amaç:</b> Öğrencinin çalışmasını ve ödevlerini takip etmek, öğretmen–öğrenci–veli arasında bilgilendirme ve hatırlatma yapmak, rehberlik ve veli görüşmesi raporları hazırlamak.</p>
-        <p><b>Hukuki sebep:</b> Eğitim ve rehberlik hizmetinin yürütülmesi için veri sorumlusunun meşru menfaati (KVKK m. 5/2-f). Ödev fotoğrafları ve Telegram bildirimleri ise yalnızca <b>açık rızanız</b> ile işlenir (KVKK m. 5/1); rızanızı her zaman geri alabilirsiniz.</p>
-        <p><b>Aktarım:</b> Veriler, sistemin altyapısını sağlayan Supabase (veritabanı ve dosya depolama; sunucuları yurt dışında olabilir) ve bildirimler için Telegram üzerinden işlenir. Yurt dışına aktarım açık rızanıza dayanır. Veriler reklam ya da ticari amaçla üçüncü kişilerle paylaşılmaz.</p>
-        <p><b>Saklama süresi:</b> Ödev fotoğrafları ödevin son gününden <b>60 gün sonra otomatik silinir</b>. Diğer kayıtlar öğrencinin takip süresi boyunca ve sonrasında en fazla 1 yıl saklanır, ardından silinir.</p>
-        <p><b>Haklarınız (KVKK m. 11):</b> Verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarınız vardır. Başvurularınızı öğretmeninize ya da veri sorumlusuna iletebilirsiniz.</p>
-        <p style="color:var(--muted); font-size:0.78rem;">Sürüm ${KVKK_VERSION}</p>`;
-    }
-
     function openKvkkText() {
       const ov = hwDialog("🔒 KVKK Aydınlatma Metni", `<div class="kvkk-text">${kvkkTextHtml()}</div>
         ${currentUser && currentUser.role !== "teacher" ? `<div class="row-actions"><button type="button" class="chip-btn" onclick="closeHwDialog(); maybeAskConsent(true);">Onaylarımı güncelle</button></div>` : ""}`);
@@ -3306,6 +3294,26 @@
       if (studentHasTodayEntry(currentUser)) closeDailyEntryPrompt();
     }
 
+    // ---------- Rehberlik: Bugün önce bunlar ----------
+    function renderTodayActionStrip(missingToday, risky, studentsList) {
+      const el = document.getElementById("todayActionStrip");
+      if (!el) return;
+      const chip = (s, extra) => `<button type="button" class="chip-btn" onclick="openStudentDetailModal('${escapeHtml(s.id)}')">${escapeHtml(s.name)}${extra ? ` <small>${extra}</small>` : ""}</button>`;
+      const more = (n, k) => n > 6 ? `<div class="ta-more"><button type="button" class="link-btn" onclick="setGuidanceQuickFilter('${k}')">+${n - 6} öğrenci daha → listele</button></div>` : "";
+      const pending = studentsList.filter(s => (s.actionTask && s.actionTask.trim() && !s.actionCompleted) || (s.studentFeedback && s.studentFeedback.trim()) || (s.parentNoteToTeacher && s.parentNoteToTeacher.trim()));
+      const mine = new Set(state.students.map(s => s.username));
+      const helpN = (state.helpRequests || []).filter(h => mine.has(h.student_username) && h.status === "open").length;
+      const badge = (n, cls) => `<span class="pill ${n ? cls : "pill-green"}">${n}</span>`;
+      el.innerHTML = `
+        <div class="ta-card ta-miss"><h4>⏱️ Bugün giriş yapmayan ${badge(missingToday.length, "pill-amber")}</h4>
+          <div class="ta-chips">${missingToday.length ? missingToday.slice(0, 6).map(s => chip(s, escapeHtml(s.branch || ""))).join("") : `<small class="muted">Herkes bugün kayıt girdi 🎉</small>`}</div>${more(missingToday.length, "MISSING")}</div>
+        <div class="ta-card ta-risk"><h4>⚠️ Risk skoru yüksek ${badge(risky.length, "pill-red")}</h4>
+          <div class="ta-chips">${risky.length ? risky.slice(0, 6).map(p => chip(p.student, String(p.risk.score))).join("") : `<small class="muted">Kritik uyarı yok</small>`}</div>${more(risky.length, "RISK")}</div>
+        <div class="ta-card ta-task"><h4>📌 Bekleyen not / adım ${badge(pending.length + helpN, "pill-blue")}</h4>
+          <div class="ta-chips">${pending.length ? pending.slice(0, 6).map(s => chip(s, s.studentFeedback || s.parentNoteToTeacher ? "💬" : "🎯")).join("") : `<small class="muted">Bekleyen yok</small>`}</div>
+          ${helpN ? `<div class="ta-more"><button type="button" class="link-btn" onclick="document.getElementById('teacherHelpPanel').open=true; document.getElementById('teacherHelpPanel').scrollIntoView({behavior:'smooth'})">🆘 ${helpN} takıldım sorusu bekliyor →</button></div>` : ""}${more(pending.length, "PENDING_TASK")}</div>`;
+    }
+
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -3468,30 +3476,5 @@
       };
       el.innerHTML = row("LGS", state.examDates?.LGS) + row("YKS", state.examDates?.YKS) +
         (state.examDates?.updatedBy ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Son güncelleyen: ${escapeHtml(state.examDates.updatedBy)} • ${escapeHtml(state.examDates.updatedAt || "")}</div>` : "");
-    }
-
-    async function loadExamDatesFromCloud() {
-      if (!supaClient) return;
-      try {
-        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams"]);
-        if (error || !data) return;
-        data.forEach(row => {
-          const v = row.value || {};
-          if (row.key === "exam_dates") {
-            state.examDates = { LGS: v.LGS || "", YKS: v.YKS || "", updatedBy: v.updatedBy || "", updatedAt: v.updatedAt || "" };
-          } else if (row.key === "next_exams") {
-            state.nextExams = normalizeNextExams(v);
-          }
-        });
-        saveState();
-      } catch (err) { console.error("app_settings", err); }
-    }
-
-    // ---------------------------------------------------------
-    // SIRADAKİ DENEME SAYACI (isteğe bağlı, kademe bazında)
-    // ---------------------------------------------------------
-    function normalizeNextExams(v) {
-      const one = x => ({ enabled: Boolean(x?.enabled), name: String(x?.name || ""), date: String(x?.date || ""), time: String(x?.time || "10:00") });
-      return { LGS: one(v?.LGS), YKS: one(v?.YKS), updatedBy: v?.updatedBy || "", updatedAt: v?.updatedAt || "" };
     }
 

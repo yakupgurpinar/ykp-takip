@@ -1,3 +1,28 @@
+    async function loadExamDatesFromCloud() {
+      if (!supaClient) return;
+      try {
+        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams"]);
+        if (error || !data) return;
+        data.forEach(row => {
+          const v = row.value || {};
+          if (row.key === "exam_dates") {
+            state.examDates = { LGS: v.LGS || "", YKS: v.YKS || "", updatedBy: v.updatedBy || "", updatedAt: v.updatedAt || "" };
+          } else if (row.key === "next_exams") {
+            state.nextExams = normalizeNextExams(v);
+          }
+        });
+        saveState();
+      } catch (err) { console.error("app_settings", err); }
+    }
+
+    // ---------------------------------------------------------
+    // SIRADAKİ DENEME SAYACI (isteğe bağlı, kademe bazında)
+    // ---------------------------------------------------------
+    function normalizeNextExams(v) {
+      const one = x => ({ enabled: Boolean(x?.enabled), name: String(x?.name || ""), date: String(x?.date || ""), time: String(x?.time || "10:00") });
+      return { LGS: one(v?.LGS), YKS: one(v?.YKS), updatedBy: v?.updatedBy || "", updatedAt: v?.updatedAt || "" };
+    }
+
     function nextExamTargetMs(ne) {
       if (!ne?.date || !/^\d{4}-\d{2}-\d{2}$/.test(ne.date)) return null;
       const [y, m, d] = ne.date.split("-").map(Number);
@@ -878,7 +903,7 @@
     function updateDbBadge(connected, labelText) {
       const badge = document.getElementById("dbStatusBadge");
       if (!badge) return;
-      badge.textContent = labelText || (connected ? "Supabase: Bağlı (Canlı)" : "Supabase: Yerel Mod");
+      badge.textContent = labelText || (connected ? "☁️ Canlı" : "Yerel mod");
       badge.style.background = connected ? "rgba(22, 163, 74, 0.35)" : "rgba(255, 255, 255, 0.18)";
     }
 
@@ -1019,12 +1044,12 @@
       const key = (state.supabase?.anonKey || DEFAULT_SUPABASE_KEY).trim();
       if (url && key && window.supabase?.createClient) {
         supaClient = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-        updateDbBadge(true, "Supabase: Bağlı (Canlı)");
+        updateDbBadge(true, "☁️ Canlı");
         setupRealtimeSubscription();
         return true;
       }
       supaClient = null;
-      updateDbBadge(false, "Supabase: Yerel Mod");
+      updateDbBadge(false, "Yerel mod");
       return false;
     }
 
@@ -1346,7 +1371,7 @@
 
     async function syncFromSupabase(showAlert = false, customNotice = "") {
       if (!supaClient) {
-        if (showAlert) alert("Supabase istemcisi başlatılamadı; yerel veriler gösteriliyor.");
+        if (showAlert) alert("Bulut bağlantısı kurulamadı; yerel veriler gösteriliyor.");
         renderDashboard();
         return;
       }
@@ -1367,7 +1392,7 @@
           throw new Error((brRes.error || profRes.error || logRes.error || exRes.error).message);
         }
 
-        updateDbBadge(true, "Supabase: Bağlı (Canlı)");
+        updateDbBadge(true, "☁️ Canlı");
         updateLastSyncClock("Bulut Eşitlendi");
         await loadExamDatesFromCloud();
         await loadExtrasFromCloud();
@@ -1563,11 +1588,11 @@
         }
         renderDashboard();
         if (customNotice) showNotice(customNotice);
-        else if (showAlert) showNotice("Supabase veritabanı ile senkronizasyon tamamlandı.");
+        else if (showAlert) showNotice("Veriler güncellendi.");
       } catch (err) {
         console.error(err);
-        updateDbBadge(false, "Supabase: Bağlantı Hatası");
-        if (showAlert) alert("Supabase senkronizasyonunda hata oluştu: " + (err.message || ""));
+        updateDbBadge(false, "Bağlantı hatası");
+        if (showAlert) alert("Veriler yenilenemedi: " + (err.message || ""));
       } finally {
         document.getElementById("syncProgressBar")?.classList.add("hidden");
       }
@@ -2351,7 +2376,7 @@ notify pgrst, 'reload schema';`;
     }
 
     async function connectTelegram(role) {
-      if (!authState.active) return alert("Telegram bildirimleri güvenli giriş (Supabase) ile çalışır.");
+      if (!authState.active) return alert("Telegram bildirimleri güvenli girişte çalışır.");
       if (!tgState.settings?.bot_username) {
         return alert("Telegram botu henüz kurulmadı. Süper Admin'in Rapor & Telegram sekmesinden botu kurması gerekiyor.");
       }
@@ -2375,7 +2400,7 @@ notify pgrst, 'reload schema';`;
 
     function telegramConnectBoxHtml(role, labels) {
       if (!authState.active) {
-        return `<small class="muted">Telegram bildirimleri, sistem güvenli girişe (Supabase) geçtiğinde kullanılabilir.</small>`;
+        return `<small class="muted">Telegram bildirimleri güvenli girişte kullanılabilir.</small>`;
       }
       const links = myTelegramLinks(role);
       const lastH = Number(tgState.settings?.send_hour ?? 22);
@@ -2439,7 +2464,7 @@ notify pgrst, 'reload schema';`;
 
     function renderTeacherTelegramPanel() {
       if (!authState.active) {
-        return `<small class="muted">Otomatik bildirimler güvenli giriş (Supabase) aktifken çalışır.</small>`;
+        return `<small class="muted">Otomatik bildirimler güvenli girişte çalışır.</small>`;
       }
       const s = tgState.settings || {};
       const isSuper = Boolean(currentUser?.superAdmin);
@@ -2891,7 +2916,7 @@ notify pgrst, 'reload schema';`;
 
       const pDays = Math.max(7, parseInt(document.getElementById("parentPeriodSelect")?.value, 10) || 7);
       const series = computeDailySeriesForStudent(stu, pDays);
-      document.getElementById("parentChartTitle").textContent = `📈 ${stu.name} — Son ${pDays} Gün Soru Ritmi (İzleyici)`;
+      document.getElementById("parentChartTitle").textContent = `📈 ${stu.name} — ${pDays} günlük soru`;
       document.getElementById("parentChartContainer").innerHTML =
         buildChartRhythmBarHtml(series, `${stu.name} (${track})`) +
         buildVerticalColumnChartHtml(series, dailyGoal, true);

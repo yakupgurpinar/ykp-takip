@@ -1398,3 +1398,12 @@
     .daily-prompt-head img{width:64px;height:64px;object-fit:contain}
     .daily-prompt-head h3{margin:0;color:var(--primary)}
     @media print{body *{visibility:hidden}#konuCheckCard,#konuCheckCard *{visibility:visible}#konuCheckCard{position:absolute;left:0;top:0;width:100%}.kc-scroll{max-height:none;overflow:visible}.kc-toolbar button,.kc-print{display:none}}
+    .today-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:4px 0 12px}
+    .ta-card{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--card,#fff)}
+    .ta-card h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.95rem}
+    .ta-card.ta-miss{border-left:4px solid #f59e0b}.ta-card.ta-risk{border-left:4px solid #dc2626}.ta-card.ta-task{border-left:4px solid #2563eb}
+    .ta-chips{display:flex;flex-wrap:wrap;gap:5px}
+    .ta-chips .chip-btn{padding:4px 9px;min-height:30px;font-size:.8rem}
+    .ta-more{margin-top:6px;font-size:.8rem}
+    .settings-divider{margin:18px 0 8px;padding:8px 12px;border-radius:10px;background:var(--primary-soft);font-weight:800;color:var(--primary)}
+    .settings-divider small{font-weight:500;color:var(--muted);margin-left:6px}
