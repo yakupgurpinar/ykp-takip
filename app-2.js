@@ -3213,7 +3213,9 @@
     // =========================================================
     // 📊 KADEMEYE GÖRE DERS DAĞILIMI (öğretmen/admin ana sayfa)
     // =========================================================
-    const dgState = { scope: "ALL", period: "week", tab: "" };
+    const dgState = { scope: "ALL", period: "week", tab: "", date: "" };
+    function dgDate() { return dgState.date || todayStr(0); }
+    function dgShiftDay(n) { const d = new Date(dgDate() + "T12:00:00"); d.setDate(d.getDate() + n); const v = d.toISOString().slice(0, 10); if (v > todayStr(0)) return; dgState.date = v; renderDagilim(); }
     const DG_FIELD_SUBJ = {
       SAY: ["TYT Türkçe", "Paragraf", "TYT Matematik", "TYT Fen", "TYT Sosyal", "AYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji"],
       EA: ["TYT Türkçe", "Paragraf", "TYT Matematik", "TYT Fen", "TYT Sosyal", "AYT Matematik", "AYT Edebiyat-Sosyal"],
@@ -3245,14 +3247,14 @@
     }
     function dgScopeStudents() {
       let list = (state.students || []).slice();
-      const sc = dgState.scope;
+      const sc = currentUser?.superAdmin ? dgState.scope : "ALL";
       if (sc === "MENTOR") list = list.filter(s => lowerU(s.mentorUsername) === lowerU(currentUser?.username));
       else if (sc !== "ALL") list = list.filter(s => inferStudentTrack(s) === sc);
       return list;
     }
     function dgPeriodLogs() {
       const p = dgState.period;
-      if (p === "day") return state.logs.filter(l => l.date === todayStr(0));
+      if (p === "day") return state.logs.filter(l => l.date === dgDate());
       if (p === "week") return getLogsInRange(6, 0);
       if (p === "month") return getLogsInRange(29, 0);
       return state.logs;
@@ -3301,10 +3303,11 @@
       box.innerHTML = `
         <div class="dg-head">
           <div><h3 class="dg-title">YKP'S TAKİP — Kademeye Göre Ders Dağılımı</h3>
-            <small class="section-desc">Öğrenciler kademelerine göre sınıflandırılır; her kademede yalnızca ilgili dersler gösterilir. • ${escapeHtml(DG_PERIOD_LABEL[dgState.period])}</small></div>
+            <small class="section-desc">Öğrenciler kademelerine göre sınıflandırılır; her kademede yalnızca ilgili dersler gösterilir. • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
-            <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>Filtrele: ${l}</option>`).join("")}</select></label>
-            <label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>Filtrele: ${l}</option>`).join("")}</select></label>
+            <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+            ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
+            ${currentUser.superAdmin ? `<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
             <button type="button" class="dg-btn" onclick="exportDagilimExcel()">⤓ Excel İndir</button>
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
           </div>
@@ -3330,7 +3333,7 @@
     function exportDagilimExcel__x() {
       const groups = dgBuild().filter(g => !dgState.tab || g.k === dgState.tab);
       if (!groups.length) return showNotice("Dışa aktarılacak öğrenci yok.");
-      const name = `Ders_Dagilimi_${DG_PERIOD_LABEL[dgState.period].replace(/\s+/g, "_")}_${todayStr(0)}`;
+      const name = `Ders_Dagilimi_${dgState.period === "day" ? dgDate() : DG_PERIOD_LABEL[dgState.period].replace(/\s+/g, "_") + "_" + todayStr(0)}`;
       const sheetRows = g => [["Sıra", "Kademe", "Öğrenci", "Şube", "Seri (gün)", ...g.subs, "Toplam"], ...g.rows.map((r, i) => [i + 1, dgKademeLabel(r.s)[0], r.s.name, r.s.branch || "", r.streak, ...g.subs.map(s => r.c[s] || 0), r.total])];
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
