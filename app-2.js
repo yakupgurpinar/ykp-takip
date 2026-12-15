@@ -3357,6 +3357,7 @@
     function renderHeaderTg() {
       const btn = document.getElementById("headerTgBtn");
       if (!btn) return;
+      document.getElementById("headerPwBtn")?.classList.toggle("hidden", currentUser?.role !== "teacher");
       if (!currentUser) { btn.classList.add("hidden"); return; }
       btn.classList.remove("hidden");
       const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
@@ -3381,7 +3382,7 @@
         <label for="etName">Ad Soyad</label><input id="etName" value="${escapeHtml(t.name || "")}" maxlength="80" />
         <div class="row-actions">
           <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')">💾 Kaydet</button>
-          ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : ""}
+          ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : `<button type="button" onclick="openOwnPasswordDialog()">🔐 Şifremi değiştir</button>`}
         </div>
         <small class="muted">Kullanıcı adı değiştirilemez (girişte kullanılır).</small>`);
     }
@@ -3433,10 +3434,19 @@
       saveState(); renderSuperAdminLists(); populateTeacherSelectors();
       showNotice(`${t.name} silindi.`);
     }
-    async function updateOwnTeacherPassword() {
+    function openOwnPasswordDialog() {
       if (currentUser?.role !== "teacher") return;
-      const p1 = document.getElementById("tchNewPassword")?.value || "";
-      const p2 = document.getElementById("tchNewPassword2")?.value || "";
+      hwDialog(`🔐 Şifremi Değiştir — ${escapeHtml(currentUser.name || currentUser.username)}`, `
+        <label for="dlgNewPw">Yeni Şifre</label><input id="dlgNewPw" type="password" autocomplete="new-password" />
+        <label for="dlgNewPw2">Yeni Şifre (Tekrar)</label><input id="dlgNewPw2" type="password" autocomplete="new-password" />
+        <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword('dlgNewPw', 'dlgNewPw2')">💾 Şifremi Güncelle</button></div>
+        <small class="muted">En az 6 karakter. Bir sonraki girişte yeni şifreyi kullanın.</small>`);
+      setTimeout(() => document.getElementById("dlgNewPw")?.focus(), 30);
+    }
+    async function updateOwnTeacherPassword(id1 = "tchNewPassword", id2 = "tchNewPassword2") {
+      if (currentUser?.role !== "teacher") return;
+      const p1 = document.getElementById(id1)?.value || "";
+      const p2 = document.getElementById(id2)?.value || "";
       const minLen = authState.active ? 6 : 3;
       if (p1.length < minLen) return alert(`Şifre en az ${minLen} karakter olmalı.`);
       if (p1 !== p2) return alert("Şifre tekrarı eşleşmiyor.");
@@ -3447,7 +3457,8 @@
         const t = state.teachers.find(x => x.username === currentUser.username);
         if (t) t.password = p1; currentUser.password = p1; saveState();
       }
-      document.getElementById("tchNewPassword").value = ""; document.getElementById("tchNewPassword2").value = "";
+      [id1, id2].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
+      if (id1 === "dlgNewPw") closeHwDialog();
       showNotice("Şifreniz güncellendi. Bir sonraki girişte yeni şifreyi kullanın.");
     }
 

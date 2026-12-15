@@ -2870,6 +2870,7 @@ notify pgrst, 'reload schema';`;
       document.getElementById("loginSection").classList.remove("hidden");
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("headerTgBtn")?.classList.add("hidden");
+      document.getElementById("headerPwBtn")?.classList.add("hidden");
       document.getElementById("liveNotice").classList.add("hidden");
       ["stuPassword", "parPassword", "tchPassword"].forEach(id => {
         const el = document.getElementById(id);

@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=48" />
+  <link rel="stylesheet" href="app.css?v=49" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -89,6 +89,7 @@
     <div class="header-status">
       <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleThemeMode()">🌙 Koyu Tema</button>
       <button type="button" id="headerTgBtn" class="theme-toggle-btn hidden" onclick="openHeaderTg()">📲 Telegram'a Bağla</button>
+      <button type="button" id="headerPwBtn" class="theme-toggle-btn hidden" onclick="openOwnPasswordDialog()">🔐 Şifrem</button>
       <span id="lastSyncBadge" class="badge" title="Verilerin en son kaydedildiği / eşitlendiği saat">Son Eşitleme: —</span>
       <span id="dbStatusBadge" class="badge" title="Bulut veritabanı bağlantı durumu">Bağlanıyor…</span>
       <span id="netStatusBadge" class="badge hidden" title="Bağlantı ve bekleyen gönderimler"></span>
@@ -1273,6 +1274,17 @@
         </div>
         <div id="teacherCapabilitiesBox" class="info-box help-box"></div>
 
+        <details id="ownPasswordPanel" class="panel">
+          <summary>🔐 Şifremi Değiştir <small>Kendi hesabınızın şifresi</small></summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div><label for="tchNewPassword">Yeni Şifre</label><input id="tchNewPassword" type="password" autocomplete="new-password" /></div>
+              <div><label for="tchNewPassword2">Yeni Şifre (Tekrar)</label><input id="tchNewPassword2" type="password" autocomplete="new-password" /></div>
+            </div>
+            <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword()">💾 Şifremi Güncelle</button></div>
+          </div>
+        </details>
+
         <details id="examDatesPanel" class="panel hidden" open>
           <summary>📅 Sınav Tarihleri &amp; Geri Sayımlar <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
           <div class="panel-body">
@@ -1448,16 +1460,6 @@
           <div class="panel-body"><div id="termBox"></div></div>
         </details>
 
-        <details id="ownPasswordPanel" class="panel">
-          <summary>🔐 Şifremi Değiştir</summary>
-          <div class="panel-body">
-            <div class="grid">
-              <div><label for="tchNewPassword">Yeni Şifre</label><input id="tchNewPassword" type="password" autocomplete="new-password" /></div>
-              <div><label for="tchNewPassword2">Yeni Şifre (Tekrar)</label><input id="tchNewPassword2" type="password" autocomplete="new-password" /></div>
-            </div>
-            <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword()">💾 Şifremi Güncelle</button></div>
-          </div>
-        </details>
 
         <details id="superAdminControls" class="panel hidden">
           <summary>🧑‍🏫 Öğretmen Hesapları</summary>
@@ -1666,9 +1668,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=48"></script>
-  <script defer src="app-2.js?v=48"></script>
-  <script defer src="app-3.js?v=48"></script>
-  <script defer src="app-4.js?v=48"></script>
+  <script defer src="app-1.js?v=49"></script>
+  <script defer src="app-2.js?v=49"></script>
+  <script defer src="app-3.js?v=49"></script>
+  <script defer src="app-4.js?v=49"></script>
 </body>
 </html>
