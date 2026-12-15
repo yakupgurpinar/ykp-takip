@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=50" />
+  <link rel="stylesheet" href="app.css?v=51" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -598,55 +598,55 @@
           <div class="sidebar-title">Bölümler</div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
-              <span class="tab-ico"><img src="img/ic-grafik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
+              <span class="tab-ico"><img src="img/nv-grafik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
             </button>
             <button type="button" id="secTab_guidance" class="section-tab-btn active" onclick="switchSectionTab('guidance')">
-              <span class="tab-ico"><img src="img/ic-rehberlik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
+              <span class="tab-ico"><img src="img/nv-rehberlik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
             </button>
             <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
-              <span class="tab-ico"><img src="img/ic-odev.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
             </button>
             <button type="button" id="secTab_konu" class="section-tab-btn" onclick="switchSectionTab('konu')">
-              <span class="tab-ico"><img src="img/ic-konu.webp" alt="" width="28" height="28" /></span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
+              <span class="tab-ico"><img src="img/nv-konu.webp" alt="" width="32" height="32" /></span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
             </button>
             <button type="button" id="secTab_comm" class="section-tab-btn" onclick="switchSectionTab('comm')">
-              <span class="tab-ico"><img src="img/ic-iletisim.webp" alt="" width="28" height="28" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
             </button>
             <button type="button" id="secTab_att" class="section-tab-btn" onclick="switchSectionTab('att')">
-              <span class="tab-ico"><img src="img/ic-yoklama.webp" alt="" width="28" height="28" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
+              <span class="tab-ico"><img src="img/nv-yoklama.webp" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
             </button>
             <button type="button" id="secTab_entry" class="section-tab-btn" onclick="switchSectionTab('entry')">
-              <span class="tab-ico"><img src="img/ic-kaydet.webp" alt="" width="28" height="28" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
+              <span class="tab-ico"><img src="img/nv-soru.webp" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
             </button>
             <button type="button" id="secTab_reports" class="section-tab-btn" onclick="switchSectionTab('reports')">
-              <span class="tab-ico"><img src="img/ic-rapor.webp" alt="" width="28" height="28" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
+              <span class="tab-ico"><img src="img/nv-rapor.webp" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
             </button>
             <button type="button" id="secTab_analytics" class="section-tab-btn" onclick="switchSectionTab('analytics')">
-              <span class="tab-ico"><img src="img/ic-deneme.webp" alt="" width="28" height="28" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
             </button>
             <button type="button" id="secTab_admin" class="section-tab-btn" onclick="switchSectionTab('admin')">
-              <span class="tab-ico"><img src="img/ic-ayarlar.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
+              <span class="tab-ico"><img src="img/nv-ayarlar.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
             </button>
           </nav>
 
           <nav id="studentSectionTabs" class="section-tabs hidden">
             <button type="button" id="stuTab_entry" class="section-tab-btn active" onclick="switchSectionTab('stu_entry')">
-              <span class="tab-ico"><img src="img/ic-bugun.webp" alt="" width="28" height="28" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
+              <span class="tab-ico"><img src="img/nv-bugun.webp" alt="" width="32" height="32" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
             </button>
             <button type="button" id="stuTab_coach" class="section-tab-btn" onclick="switchSectionTab('stu_coach')">
-              <span class="tab-ico"><img src="img/ic-hedef.webp" alt="" width="28" height="28" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
+              <span class="tab-ico"><img src="img/nv-hedef.webp" alt="" width="32" height="32" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
             </button>
             <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
-              <span class="tab-ico"><img src="img/ic-odev.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
             </button>
             <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
-              <span class="tab-ico"><img src="img/ic-iletisim.webp" alt="" width="28" height="28" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
             </button>
             <button type="button" id="stuTab_analytics" class="section-tab-btn" onclick="switchSectionTab('stu_analytics')">
-              <span class="tab-ico"><img src="img/ic-grafik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
+              <span class="tab-ico"><img src="img/nv-grafik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
             </button>
             <button type="button" id="stuTab_exams" class="section-tab-btn" onclick="switchSectionTab('stu_exams')">
-              <span class="tab-ico"><img src="img/ic-deneme.webp" alt="" width="28" height="28" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
             </button>
           </nav>
           <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
@@ -1275,7 +1275,7 @@
         <div id="teacherCapabilitiesBox" class="info-box help-box"></div>
 
         <details id="ownPasswordPanel" class="panel">
-          <summary>🔐 Şifremi Değiştir <small>Kendi hesabınızın şifresi</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sifrem.webp" alt="" width="30" height="30" /><span class="sum-t">Şifremi Değiştir</span> <small>Kendi hesabınızın şifresi</small></summary>
           <div class="panel-body">
             <div class="grid">
               <div><label for="tchNewPassword">Yeni Şifre</label><input id="tchNewPassword" type="password" autocomplete="new-password" /></div>
@@ -1286,7 +1286,7 @@
         </details>
 
         <details id="examDatesPanel" class="panel hidden" open>
-          <summary>📅 Sınav Tarihleri &amp; Geri Sayımlar <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sinav.webp" alt="" width="30" height="30" /><span class="sum-t">Sınav Tarihleri &amp; Geri Sayımlar</span> <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
           <div class="panel-body">
             <h4 style="margin:0 0 6px;">🎓 Asıl Sınav Tarihleri</h4>
             <div class="grid" style="align-items:end;">
@@ -1315,7 +1315,7 @@
 
 
         <details id="passwordRequestsPanel" class="panel hidden">
-          <summary>🔑 Şifre Talepleri <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sifre-tanim.webp" alt="" width="30" height="30" /><span class="sum-t">Şifre Talepleri</span> <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
           <div class="panel-body">
             <small class="muted" style="display:block; margin-bottom:8px;">"Yeni Şifre Oluştur" eski şifreyi geçersiz kılar ve yeni geçici şifreyi bir kez gösterir. Şifreyi öğrenciye veya veliye okulda / telefonla iletin.</small>
             <div id="passwordRequestsList"></div>
@@ -1323,7 +1323,7 @@
         </details>
 
         <details class="panel" open>
-          <summary>🎯 Kapsam ve Günlük Soru Hedefleri</summary>
+          <summary><img class="sum-ico" src="img/sy-kapsam.webp" alt="" width="30" height="30" /><span class="sum-t">Kapsam ve Günlük Soru Hedefleri</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1372,7 +1372,7 @@
         </details>
 
         <details id="studentAddPanel" class="panel hidden">
-          <summary>👤 Öğrenci Ekle / Güncelle &amp; Şube Yönetimi</summary>
+          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Ekle / Güncelle &amp; Şube Yönetimi</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1432,7 +1432,7 @@
 
 
         <details id="studentImportPanel" class="panel hidden">
-          <summary>📥 Toplu Öğrenci Aktarımı <small>Excel .xlsx veya hızlı satır listesi</small></summary>
+          <summary><img class="sum-ico" src="img/sy-toplu.webp" alt="" width="30" height="30" /><span class="sum-t">Toplu Öğrenci Aktarımı</span> <small>Excel .xlsx veya hızlı satır listesi</small></summary>
           <div class="panel-body">
             <small style="color:var(--muted); display:block; margin-bottom:8px;">
               Her satıra <code>Ad Soyad | No | Şube | Kademe (LGS/YKS) | Alan (SAY/EA/SOZ) | Mentör</code> yazın veya <code>Ad Soyad, Şube, YKS, SAY</code> şeklinde girin.
@@ -1449,20 +1449,20 @@
         </details>
 
         <details id="studentListPanel" class="panel hidden" open>
-          <summary>📋 Öğrenci Listesi <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
+          <summary><img class="sum-ico" src="img/sy-ogr-liste.webp" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Listesi</span> <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
           <div class="panel-body">
             <div id="superAdminStudentList"></div>
           </div>
         </details>
 
         <details id="termPanel" class="panel hidden">
-          <summary>🎓 Dönem Sonu — Sınıf Atlatma <small>Tüm öğrencileri bir üst sınıfa geçir (önce yedek alınır)</small></summary>
+          <summary><img class="sum-ico" src="img/sy-donem.webp" alt="" width="30" height="30" /><span class="sum-t">Dönem Sonu — Sınıf Atlatma</span> <small>Tüm öğrencileri bir üst sınıfa geçir (önce yedek alınır)</small></summary>
           <div class="panel-body"><div id="termBox"></div></div>
         </details>
 
 
         <details id="superAdminControls" class="panel hidden">
-          <summary>🧑‍🏫 Öğretmen Hesapları</summary>
+          <summary><img class="sum-ico" src="img/sy-ogt-liste.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1486,27 +1486,27 @@
         </details>
 
         <details id="branchTeacherPanel" class="panel hidden">
-          <summary>👩‍🏫 Sınıf Ders Öğretmenleri <small>Her sınıfın her dersine ayrı öğretmen</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sinif-ders.webp" alt="" width="30" height="30" /><span class="sum-t">Sınıf Ders Öğretmenleri</span> <small>Her sınıfın her dersine ayrı öğretmen</small></summary>
           <div class="panel-body"><div id="branchTeacherBox"></div></div>
         </details>
 
         <details id="targetProgramPanel" class="panel hidden">
-          <summary>🎯 Hedef Okul &amp; Bölüm Listesi <small>Liselerin / bölümlerin taban puanları</small></summary>
+          <summary><img class="sum-ico" src="img/sy-hedef-cal.webp" alt="" width="30" height="30" /><span class="sum-t">Hedef Okul &amp; Bölüm Listesi</span> <small>Liselerin / bölümlerin taban puanları</small></summary>
           <div class="panel-body"><div id="targetProgramBox"></div></div>
         </details>
 
         <details id="monthlyApprovalPanel" class="panel hidden">
-          <summary>📄 Aylık Karne Onayı <small>Velilere gitmeden önce önizle ve onayla</small></summary>
+          <summary><img class="sum-ico" src="img/sy-karne.webp" alt="" width="30" height="30" /><span class="sum-t">Aylık Karne Onayı</span> <small>Velilere gitmeden önce önizle ve onayla</small></summary>
           <div class="panel-body"><div id="monthlyApprovalBox"></div></div>
         </details>
 
         <details id="schoolDashPanel" class="panel hidden" open>
-          <summary>🏫 Okul Geneli Pano <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
+          <summary><img class="sum-ico" src="img/sy-okul.webp" alt="" width="30" height="30" /><span class="sum-t">Okul Geneli Pano</span> <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
           <div class="panel-body"><div id="schoolDashBox"></div></div>
         </details>
 
         <details id="teacherActivityPanel" class="panel hidden">
-          <summary>👩‍🏫 Öğretmen Etkinlik Raporu <small>Ödev, kontrol, iletişim, mentörlük</small></summary>
+          <summary><img class="sum-ico" src="img/sy-ogt-giris.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Etkinlik Raporu</span> <small>Ödev, kontrol, iletişim, mentörlük</small></summary>
           <div class="panel-body"><div id="teacherActivityBox"></div></div>
         </details>
 
@@ -1668,9 +1668,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=50"></script>
-  <script defer src="app-2.js?v=50"></script>
-  <script defer src="app-3.js?v=50"></script>
-  <script defer src="app-4.js?v=50"></script>
+  <script defer src="app-1.js?v=51"></script>
+  <script defer src="app-2.js?v=51"></script>
+  <script defer src="app-3.js?v=51"></script>
+  <script defer src="app-4.js?v=51"></script>
 </body>
 </html>
