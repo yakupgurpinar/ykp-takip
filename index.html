@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=49" />
+  <link rel="stylesheet" href="app.css?v=50" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -598,55 +598,55 @@
           <div class="sidebar-title">Bölümler</div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
-              <span class="tab-ico">📊</span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
+              <span class="tab-ico"><img src="img/ic-grafik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
             </button>
             <button type="button" id="secTab_guidance" class="section-tab-btn active" onclick="switchSectionTab('guidance')">
-              <span class="tab-ico">🧭</span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
+              <span class="tab-ico"><img src="img/ic-rehberlik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
             </button>
             <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
-              <span class="tab-ico">📋</span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
+              <span class="tab-ico"><img src="img/ic-odev.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
             </button>
             <button type="button" id="secTab_konu" class="section-tab-btn" onclick="switchSectionTab('konu')">
-              <span class="tab-ico">✅</span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
+              <span class="tab-ico"><img src="img/ic-konu.webp" alt="" width="28" height="28" /></span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
             </button>
             <button type="button" id="secTab_comm" class="section-tab-btn" onclick="switchSectionTab('comm')">
-              <span class="tab-ico">💬</span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
+              <span class="tab-ico"><img src="img/ic-iletisim.webp" alt="" width="28" height="28" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
             </button>
             <button type="button" id="secTab_att" class="section-tab-btn" onclick="switchSectionTab('att')">
-              <span class="tab-ico">✅</span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
+              <span class="tab-ico"><img src="img/ic-yoklama.webp" alt="" width="28" height="28" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
             </button>
             <button type="button" id="secTab_entry" class="section-tab-btn" onclick="switchSectionTab('entry')">
-              <span class="tab-ico">📝</span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
+              <span class="tab-ico"><img src="img/ic-kaydet.webp" alt="" width="28" height="28" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
             </button>
             <button type="button" id="secTab_reports" class="section-tab-btn" onclick="switchSectionTab('reports')">
-              <span class="tab-ico">📊</span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
+              <span class="tab-ico"><img src="img/ic-rapor.webp" alt="" width="28" height="28" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
             </button>
             <button type="button" id="secTab_analytics" class="section-tab-btn" onclick="switchSectionTab('analytics')">
-              <span class="tab-ico">📈</span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
+              <span class="tab-ico"><img src="img/ic-deneme.webp" alt="" width="28" height="28" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
             </button>
             <button type="button" id="secTab_admin" class="section-tab-btn" onclick="switchSectionTab('admin')">
-              <span class="tab-ico">⚙️</span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
+              <span class="tab-ico"><img src="img/ic-ayarlar.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
             </button>
           </nav>
 
           <nav id="studentSectionTabs" class="section-tabs hidden">
             <button type="button" id="stuTab_entry" class="section-tab-btn active" onclick="switchSectionTab('stu_entry')">
-              <span class="tab-ico">✍️</span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
+              <span class="tab-ico"><img src="img/ic-bugun.webp" alt="" width="28" height="28" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
             </button>
             <button type="button" id="stuTab_coach" class="section-tab-btn" onclick="switchSectionTab('stu_coach')">
-              <span class="tab-ico">🎯</span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
+              <span class="tab-ico"><img src="img/ic-hedef.webp" alt="" width="28" height="28" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
             </button>
             <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
-              <span class="tab-ico">📋</span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
+              <span class="tab-ico"><img src="img/ic-odev.webp" alt="" width="28" height="28" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
             </button>
             <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
-              <span class="tab-ico">💬</span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+              <span class="tab-ico"><img src="img/ic-iletisim.webp" alt="" width="28" height="28" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
             </button>
             <button type="button" id="stuTab_analytics" class="section-tab-btn" onclick="switchSectionTab('stu_analytics')">
-              <span class="tab-ico">📈</span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
+              <span class="tab-ico"><img src="img/ic-grafik.webp" alt="" width="28" height="28" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
             </button>
             <button type="button" id="stuTab_exams" class="section-tab-btn" onclick="switchSectionTab('stu_exams')">
-              <span class="tab-ico">📝</span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+              <span class="tab-ico"><img src="img/ic-deneme.webp" alt="" width="28" height="28" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
             </button>
           </nav>
           <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
@@ -1668,9 +1668,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=49"></script>
-  <script defer src="app-2.js?v=49"></script>
-  <script defer src="app-3.js?v=49"></script>
-  <script defer src="app-4.js?v=49"></script>
+  <script defer src="app-1.js?v=50"></script>
+  <script defer src="app-2.js?v=50"></script>
+  <script defer src="app-3.js?v=50"></script>
+  <script defer src="app-4.js?v=50"></script>
 </body>
 </html>
