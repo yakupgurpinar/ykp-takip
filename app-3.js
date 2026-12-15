@@ -1,3 +1,154 @@
+    function getDailyTargetForTrack(track) {
+      if (track === "YKS") return Math.max(1, Number(state.yksDailyTarget) || 150);
+      if (track === "LISE") return Math.max(1, Number(state.liseDailyTarget) || 100);
+      if (track === "ORTA") return Math.max(1, Number(state.ortaDailyTarget) || 50);
+      return Math.max(1, Number(state.dailyTarget) || 80);
+    }
+
+    function getExamSubjectsForConfig(track, examType = "LGS", fieldType = "SAY") {
+      if (track === "ORTA") return ORTA_EXAM_SUBJECTS;
+      if (isYksFam(track)) {
+        if (examType === "AYT") {
+          const filtered = AYT_EXAM_SUBJECTS.filter(s => !s.fields || s.fields.includes(fieldType));
+          return filtered.length ? filtered : AYT_EXAM_SUBJECTS;
+        }
+        return TYT_EXAM_SUBJECTS;
+      }
+      return LGS_EXAM_SUBJECTS;
+    }
+
+    function toggleNewStudentFieldSelector() {
+      const trk = document.getElementById("newStuTrack")?.value || "LGS";
+      document.getElementById("newStuFieldWrap")?.classList.toggle("hidden", trk !== "YKS");
+    }
+
+    // =========================================================
+    // YARDIMCI FONKSİYONLAR
+    // =========================================================
+
+    /** Bir günlük kaydın ders ders soru sayılarının toplamı */
+    function sumCounts(counts) {
+      return Object.values(counts || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+
+    /** Öğrencinin BUGÜNKÜ odak dakikası (gün değişince otomatik sıfırlanır) */
+    function getFocusMinutesToday(stu) {
+      if (!stu) return 0;
+      return stu.focusDate === todayStr(0) ? (Number(stu.focusMinutesToday) || 0) : 0;
+    }
+
+    /** Metni panoya kopyalar; başarılıysa bildirim, değilse metni pencerede gösterir */
+    function copyTextWithFeedback(text, successMsg) {
+      const fallback = () => alert("Otomatik kopyalanamadı; aşağıdaki metni seçip elle kopyalayabilirsiniz:\n\n" + text);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showNotice(successMsg), fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================
+    // TARİH & SAAT (Türkiye Saati)
+    // =========================================================
+    function todayStr(offsetDays = 0) {
+      const now = new Date();
+      const trNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
+      trNow.setDate(trNow.getDate() + offsetDays);
+      const y = trNow.getFullYear();
+      const m = String(trNow.getMonth() + 1).padStart(2, "0");
+      const d = String(trNow.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffDaysFromTodayTr(targetIsoDate) {
+      if (!targetIsoDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetIsoDate)) return null;
+      const [ty, tm, td] = targetIsoDate.split("-").map(Number);
+      const [oy, om, od] = todayStr(0).split("-").map(Number);
+      const tUtc = Date.UTC(ty, tm - 1, td);
+      const oUtc = Date.UTC(oy, om - 1, od);
+      return Math.round((tUtc - oUtc) / (1000 * 60 * 60 * 24));
+    }
+
+    function getLiveCountdownPartsTr(targetIsoDate) {
+      if (!targetIsoDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetIsoDate)) return null;
+      const [ty, tm, td] = targetIsoDate.split("-").map(Number);
+      const targetUtcMs = Date.UTC(ty, tm - 1, td, 9, 30, 0) - 3 * 60 * 60 * 1000;
+      const diffMs = targetUtcMs - Date.now();
+      const isPast = diffMs < 0;
+      const absSec = Math.floor(Math.abs(diffMs) / 1000);
+      const days = Math.floor(absSec / 86400);
+      const hours = String(Math.floor((absSec % 86400) / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((absSec % 3600) / 60)).padStart(2, "0");
+      const seconds = String(absSec % 60).padStart(2, "0");
+      return { days, hours, minutes, seconds, isPast };
+    }
+
+    function formatTurkishLongDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.toLocaleDateString("tr-TR", {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        weekday: "long"
+      });
+    }
+
+    async function updateExamDatesFromAdmin() {
+      if (!currentUser || currentUser.role !== "teacher" || !currentUser.superAdmin) return alert("Sınav tarihlerini yalnızca Süper Admin değiştirebilir.");
+      const lgs = document.getElementById("cfgLgsExamDate")?.value || "";
+      const yks = document.getElementById("cfgYksExamDate")?.value || "";
+      const today = todayStr(0);
+      if ((lgs && lgs < today) || (yks && yks < today)) {
+        if (!confirm("Seçtiğiniz tarihlerden biri geçmişte kalıyor. Yine de kaydedilsin mi?")) return;
+      }
+      state.examDates = { LGS: lgs, YKS: yks, updatedBy: currentUser.name || currentUser.username || "", updatedAt: nowTrTimestamp() };
+      saveState();
+      renderExamDatesStatus();
+      renderStudentExamCountdownBanner();
+      if (supaClient && authState.active) {
+        try {
+          const { error } = await supaClient.from("app_settings").upsert({
+            key: "exam_dates",
+            value: { LGS: lgs, YKS: yks, updatedBy: state.examDates.updatedBy, updatedAt: state.examDates.updatedAt },
+            updated_by: currentUser.username || "",
+            updated_at: new Date().toISOString()
+          }, { onConflict: "key" });
+          if (error) throw error;
+          showNotice("Sınav tarihleri kaydedildi; tüm öğrenci ve velilerin sayacı bu tarihe göre işleyecek.");
+        } catch (err) {
+          console.error(err);
+          showNotice("Tarihler bu cihazda kaydedildi ama buluta yazılamadı: " + (err.message || "bağlantı hatası"));
+        }
+      } else {
+        showNotice("Sınav tarihleri güncellendi.");
+      }
+    }
+
+    function renderExamDatesStatus() {
+      const el = document.getElementById("examDatesStatus");
+      if (!el) return;
+      const row = (label, date) => {
+        if (!date) return `<div><strong>${label}:</strong> <span style="color:var(--muted);">Tarih girilmedi — sayaç gösterilmez.</span></div>`;
+        const diff = diffDaysFromTodayTr(date);
+        const txt = diff > 0 ? `<strong>${diff} gün</strong> kaldı` : (diff === 0 ? "<strong>bugün!</strong>" : `${Math.abs(diff)} gün önceydi`);
+        return `<div><strong>${label}:</strong> ${escapeHtml(formatTurkishLongDate(date))} — ${txt}</div>`;
+      };
+      el.innerHTML = row("LGS", state.examDates?.LGS) + row("YKS", state.examDates?.YKS) +
+        (state.examDates?.updatedBy ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Son güncelleyen: ${escapeHtml(state.examDates.updatedBy)} • ${escapeHtml(state.examDates.updatedAt || "")}</div>` : "");
+    }
+
     async function loadExamDatesFromCloud() {
       if (!supaClient) return;
       try {
@@ -799,6 +950,7 @@
         document.getElementById("commCard")?.classList.add("hidden");
         document.getElementById("attCard")?.classList.add("hidden");
         document.getElementById("konuCheckCard")?.classList.add("hidden");
+        document.getElementById("dagilimCard")?.classList.add("hidden");
         return;
       }
 
@@ -813,7 +965,8 @@
           admin: "secTab_admin",
           comm: "secTab_comm",
           att: "secTab_att",
-          konu: "secTab_konu"
+          konu: "secTab_konu",
+          dagilim: "secTab_dagilim"
         };
         Object.entries(tMap).forEach(([key, btnId]) => {
           document.getElementById(btnId)?.classList.toggle("active", key === tTab);
@@ -830,6 +983,7 @@
         document.getElementById("commCard")?.classList.toggle("hidden", tTab !== "comm");
         document.getElementById("attCard")?.classList.toggle("hidden", tTab !== "att");
         document.getElementById("konuCheckCard")?.classList.toggle("hidden", tTab !== "konu");
+        document.getElementById("dagilimCard")?.classList.toggle("hidden", tTab !== "dagilim");
 
         const showAnalytics = tTab === "analytics";
         document.getElementById("analyticsChartCard")?.classList.toggle("hidden", !showAnalytics);
@@ -855,6 +1009,7 @@
         document.getElementById("teacherAdminCard")?.classList.add("hidden");
         document.getElementById("attCard")?.classList.add("hidden");
         document.getElementById("konuCheckCard")?.classList.add("hidden");
+        document.getElementById("dagilimCard")?.classList.add("hidden");
 
         document.getElementById("studentControls")?.classList.toggle("hidden", sTab !== "stu_entry");
         document.getElementById("studentCoachCard")?.classList.toggle("hidden", sTab !== "stu_coach");
@@ -883,6 +1038,7 @@
       if (tabKey === "comm" || tabKey === "stu_comm") renderCommAll();
       if (tabKey === "att") renderAttendance();
       if (tabKey === "konu") renderKonuCheck();
+      if (tabKey === "dagilim") renderDagilim();
       const layout = document.getElementById("appLayout");
       if (layout && layout.getBoundingClientRect().top < 0) {
         layout.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2436,6 +2592,7 @@ notify pgrst, 'reload schema';`;
     }
 
     function renderTelegramBoxes() {
+      try { renderHeaderTg(); } catch (_) {}
       const p = document.getElementById("parentTelegramBox");
       if (p && currentUser?.role === "parent") {
         const stuName = getLinkedStudentForParent()?.name || "Öğrenciniz";
@@ -2692,6 +2849,7 @@ notify pgrst, 'reload schema';`;
       }
       if (!tch) return alert("Öğretmen/Süper Admin hesabı bulunamadı veya şifre hatalı.");
       currentUser = { role: "teacher", ...tch };
+      state.activeTeacherTab = "dagilim";
       await afterLogin(authState.active);
     }
 
@@ -2711,6 +2869,7 @@ notify pgrst, 'reload schema';`;
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("loginSection").classList.remove("hidden");
       document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("headerTgBtn")?.classList.add("hidden");
       document.getElementById("liveNotice").classList.add("hidden");
       ["stuPassword", "parPassword", "tchPassword"].forEach(id => {
         const el = document.getElementById(id);
@@ -3430,74 +3589,5 @@ notify pgrst, 'reload schema';`;
       return `
         <h4 style="margin:16px 0 8px;">Ders Ders Net Eğilimi <small class="muted" style="font-weight:500;">(son ${recent.length} deneme • çubuk: dersin soru sayısına oranla son net)</small></h4>
         <div class="spark-grid">${cards}</div>`;
-    }
-
-    function renderParentNetTrend(stu, stuExams) {
-      const box = document.getElementById("parentNetTrendBox");
-      if (!box) return;
-      box.innerHTML = buildNetTrendHtml(stu, stuExams, { idSuffix: "Parent", compare: false });
-    }
-
-    /** Öğretmen görevine göre veliye somut destek önerisi */
-    function getParentSupportTip(task) {
-      const t = String(task || "").toLocaleLowerCase("tr-TR");
-      if (t.includes("paragraf")) return "Akşam paragraf çözerken süre tutmasına yardım edebilir, bitince en çok hangi soruda zorlandığını sorabilirsiniz.";
-      if (t.includes("yanlış") || t.includes("analiz")) return "Yanlış defterini birlikte açıp bu hafta kaç soruyu yeniden çözdüğünü sorabilirsiniz; suçlamadan, merakla.";
-      if (t.includes("deneme")) return "Deneme gününde sessiz bir ortam ve gerçek sınav süresi sağlayın; sonuçtan çok yaptığı analize ilgi gösterin.";
-      if (t.includes("kitap") || t.includes("okuma")) return "Akşamları 15 dakikalık ortak okuma saati belirleyebilirsiniz.";
-      if (t.includes("%") || t.includes("hedef") || t.includes("gün")) return "Her akşam kısa bir “bugün nasıl geçti?” sohbeti ve küçük bir takdir, düzeni korumasına çok yardımcı olur.";
-      return "Çalışma saatlerinde telefonsuz ve sessiz bir ortam sağlamak ve emeğini düzenli takdir etmek en etkili desteklerdir.";
-    }
-
-    function renderParentTaskAction(stu) {
-      const box = document.getElementById("parentTaskActionBox");
-      if (!box) return;
-      const w = computeParentWeekInsights(stu);
-      const habitCount = (stu.habitDays || []).filter(Boolean).length;
-      let taskHtml;
-      if (stu.actionTask && stu.actionTask.trim()) {
-        const dd = diffDaysFromTodayTr(stu.actionDueDate);
-        const dueTxt = dd === null ? "" : (dd > 0 ? `${dd} gün kaldı` : (dd === 0 ? "Kontrol günü bugün" : `Kontrol tarihi ${Math.abs(dd)} gün geçti`));
-        taskHtml = `
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-            <small class="muted">Görev • ${escapeHtml(stu.noteAuthor || "Mentör öğretmen")}</small>
-            <span class="pill ${stu.actionCompleted ? "pill-green" : "pill-amber"}">${stu.actionCompleted ? "Tamamlandı ✓" : "Devam ediyor"}</span>
-          </div>
-          <div style="font-size:1.02rem; font-weight:700; margin:6px 0 4px;">${escapeHtml(stu.actionTask)}</div>
-          ${stu.actionDueDate ? `<small class="muted">Kontrol tarihi: ${escapeHtml(stu.actionDueDate)}${dueTxt ? " • " + escapeHtml(dueTxt) : ""}</small>` : ""}`;
-      } else {
-        taskHtml = `<div style="font-weight:700;">Bu hafta tanımlı bir öğretmen görevi yok.</div><small class="muted">Öğretmen görev atadığında burada ilerlemesiyle birlikte görünür.</small>`;
-      }
-      box.innerHTML = `
-        <div class="task-action">
-          <div class="task-box">
-            ${taskHtml}
-            <div style="margin-top:12px; font-size:0.84rem;">
-              <div style="display:flex; justify-content:space-between;"><span>Günlük hedefi tutturduğu gün (son 7)</span><strong>${w.metDays}/7</strong></div>
-              <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(w.metDays / 7 * 100)}%;"></div></div>
-              <div style="display:flex; justify-content:space-between; margin-top:8px;"><span>Alışkanlık sözünü işaretlediği gün</span><strong>${habitCount}/7</strong></div>
-              <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(habitCount / 7 * 100)}%;"></div></div>
-              ${stu.habitContract ? `<small class="muted">Söz: ${escapeHtml(stu.habitContract)}</small>` : ""}
-            </div>
-          </div>
-          <div class="tip-box">
-            <strong>💡 Size düşen</strong>
-            <p style="margin:6px 0 0; font-size:0.9rem;">${escapeHtml(getParentSupportTip(stu.actionTask))}</p>
-          </div>
-        </div>`;
-    }
-
-    /** Öğrenci: velinin notuna tepki (💙 👍 🙏 💪) */
-    function reactToParentNote(emoji) {
-      if (!currentUser || currentUser.role !== "student") return;
-      const stu = state.students.find(s => s.id === currentUser.id);
-      if (!stu) return;
-      stu.parentNoteReaction = emoji;
-      stu.parentNoteReactionAt = nowTrTimestamp();
-      stu.parentNoteReadAt = stu.parentNoteReadAt || nowTrTimestamp();
-      saveState();
-      upsertCoachingToCloud(stu, ["parentReaction"]);
-      loadStudentTodayForm();
-      showNotice(`Tepkin (${emoji}) velinize iletildi.`);
     }
 

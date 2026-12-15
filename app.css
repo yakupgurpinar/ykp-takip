@@ -1407,3 +1407,27 @@
     .ta-more{margin-top:6px;font-size:.8rem}
     .settings-divider{margin:18px 0 8px;padding:8px 12px;border-radius:10px;background:var(--primary-soft);font-weight:800;color:var(--primary)}
     .settings-divider small{font-weight:500;color:var(--muted);margin-left:6px}
+    #headerTgBtn.tg-linked{background:rgba(22,163,74,.35)}
+    .dg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .dg-title{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+    .dg-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .dg-filter{position:relative;display:inline-flex;align-items:center;margin:0}
+    .dg-filter span{position:absolute;left:10px;color:var(--muted);pointer-events:none;font-size:.8rem}
+    .dg-filter select{margin:0;min-height:40px;border-radius:10px;width:auto;font-weight:500}
+    .dg-btn{min-height:40px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--border);font-weight:500}
+    .dg-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:16px 0 14px;overflow-x:auto}
+    .dg-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--muted);white-space:nowrap;font-weight:500;min-height:0}
+    .dg-tabs button.on{color:#4338ca;border-bottom-color:#4338ca}
+    .dg-card{border:1px solid var(--border);border-radius:14px;margin-bottom:16px;overflow:hidden;background:var(--card,#fff)}
+    .dg-card-title{padding:14px 18px;font-weight:700;font-size:1.02rem;border-bottom:1px solid var(--border)}
+    .dg-scroll{overflow-x:auto}
+    .dg-table{width:100%;border-collapse:collapse;font-size:.9rem}
+    .dg-table th{text-align:left;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:10px 14px;background:var(--bg-soft,rgba(148,163,184,.08));border-bottom:1px solid var(--border);white-space:nowrap}
+    .dg-table td{padding:9px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+    .dg-table tbody tr{cursor:pointer}.dg-table tbody tr:hover td{background:var(--primary-soft)}
+    .dg-table tbody tr:last-child td{border-bottom:0}
+    .dg-table .dg-name{min-width:180px}
+    .dg-muted{color:var(--muted)}
+    .dg-k{display:inline-block;padding:2px 9px;border-radius:7px;font-size:.78rem;font-weight:500}
+    .dg-k-lgs,.dg-k-lise{background:#e0e7ff;color:#3730a3}.dg-k-say{background:#dbeafe;color:#1d4ed8}.dg-k-ea{background:#f3e8ff;color:#7e22ce}
+    .dg-seri{display:inline-block;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:.8rem}

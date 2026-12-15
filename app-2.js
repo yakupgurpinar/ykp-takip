@@ -1,107 +1,3 @@
-    function openKvkkText() {
-      const ov = hwDialog("🔒 KVKK Aydınlatma Metni", `<div class="kvkk-text">${kvkkTextHtml()}</div>
-        ${currentUser && currentUser.role !== "teacher" ? `<div class="row-actions"><button type="button" class="chip-btn" onclick="closeHwDialog(); maybeAskConsent(true);">Onaylarımı güncelle</button></div>` : ""}`);
-      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
-    }
-
-    function consentRow(username, role) {
-      return (state.consents || []).find(c => c.username === username && c.role === role && c.version === KVKK_VERSION) || null;
-    }
-    function photoConsentOk(username) {
-      return (state.consents || []).some(c => c.username === username && c.version === KVKK_VERSION && c.photo_ok);
-    }
-
-    async function loadConsents() {
-      if (!usingCloudData() || !currentUser) return;
-      try {
-        let q = supaClient.from("consents").select("*").eq("version", KVKK_VERSION).limit(5000);
-        if (currentUser.role !== "teacher") {
-          const stu = currentUser.role === "parent" ? getLinkedStudentForParent() : state.students.find(s => s.id === currentUser.id);
-          if (!stu) return;
-          q = q.eq("username", stu.username);
-        }
-        const { data, error } = await q;
-        if (!error) { state.consents = data || []; saveState(); }
-      } catch (err) { console.error("consents", err); }
-    }
-
-    function consentSubject() {
-      if (!currentUser || currentUser.role === "teacher") return null;
-      const stu = currentUser.role === "parent" ? getLinkedStudentForParent() : state.students.find(s => s.id === currentUser.id);
-      return stu ? { stu, role: currentUser.role === "parent" ? "parent" : "student" } : null;
-    }
-
-    function maybeAskConsent(force = false) {
-      const cs = consentSubject();
-      if (!cs) return;
-      const cur = consentRow(cs.stu.username, cs.role);
-      if (cur && !force) return;
-      const isParent = cs.role === "parent";
-      const ov = hwDialog("🔒 Kişisel verilerin korunması", `
-        <div style="font-size:0.86rem; margin-bottom:8px;">${isParent ? `Sayın veli, ${escapeHtml(cs.stu.name)} için` : "Sevgili öğrenci,"} sistemi kullanmaya devam etmeden önce lütfen aydınlatma metnini okuyun.</div>
-        <div class="kvkk-text kvkk-scroll">${kvkkTextHtml()}</div>
-        <label class="kvkk-check"><input type="checkbox" id="kvkkRead" ${cur ? "checked" : ""} /> <span>Aydınlatma metnini okudum ve anladım. <b>(zorunlu)</b></span></label>
-        <label class="kvkk-check"><input type="checkbox" id="kvkkPhoto" ${cur?.photo_ok ? "checked" : ""} /> <span>Ödev fotoğraflarının yüklenmesine ve öğretmen${isParent ? "" : "im"} ile velinin görmesine açık rıza veriyorum. <small>(isteğe bağlı — vermezseniz fotoğraf yüklenemez, ödev yine işaretlenebilir)</small></span></label>
-        <label class="kvkk-check"><input type="checkbox" id="kvkkNotify" ${cur?.notify_ok ? "checked" : ""} /> <span>Telegram bildirimleri ve yurt dışında barındırılan altyapı (Supabase, Telegram) üzerinden verilerin işlenmesine açık rıza veriyorum. <small>(isteğe bağlı)</small></span></label>
-        <div class="row-actions">
-          <button type="button" class="primary" onclick="saveConsent()">Kaydet ve devam et</button>
-          ${cur ? `<button type="button" onclick="closeHwDialog()">Vazgeç</button>` : `<button type="button" onclick="closeHwDialog(); logout();">Çıkış yap</button>`}
-        </div>`);
-      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
-      if (!cur) {
-        // İlk onay verilmeden kapatılamaz
-        ov.querySelector(".hw-dlg-head button")?.remove();
-        ov.replaceWith(ov.cloneNode(true));
-      }
-    }
-
-    async function saveConsent() {
-      const cs = consentSubject();
-      if (!cs) return;
-      if (!document.getElementById("kvkkRead")?.checked) return alert("Devam etmek için aydınlatma metnini okuduğunuzu onaylayın.");
-      const row = {
-        username: cs.stu.username, role: cs.role, version: KVKK_VERSION,
-        photo_ok: Boolean(document.getElementById("kvkkPhoto")?.checked),
-        notify_ok: Boolean(document.getElementById("kvkkNotify")?.checked),
-        accepted_at: new Date().toISOString()
-      };
-      if (usingCloudData()) {
-        const { error } = await supaClient.from("consents").upsert(row, { onConflict: "username,role,version" });
-        if (error) return alert("Onay kaydedilemedi: " + error.message);
-      }
-      state.consents = [...(state.consents || []).filter(c => !(c.username === row.username && c.role === row.role && c.version === row.version)), row];
-      saveState();
-      closeHwDialog();
-      if (currentUser.role === "student") renderStudentHomework();
-      showNotice("Teşekkürler, tercihiniz kaydedildi.");
-    }
-
-    // ---------- Kullanım rehberi ----------
-    const HELP_GUIDES = {
-      student: { title: "🎒 Öğrenci", items: [
-        ["Her akşam kaydını gir", "Giriş sekmesinde o gün çözdüğün soru sayılarını ders ders yaz ve kaydet. Öğretmenin anında görür."],
-        ["Ödevlerin", "Ödev sekmesinde kitap ödevlerin ders ders listelenir. Bitirince sayfanın fotoğrafını ekle (📷) ya da kutucuğu işaretle; istersen doğru/yanlış sayını yaz."],
-        ["Telafi ödevi", "Öğretmen eksik ya da yapılmamış ödev için sana özel \"Telafi\" ödevi verebilir; aynı yerden yaparsın."],
-        ["Takıldığın yer", "Takıldığın soruyu \"Takıldım\" kutusuyla öğretmenine iletebilirsin."],
-        ["Telegram", "Panelindeki \"Telegram'a Bağlan\" düğmesine bas, açılan Telegram'da Başlat'a dokun. Ödev ve kayıt hatırlatmaları gelir."]
-      ]},
-      parent: { title: "👪 Veli", items: [
-        ["Giriş", "Veli sekmesinden çocuğunuzun öğrenci numarası ve şifresiyle girersiniz."],
-        ["Ödev kontrolü", "Kitap ödevleri bölümünde çocuğunuzun eklediği fotoğrafı açıp \"Fotoğrafı gördüm, onaylıyorum\" düğmesine basın. Fotoğraf yoksa defterine bakıp \"Veli olarak kontrol ettim\"i kullanın. Öğretmen onayınızı görür."],
-        ["Hatırlatmalar", "Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir."],
-        ["Telegram'a bağlanma", "1) Panelde \"Telegram'a Bağlan\" düğmesine basın. 2) Açılan Telegram'da \"Başlat\"a dokunun. 3) \"Bağlandınız\" mesajını görünce işlem tamamdır. Telegram yüklü değilse önce uygulamayı kurun."],
-        ["Karne ve rapor", "Ödev karnesinde ders ders ödev yapma oranını görürsünüz."]
-      ]},
-      teacher: { title: "🧑‍🏫 Öğretmen", items: [
-        ["Sınıflarınız", "Hangi sınıfta hangi derse girdiğinizi Süper Admin belirler (Sınıf Ders Öğretmenleri). Yalnızca atandığınız sınıfta ödev verip kontrol edebilirsiniz."],
-        ["Ödev ver", "Ödev Planı › Ödev Ver: sınıf → kitap → ünite → son gün. 🎯 sınıfın zayıf konularını, takvim şeridi o günkü ödev yükünü gösterir. \"Her hafta tekrarla\" ile şablon kurabilirsiniz."],
-        ["Kontrol et", "Kontrol Et › Sınıf listesi: hücreye dokundukça ? → ✔ → ½ → ✘. ⚡ \"yaptım\" diyenleri tam sayar. 📷 öğrencinin fotoğrafını açar. Telefonda Ödev ödev görünümünde satırı sağa/sola kaydırabilirsiniz."],
-        ["Telafi ve notlar", "Eksik/Yapmadı olanlara 🔁 ile telafi ödevi verin; hazır notlarla hızlı not düşün."],
-        ["Takip", "Takip sekmesinde üst üste ödev yapmayanlar ve şube karşılaştırması bulunur. Sınıf listesini Excel'e aktarabilir ya da yazdırabilirsiniz."],
-        ["Telegram & KVKK durumu", "Kullanıcı & Ayarlar sekmesindeki tablo, öğrencilerinizin ve velilerinin Telegram'a bağlanıp bağlanmadığını ve KVKK onayını gösterir; eksiklere hatırlatma metni kopyalayabilirsiniz."]
-      ]}
-    };
-
     function openHelpGuide(which) {
       const role = which || (currentUser?.role === "teacher" ? "teacher" : (currentUser?.role || "all"));
       const keys = role === "all" ? ["student", "parent", "teacher"] : [role];
@@ -3314,6 +3210,304 @@
           ${helpN ? `<div class="ta-more"><button type="button" class="link-btn" onclick="document.getElementById('teacherHelpPanel').open=true; document.getElementById('teacherHelpPanel').scrollIntoView({behavior:'smooth'})">🆘 ${helpN} takıldım sorusu bekliyor →</button></div>` : ""}${more(pending.length, "PENDING_TASK")}</div>`;
     }
 
+    // =========================================================
+    // 📊 KADEMEYE GÖRE DERS DAĞILIMI (öğretmen/admin ana sayfa)
+    // =========================================================
+    const dgState = { scope: "ALL", period: "week", tab: "" };
+    const DG_FIELD_SUBJ = {
+      SAY: ["TYT Türkçe", "Paragraf", "TYT Matematik", "TYT Fen", "TYT Sosyal", "AYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji"],
+      EA: ["TYT Türkçe", "Paragraf", "TYT Matematik", "TYT Fen", "TYT Sosyal", "AYT Matematik", "AYT Edebiyat-Sosyal"],
+      SOZ: ["TYT Türkçe", "Paragraf", "TYT Matematik", "TYT Fen", "TYT Sosyal", "AYT Edebiyat-Sosyal"]
+    };
+    const DG_SHORT_EXTRA = { "Sosyal Bilgiler": "Sos", "Fizik": "Fiz", "Kimya": "Kim", "Biyoloji": "Biy", "Türk Dili ve Edebiyatı": "TDE", "Tarih": "Tar", "Coğrafya": "Coğ", "Felsefe": "Fel" };
+    function dgShort(s) { return SUBJECT_SHORT[s] || DG_SHORT_EXTRA[s] || s; }
+    function dgGroupOf(stu) {
+      const t = inferStudentTrack(stu);
+      if (t === "ORTA" || t === "LGS") return "orta";
+      if (t === "LISE") return "lise";
+      const f = inferStudentFieldType(stu);
+      return f === "EA" ? "ea" : (f === "SOZ" ? "soz" : "say");
+    }
+    const DG_GROUPS = [
+      { k: "orta", tab: "Orta Okul", title: "Orta Okul Kademesi (5-6-7-LGS) Öğrencileri", subs: () => Array.from(new Set([...LGS_SUBJECTS, ...ORTA_SUBJECTS])) },
+      { k: "lise", tab: "Lise — 9-11. Sınıf", title: "Lise Kademesi — 9, 10 ve 11. Sınıf Öğrencileri — Sınıf Dersleri", subs: () => LISE_SUBJECTS },
+      { k: "say", tab: "Lise — Sayısal", title: "Lise Kademesi — SAYISAL (MF) Öğrencileri — Sayısal / YKS Dersleri", subs: () => DG_FIELD_SUBJ.SAY },
+      { k: "ea", tab: "Lise — Eşit Ağırlık", title: "Lise Kademesi — EŞİT AĞIRLIK (EA) Öğrencileri — Eşit Ağırlık / YKS Dersleri", subs: () => DG_FIELD_SUBJ.EA },
+      { k: "soz", tab: "Lise — Sözel", title: "Lise Kademesi — SÖZEL Öğrencileri — Sözel / YKS Dersleri", subs: () => DG_FIELD_SUBJ.SOZ }
+    ];
+    function dgKademeLabel(stu) {
+      const g = studentGrade(stu), t = inferStudentTrack(stu);
+      if (t === "LGS") return ["LGS", "dg-k-lgs"];
+      if (t === "ORTA") return [`${g || ""}. SINIF`, "dg-k-lgs"];
+      if (t === "LISE") return [`${g || ""}. SINIF`, "dg-k-lise"];
+      const f = inferStudentFieldType(stu);
+      return f === "EA" ? ["EŞİT AĞIRLIK", "dg-k-ea"] : (f === "SOZ" ? ["SÖZEL", "dg-k-ea"] : ["SAYISAL", "dg-k-say"]);
+    }
+    function dgScopeStudents() {
+      let list = (state.students || []).slice();
+      const sc = dgState.scope;
+      if (sc === "MENTOR") list = list.filter(s => lowerU(s.mentorUsername) === lowerU(currentUser?.username));
+      else if (sc !== "ALL") list = list.filter(s => inferStudentTrack(s) === sc);
+      return list;
+    }
+    function dgPeriodLogs() {
+      const p = dgState.period;
+      if (p === "day") return state.logs.filter(l => l.date === todayStr(0));
+      if (p === "week") return getLogsInRange(6, 0);
+      if (p === "month") return getLogsInRange(29, 0);
+      return state.logs;
+    }
+    const DG_PERIOD_LABEL = { day: "Bugün", week: "Son 7 gün", month: "Son 30 gün", all: "Tüm zamanlar" };
+
+    function dgBuild() {
+      const studs = dgScopeStudents();
+      const logs = dgPeriodLogs();
+      const sums = {};
+      logs.forEach(l => {
+        const stu = studs.find(s => s.id === l.studentId || s.username === l.username);
+        if (!stu) return;
+        const o = sums[stu.id] = sums[stu.id] || {};
+        Object.entries(l.counts || {}).forEach(([k, v]) => { o[k] = (o[k] || 0) + (Number(v) || 0); });
+      });
+      return DG_GROUPS.map(g => {
+        const members = studs.filter(s => dgGroupOf(s) === g.k);
+        if (!members.length) return null;
+        let subs = g.subs();
+        const extra = new Set();
+        members.forEach(s => Object.entries(sums[s.id] || {}).forEach(([k, v]) => { if (v > 0 && !subs.includes(k)) extra.add(k); }));
+        subs = [...subs, ...extra];
+        if (g.k === "orta") {
+          const tracks = new Set(members.map(inferStudentTrack));
+          if (!tracks.has("ORTA")) subs = subs.filter(x => x !== "Sosyal Bilgiler" || extra.has(x));
+          if (!tracks.has("LGS")) subs = subs.filter(x => x !== "İnkılap Tarihi" || extra.has(x));
+        }
+        const rows = members.map(s => {
+          const c = sums[s.id] || {};
+          const total = Object.values(c).reduce((a, b) => a + b, 0);
+          return { s, c, total, streak: computeStudentStreak(s.id) };
+        }).sort((a, b) => b.total - a.total || String(a.s.name).localeCompare(String(b.s.name), "tr"));
+        return { ...g, subs, rows };
+      }).filter(Boolean);
+    }
+
+    function renderDagilim() {
+      const box = document.getElementById("dagilimWrap");
+      if (!box || currentUser?.role !== "teacher") return;
+      const groups = dgBuild();
+      if (dgState.tab && !groups.some(g => g.k === dgState.tab)) dgState.tab = "";
+      const isMentor = (state.students || []).some(s => lowerU(s.mentorUsername) === lowerU(currentUser.username));
+      const scopeOpts = [["ALL", "Tüm öğrencilerim"], ...(isMentor && currentUser.superAdmin ? [["MENTOR", "Mentör öğrencilerim"]] : []), ["ORTA", "Ortaokul (5–7)"], ["LGS", "LGS (8. sınıf)"], ["LISE", "Lise (9–11)"], ["YKS", "YKS (12 / mezun)"]];
+      const shown = dgState.tab ? groups.filter(g => g.k === dgState.tab) : groups;
+      box.innerHTML = `
+        <div class="dg-head">
+          <div><h3 class="dg-title">YKP'S TAKİP — Kademeye Göre Ders Dağılımı</h3>
+            <small class="section-desc">Öğrenciler kademelerine göre sınıflandırılır; her kademede yalnızca ilgili dersler gösterilir. • ${escapeHtml(DG_PERIOD_LABEL[dgState.period])}</small></div>
+          <div class="dg-actions">
+            <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>Filtrele: ${l}</option>`).join("")}</select></label>
+            <label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>Filtrele: ${l}</option>`).join("")}</select></label>
+            <button type="button" class="dg-btn" onclick="exportDagilimExcel()">⤓ Excel İndir</button>
+            <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
+          </div>
+        </div>
+        <div class="dg-tabs" role="tablist">
+          <button type="button" role="tab" class="${!dgState.tab ? "on" : ""}" onclick="dgState.tab=''; renderDagilim()">Tümü (${groups.reduce((a, g) => a + g.rows.length, 0)} Öğrenci)</button>
+          ${groups.map(g => `<button type="button" role="tab" class="${dgState.tab === g.k ? "on" : ""}" onclick="dgState.tab='${g.k}'; renderDagilim()">${escapeHtml(g.tab)} (${g.rows.length} Öğrenci)</button>`).join("")}
+        </div>
+        ${shown.length ? shown.map(g => `
+          <div class="dg-card">
+            <div class="dg-card-title">${escapeHtml(g.title)}</div>
+            <div class="dg-scroll"><table class="dg-table">
+              <thead><tr><th>Sıra</th><th>Kademe</th><th class="dg-name">Öğrenci</th><th>Şube</th><th>Seri</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th>Toplam</th></tr></thead>
+              <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
+                <td class="dg-muted">${i + 1}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
+                <td>${r.streak ? `<span class="dg-seri">${r.streak}g</span>` : `<span class="dg-muted">-</span>`}</td>
+                ${g.subs.map(s => `<td>${r.c[s] || 0}</td>`).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
+            </table></div>
+          </div>`).join("") : `<div class="info-box">Bu filtrede öğrenci yok.</div>`}`;
+    }
+
+    function exportDagilimExcel(...a) { return withXLSX(() => exportDagilimExcel__x(...a)); }
+    function exportDagilimExcel__x() {
+      const groups = dgBuild().filter(g => !dgState.tab || g.k === dgState.tab);
+      if (!groups.length) return showNotice("Dışa aktarılacak öğrenci yok.");
+      const name = `Ders_Dagilimi_${DG_PERIOD_LABEL[dgState.period].replace(/\s+/g, "_")}_${todayStr(0)}`;
+      const sheetRows = g => [["Sıra", "Kademe", "Öğrenci", "Şube", "Seri (gün)", ...g.subs, "Toplam"], ...g.rows.map((r, i) => [i + 1, dgKademeLabel(r.s)[0], r.s.name, r.s.branch || "", r.streak, ...g.subs.map(s => r.c[s] || 0), r.total])];
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        groups.forEach(g => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetRows(g)), g.tab.replace(/[\\/?*[\]:]/g, "").slice(0, 28)));
+        XLSX.writeFile(wb, name + ".xlsx");
+      } else {
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const csv = "﻿" + groups.map(g => [[g.title], ...sheetRows(g)].map(r => r.map(esc).join(";")).join("\r\n")).join("\r\n\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = name + ".csv"; a.click();
+      }
+    }
+
+    // =========================================================
+    // 📲 ÜST ÇUBUK: TELEGRAM'A BAĞLAN (tüm kullanıcılar)
+    // =========================================================
+    function headerTgRole() { return currentUser?.role === "teacher" ? "teacher" : (currentUser?.role === "parent" ? "parent" : "student"); }
+    function headerTgLabels(role) {
+      if (role === "parent") { const n = getLinkedStudentForParent()?.name || "Öğrenciniz"; return { connected: `Bildirimler açık: ${n} kayıt girmediğinde size mesaj gelir.`, pitch: `${n} soru kaydı girmezse ya da hedefin altında kalırsa Telegram'dan kısa mesaj gelsin.` }; }
+      if (role === "teacher") return { connected: "Akşam özeti bu sohbete gelir.", pitch: "Kayıt girmeyenler ve hedefin altında kalanlar her akşam Telegram'a özet olarak gelsin." };
+      return { connected: "Hatırlatmalar açık.", pitch: "Kaydını girmeyi unuttuğun günlerde Telegram'dan kısa hatırlatma gelsin; bota yazarak soru da kaydedebilirsin." };
+    }
+    function renderHeaderTg() {
+      const btn = document.getElementById("headerTgBtn");
+      if (!btn) return;
+      if (!currentUser) { btn.classList.add("hidden"); return; }
+      btn.classList.remove("hidden");
+      const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
+      btn.textContent = linked ? "✅ Telegram bağlı" : "📲 Telegram'a Bağla";
+      btn.classList.toggle("tg-linked", linked);
+      const dlgBody = document.getElementById("headerTgDlgBody");
+      if (dlgBody) dlgBody.innerHTML = telegramConnectBoxHtml(headerTgRole(), headerTgLabels(headerTgRole()));
+    }
+    function openHeaderTg() {
+      hwDialog("📲 Telegram Bildirimleri", `<div id="headerTgDlgBody"></div>`);
+      renderHeaderTg();
+    }
+
+    // =========================================================
+    // 👩‍🏫 ÖĞRETMEN HESABI: DÜZENLE / ŞİFRE / SİL  •  KENDİ ŞİFREM
+    // =========================================================
+    async function editTeacherAccount(username) {
+      if (!currentUser?.superAdmin) return;
+      const t = state.teachers.find(x => x.username === username);
+      if (!t) return;
+      hwDialog(`✏️ ${escapeHtml(t.name)} — Güncelle`, `
+        <label for="etName">Ad Soyad</label><input id="etName" value="${escapeHtml(t.name || "")}" maxlength="80" />
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')">💾 Kaydet</button>
+          ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : ""}
+        </div>
+        <small class="muted">Kullanıcı adı değiştirilemez (girişte kullanılır).</small>`);
+    }
+    async function saveTeacherEdit(username) {
+      const t = state.teachers.find(x => x.username === username);
+      const name = (document.getElementById("etName")?.value || "").trim();
+      if (!t || !name) return alert("Ad soyad boş olamaz.");
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("profiles").update({ full_name: name }).eq("username", username).eq("role", "teacher");
+        if (error) return alert("Güncellenemedi: " + error.message);
+      }
+      t.name = name;
+      if (currentUser.username === username) currentUser.name = name;
+      saveState(); closeHwDialog(); renderSuperAdminLists(); populateTeacherSelectors();
+      showNotice(`${name} güncellendi.`);
+    }
+    async function resetTeacherPassword(username) {
+      const t = state.teachers.find(x => x.username === username);
+      if (!t || !confirm(`${t.name} için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
+      if (authState.active) {
+        try {
+          const res = await callAdminUsers("reset_password", { username });
+          closeHwDialog();
+          showCredentialsModal(res.credentials, `🔑 ${t.name} için yeni şifre`);
+        } catch (err) { alert(err.message); }
+        return;
+      }
+      const p = Math.random().toString(36).slice(2, 8);
+      t.password = p; saveState(); closeHwDialog();
+      showCredentialsModal([{ username, full_name: t.name, role: "teacher", password: p }], `🔑 ${t.name} için yeni şifre`);
+    }
+    async function deleteTeacherAccount(username) {
+      if (!currentUser?.superAdmin) return;
+      if (username === currentUser.username) return alert("Kendi hesabınızı silemezsiniz.");
+      const t = state.teachers.find(x => x.username === username);
+      if (!t) return;
+      const mentees = state.students.filter(s => lowerU(s.mentorUsername) === lowerU(username));
+      if (mentees.length) return alert(`${t.name} ${mentees.length} öğrencinin mentörü. Önce Öğrenci Listesi'nden bu öğrencileri başka bir mentöre aktarın.`);
+      const ct = (state.classTeachers || []).filter(r => lowerU(r.teacher_username) === lowerU(username));
+      if (!confirm(`${t.name} (${username}) öğretmen hesabı kalıcı olarak silinsin mi?${ct.length ? `\n\n${ct.length} sınıf-ders ataması da kaldırılır.` : ""}\nBu işlem geri alınamaz.`)) return;
+      if (authState.active) {
+        try {
+          if (ct.length) { const { error } = await supaClient.from("class_teachers").delete().eq("teacher_username", username); if (error) throw new Error(error.message); }
+          await callAdminUsers("delete_user", { username });
+        } catch (err) { return alert("Silinemedi: " + err.message); }
+      }
+      state.teachers = state.teachers.filter(x => x.username !== username);
+      state.classTeachers = (state.classTeachers || []).filter(r => lowerU(r.teacher_username) !== lowerU(username));
+      saveState(); renderSuperAdminLists(); populateTeacherSelectors();
+      showNotice(`${t.name} silindi.`);
+    }
+    async function updateOwnTeacherPassword() {
+      if (currentUser?.role !== "teacher") return;
+      const p1 = document.getElementById("tchNewPassword")?.value || "";
+      const p2 = document.getElementById("tchNewPassword2")?.value || "";
+      const minLen = authState.active ? 6 : 3;
+      if (p1.length < minLen) return alert(`Şifre en az ${minLen} karakter olmalı.`);
+      if (p1 !== p2) return alert("Şifre tekrarı eşleşmiyor.");
+      if (authState.active) {
+        const { error } = await supaClient.auth.updateUser({ password: p1 });
+        if (error) return alert("Şifre güncellenemedi: " + (error.message || ""));
+      } else {
+        const t = state.teachers.find(x => x.username === currentUser.username);
+        if (t) t.password = p1; currentUser.password = p1; saveState();
+      }
+      document.getElementById("tchNewPassword").value = ""; document.getElementById("tchNewPassword2").value = "";
+      showNotice("Şifreniz güncellendi. Bir sonraki girişte yeni şifreyi kullanın.");
+    }
+
+    // =========================================================
+    // 📵 BİLDİRİM CİHAZLARI (Süper Admin): Telegram + telefon bildirimi
+    // =========================================================
+    const ndState = { rows: null, q: "", err: "" };
+    async function loadNotifyDevices() {
+      if (!currentUser?.superAdmin) return;
+      if (!usingCloudData()) { ndState.rows = (tgState.links || []).map(l => ({ ...l, kind: isPushChatId(l.chat_id) ? "push" : "telegram" })); return renderNotifyDevices(); }
+      const { data, error } = await supaClient.rpc("admin_list_notify_devices");
+      if (error) { ndState.err = /function|does not exist|schema cache/i.test(error.message) ? "Sunucu kurulumu eksik: 20261215090000_bildirim_cihazlari.sql dosyasını Supabase › SQL Editor'de bir kez çalıştırın." : error.message; ndState.rows = []; }
+      else { ndState.err = ""; ndState.rows = data || []; }
+      renderNotifyDevices();
+    }
+    function ndWho(r) {
+      if (r.role === "teacher") return (state.teachers.find(t => t.username === r.username)?.name || r.username) + " • Öğretmen";
+      const s = state.students.find(x => x.username === r.username);
+      return (s?.name || r.username) + (r.role === "parent" ? " • Velisi" : " • Öğrenci") + (s?.branch ? ` (${s.branch})` : "");
+    }
+    function ndDevice(r) {
+      if (r.kind !== "push") return `✈️ Telegram${r.chat_name ? " — " + escapeHtml(r.chat_name) : ""}`;
+      const ua = String(r.device || "");
+      const os = /iPhone|iPad/.test(ua) ? "iPhone/iPad" : (/Android/.test(ua) ? "Android" : (/Mac/.test(ua) ? "Mac" : (/Windows/.test(ua) ? "Windows" : "Tarayıcı")));
+      return `📱 Telefon bildirimi — ${os}`;
+    }
+    function renderNotifyDevices() {
+      const box = document.getElementById("notifyDevicesBox");
+      if (!box) return;
+      if (ndState.rows === null) { box.innerHTML = `<small class="muted">Yükleniyor…</small>`; loadNotifyDevices(); return; }
+      const q = lowerU(ndState.q);
+      const rows = ndState.rows.filter(r => !q || lowerU(ndWho(r) + " " + r.username).includes(q));
+      const byUser = {};
+      rows.forEach(r => (byUser[r.username + "|" + r.role] = byUser[r.username + "|" + r.role] || []).push(r));
+      box.innerHTML = `${ndState.err ? `<div class="alert-box">${escapeHtml(ndState.err)}</div>` : ""}
+        <div class="row-actions" style="margin-top:0;"><input placeholder="🔍 Ad, kullanıcı adı…" value="${escapeHtml(ndState.q)}" oninput="ndState.q=this.value; renderNotifyDevices()" style="max-width:260px; margin:0;" />
+          <span class="pill pill-blue">${rows.length} cihaz</span><button type="button" class="chip-btn" onclick="ndState.rows=null; renderNotifyDevices()">⟳</button></div>
+        ${Object.keys(byUser).length ? `<div class="table-wrap"><table><thead><tr><th>Kullanıcı</th><th>Cihaz</th><th>Bağlandı</th><th>Durum</th><th></th></tr></thead><tbody>
+          ${Object.entries(byUser).map(([k, list]) => list.map((r, i) => `<tr>
+            <td>${i === 0 ? `<b>${escapeHtml(ndWho(r))}</b>${list.length > 1 ? `<br/><button type="button" class="link-btn" style="color:var(--danger);" onclick="removeNotifyDevice(null, '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')">Tümünü kaldır (${list.length})</button>` : ""}` : ""}</td>
+            <td>${ndDevice(r)}</td><td><small>${escapeHtml(r.linked_at ? fmtDateTimeTr(r.linked_at) : "—")}</small></td>
+            <td>${r.active === false ? `<span class="pill pill-amber">kapalı</span>` : `<span class="pill pill-green">aktif</span>`}</td>
+            <td><button type="button" class="chip-btn" style="color:var(--danger);" onclick="removeNotifyDevice('${String(r.chat_id)}', '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')">🗑 Kaldır</button></td></tr>`).join("")).join("")}
+        </tbody></table></div>` : `<small class="muted">Bağlı cihaz yok.</small>`}`;
+    }
+    async function removeNotifyDevice(chatId, username, role) {
+      if (!currentUser?.superAdmin) return;
+      const who = ndWho({ username, role });
+      if (!confirm(chatId ? `${who} için bu cihaz bildirim listesinden tamamen kaldırılsın mı?` : `${who} için TÜM bağlı cihazlar kaldırılsın mı?`)) return;
+      if (usingCloudData()) {
+        const { error } = await supaClient.rpc("admin_remove_notify_device", { p_chat_id: chatId ? Number(chatId) : null, p_username: username, p_role: role });
+        if (error) return alert("Kaldırılamadı: " + error.message);
+      }
+      tgState.links = (tgState.links || []).filter(l => !(l.username === username && l.role === role && (!chatId || String(l.chat_id) === String(chatId))));
+      ndState.rows = (ndState.rows || []).filter(l => !(l.username === username && l.role === role && (!chatId || String(l.chat_id) === String(chatId))));
+      renderNotifyDevices(); renderHeaderTg();
+      if (typeof renderLinkStatusPanel === "function") renderLinkStatusPanel();
+      showNotice("Cihaz kaldırıldı; bu cihaza artık bildirim gitmez.");
+    }
+
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -3325,156 +3519,5 @@
       box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
         <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
         ${topicWeaknessListHtml(list)}`;
-    }
-
-    function getDailyTargetForTrack(track) {
-      if (track === "YKS") return Math.max(1, Number(state.yksDailyTarget) || 150);
-      if (track === "LISE") return Math.max(1, Number(state.liseDailyTarget) || 100);
-      if (track === "ORTA") return Math.max(1, Number(state.ortaDailyTarget) || 50);
-      return Math.max(1, Number(state.dailyTarget) || 80);
-    }
-
-    function getExamSubjectsForConfig(track, examType = "LGS", fieldType = "SAY") {
-      if (track === "ORTA") return ORTA_EXAM_SUBJECTS;
-      if (isYksFam(track)) {
-        if (examType === "AYT") {
-          const filtered = AYT_EXAM_SUBJECTS.filter(s => !s.fields || s.fields.includes(fieldType));
-          return filtered.length ? filtered : AYT_EXAM_SUBJECTS;
-        }
-        return TYT_EXAM_SUBJECTS;
-      }
-      return LGS_EXAM_SUBJECTS;
-    }
-
-    function toggleNewStudentFieldSelector() {
-      const trk = document.getElementById("newStuTrack")?.value || "LGS";
-      document.getElementById("newStuFieldWrap")?.classList.toggle("hidden", trk !== "YKS");
-    }
-
-    // =========================================================
-    // YARDIMCI FONKSİYONLAR
-    // =========================================================
-
-    /** Bir günlük kaydın ders ders soru sayılarının toplamı */
-    function sumCounts(counts) {
-      return Object.values(counts || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-    }
-
-    /** Öğrencinin BUGÜNKÜ odak dakikası (gün değişince otomatik sıfırlanır) */
-    function getFocusMinutesToday(stu) {
-      if (!stu) return 0;
-      return stu.focusDate === todayStr(0) ? (Number(stu.focusMinutesToday) || 0) : 0;
-    }
-
-    /** Metni panoya kopyalar; başarılıysa bildirim, değilse metni pencerede gösterir */
-    function copyTextWithFeedback(text, successMsg) {
-      const fallback = () => alert("Otomatik kopyalanamadı; aşağıdaki metni seçip elle kopyalayabilirsiniz:\n\n" + text);
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showNotice(successMsg), fallback);
-      } else {
-        fallback();
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    // =========================================================
-    // TARİH & SAAT (Türkiye Saati)
-    // =========================================================
-    function todayStr(offsetDays = 0) {
-      const now = new Date();
-      const trNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
-      trNow.setDate(trNow.getDate() + offsetDays);
-      const y = trNow.getFullYear();
-      const m = String(trNow.getMonth() + 1).padStart(2, "0");
-      const d = String(trNow.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function diffDaysFromTodayTr(targetIsoDate) {
-      if (!targetIsoDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetIsoDate)) return null;
-      const [ty, tm, td] = targetIsoDate.split("-").map(Number);
-      const [oy, om, od] = todayStr(0).split("-").map(Number);
-      const tUtc = Date.UTC(ty, tm - 1, td);
-      const oUtc = Date.UTC(oy, om - 1, od);
-      return Math.round((tUtc - oUtc) / (1000 * 60 * 60 * 24));
-    }
-
-    function getLiveCountdownPartsTr(targetIsoDate) {
-      if (!targetIsoDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetIsoDate)) return null;
-      const [ty, tm, td] = targetIsoDate.split("-").map(Number);
-      const targetUtcMs = Date.UTC(ty, tm - 1, td, 9, 30, 0) - 3 * 60 * 60 * 1000;
-      const diffMs = targetUtcMs - Date.now();
-      const isPast = diffMs < 0;
-      const absSec = Math.floor(Math.abs(diffMs) / 1000);
-      const days = Math.floor(absSec / 86400);
-      const hours = String(Math.floor((absSec % 86400) / 3600)).padStart(2, "0");
-      const minutes = String(Math.floor((absSec % 3600) / 60)).padStart(2, "0");
-      const seconds = String(absSec % 60).padStart(2, "0");
-      return { days, hours, minutes, seconds, isPast };
-    }
-
-    function formatTurkishLongDate(isoStr) {
-      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
-      const [y, m, d] = isoStr.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d));
-      return dt.toLocaleDateString("tr-TR", {
-        timeZone: "UTC",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        weekday: "long"
-      });
-    }
-
-    async function updateExamDatesFromAdmin() {
-      if (!currentUser || currentUser.role !== "teacher" || !currentUser.superAdmin) return alert("Sınav tarihlerini yalnızca Süper Admin değiştirebilir.");
-      const lgs = document.getElementById("cfgLgsExamDate")?.value || "";
-      const yks = document.getElementById("cfgYksExamDate")?.value || "";
-      const today = todayStr(0);
-      if ((lgs && lgs < today) || (yks && yks < today)) {
-        if (!confirm("Seçtiğiniz tarihlerden biri geçmişte kalıyor. Yine de kaydedilsin mi?")) return;
-      }
-      state.examDates = { LGS: lgs, YKS: yks, updatedBy: currentUser.name || currentUser.username || "", updatedAt: nowTrTimestamp() };
-      saveState();
-      renderExamDatesStatus();
-      renderStudentExamCountdownBanner();
-      if (supaClient && authState.active) {
-        try {
-          const { error } = await supaClient.from("app_settings").upsert({
-            key: "exam_dates",
-            value: { LGS: lgs, YKS: yks, updatedBy: state.examDates.updatedBy, updatedAt: state.examDates.updatedAt },
-            updated_by: currentUser.username || "",
-            updated_at: new Date().toISOString()
-          }, { onConflict: "key" });
-          if (error) throw error;
-          showNotice("Sınav tarihleri kaydedildi; tüm öğrenci ve velilerin sayacı bu tarihe göre işleyecek.");
-        } catch (err) {
-          console.error(err);
-          showNotice("Tarihler bu cihazda kaydedildi ama buluta yazılamadı: " + (err.message || "bağlantı hatası"));
-        }
-      } else {
-        showNotice("Sınav tarihleri güncellendi.");
-      }
-    }
-
-    function renderExamDatesStatus() {
-      const el = document.getElementById("examDatesStatus");
-      if (!el) return;
-      const row = (label, date) => {
-        if (!date) return `<div><strong>${label}:</strong> <span style="color:var(--muted);">Tarih girilmedi — sayaç gösterilmez.</span></div>`;
-        const diff = diffDaysFromTodayTr(date);
-        const txt = diff > 0 ? `<strong>${diff} gün</strong> kaldı` : (diff === 0 ? "<strong>bugün!</strong>" : `${Math.abs(diff)} gün önceydi`);
-        return `<div><strong>${label}:</strong> ${escapeHtml(formatTurkishLongDate(date))} — ${txt}</div>`;
-      };
-      el.innerHTML = row("LGS", state.examDates?.LGS) + row("YKS", state.examDates?.YKS) +
-        (state.examDates?.updatedBy ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Son güncelleyen: ${escapeHtml(state.examDates.updatedBy)} • ${escapeHtml(state.examDates.updatedAt || "")}</div>` : "");
     }
 

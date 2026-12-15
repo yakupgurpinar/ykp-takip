@@ -3491,3 +3491,107 @@
         <p style="color:var(--muted); font-size:0.78rem;">Sürüm ${KVKK_VERSION}</p>`;
     }
 
+    function openKvkkText() {
+      const ov = hwDialog("🔒 KVKK Aydınlatma Metni", `<div class="kvkk-text">${kvkkTextHtml()}</div>
+        ${currentUser && currentUser.role !== "teacher" ? `<div class="row-actions"><button type="button" class="chip-btn" onclick="closeHwDialog(); maybeAskConsent(true);">Onaylarımı güncelle</button></div>` : ""}`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
+    }
+
+    function consentRow(username, role) {
+      return (state.consents || []).find(c => c.username === username && c.role === role && c.version === KVKK_VERSION) || null;
+    }
+    function photoConsentOk(username) {
+      return (state.consents || []).some(c => c.username === username && c.version === KVKK_VERSION && c.photo_ok);
+    }
+
+    async function loadConsents() {
+      if (!usingCloudData() || !currentUser) return;
+      try {
+        let q = supaClient.from("consents").select("*").eq("version", KVKK_VERSION).limit(5000);
+        if (currentUser.role !== "teacher") {
+          const stu = currentUser.role === "parent" ? getLinkedStudentForParent() : state.students.find(s => s.id === currentUser.id);
+          if (!stu) return;
+          q = q.eq("username", stu.username);
+        }
+        const { data, error } = await q;
+        if (!error) { state.consents = data || []; saveState(); }
+      } catch (err) { console.error("consents", err); }
+    }
+
+    function consentSubject() {
+      if (!currentUser || currentUser.role === "teacher") return null;
+      const stu = currentUser.role === "parent" ? getLinkedStudentForParent() : state.students.find(s => s.id === currentUser.id);
+      return stu ? { stu, role: currentUser.role === "parent" ? "parent" : "student" } : null;
+    }
+
+    function maybeAskConsent(force = false) {
+      const cs = consentSubject();
+      if (!cs) return;
+      const cur = consentRow(cs.stu.username, cs.role);
+      if (cur && !force) return;
+      const isParent = cs.role === "parent";
+      const ov = hwDialog("🔒 Kişisel verilerin korunması", `
+        <div style="font-size:0.86rem; margin-bottom:8px;">${isParent ? `Sayın veli, ${escapeHtml(cs.stu.name)} için` : "Sevgili öğrenci,"} sistemi kullanmaya devam etmeden önce lütfen aydınlatma metnini okuyun.</div>
+        <div class="kvkk-text kvkk-scroll">${kvkkTextHtml()}</div>
+        <label class="kvkk-check"><input type="checkbox" id="kvkkRead" ${cur ? "checked" : ""} /> <span>Aydınlatma metnini okudum ve anladım. <b>(zorunlu)</b></span></label>
+        <label class="kvkk-check"><input type="checkbox" id="kvkkPhoto" ${cur?.photo_ok ? "checked" : ""} /> <span>Ödev fotoğraflarının yüklenmesine ve öğretmen${isParent ? "" : "im"} ile velinin görmesine açık rıza veriyorum. <small>(isteğe bağlı — vermezseniz fotoğraf yüklenemez, ödev yine işaretlenebilir)</small></span></label>
+        <label class="kvkk-check"><input type="checkbox" id="kvkkNotify" ${cur?.notify_ok ? "checked" : ""} /> <span>Telegram bildirimleri ve yurt dışında barındırılan altyapı (Supabase, Telegram) üzerinden verilerin işlenmesine açık rıza veriyorum. <small>(isteğe bağlı)</small></span></label>
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="saveConsent()">Kaydet ve devam et</button>
+          ${cur ? `<button type="button" onclick="closeHwDialog()">Vazgeç</button>` : `<button type="button" onclick="closeHwDialog(); logout();">Çıkış yap</button>`}
+        </div>`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
+      if (!cur) {
+        // İlk onay verilmeden kapatılamaz
+        ov.querySelector(".hw-dlg-head button")?.remove();
+        ov.replaceWith(ov.cloneNode(true));
+      }
+    }
+
+    async function saveConsent() {
+      const cs = consentSubject();
+      if (!cs) return;
+      if (!document.getElementById("kvkkRead")?.checked) return alert("Devam etmek için aydınlatma metnini okuduğunuzu onaylayın.");
+      const row = {
+        username: cs.stu.username, role: cs.role, version: KVKK_VERSION,
+        photo_ok: Boolean(document.getElementById("kvkkPhoto")?.checked),
+        notify_ok: Boolean(document.getElementById("kvkkNotify")?.checked),
+        accepted_at: new Date().toISOString()
+      };
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("consents").upsert(row, { onConflict: "username,role,version" });
+        if (error) return alert("Onay kaydedilemedi: " + error.message);
+      }
+      state.consents = [...(state.consents || []).filter(c => !(c.username === row.username && c.role === row.role && c.version === row.version)), row];
+      saveState();
+      closeHwDialog();
+      if (currentUser.role === "student") renderStudentHomework();
+      showNotice("Teşekkürler, tercihiniz kaydedildi.");
+    }
+
+    // ---------- Kullanım rehberi ----------
+    const HELP_GUIDES = {
+      student: { title: "🎒 Öğrenci", items: [
+        ["Her akşam kaydını gir", "Giriş sekmesinde o gün çözdüğün soru sayılarını ders ders yaz ve kaydet. Öğretmenin anında görür."],
+        ["Ödevlerin", "Ödev sekmesinde kitap ödevlerin ders ders listelenir. Bitirince sayfanın fotoğrafını ekle (📷) ya da kutucuğu işaretle; istersen doğru/yanlış sayını yaz."],
+        ["Telafi ödevi", "Öğretmen eksik ya da yapılmamış ödev için sana özel \"Telafi\" ödevi verebilir; aynı yerden yaparsın."],
+        ["Takıldığın yer", "Takıldığın soruyu \"Takıldım\" kutusuyla öğretmenine iletebilirsin."],
+        ["Telegram", "Panelindeki \"Telegram'a Bağlan\" düğmesine bas, açılan Telegram'da Başlat'a dokun. Ödev ve kayıt hatırlatmaları gelir."]
+      ]},
+      parent: { title: "👪 Veli", items: [
+        ["Giriş", "Veli sekmesinden çocuğunuzun öğrenci numarası ve şifresiyle girersiniz."],
+        ["Ödev kontrolü", "Kitap ödevleri bölümünde çocuğunuzun eklediği fotoğrafı açıp \"Fotoğrafı gördüm, onaylıyorum\" düğmesine basın. Fotoğraf yoksa defterine bakıp \"Veli olarak kontrol ettim\"i kullanın. Öğretmen onayınızı görür."],
+        ["Hatırlatmalar", "Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir."],
+        ["Telegram'a bağlanma", "1) Panelde \"Telegram'a Bağlan\" düğmesine basın. 2) Açılan Telegram'da \"Başlat\"a dokunun. 3) \"Bağlandınız\" mesajını görünce işlem tamamdır. Telegram yüklü değilse önce uygulamayı kurun."],
+        ["Karne ve rapor", "Ödev karnesinde ders ders ödev yapma oranını görürsünüz."]
+      ]},
+      teacher: { title: "🧑‍🏫 Öğretmen", items: [
+        ["Sınıflarınız", "Hangi sınıfta hangi derse girdiğinizi Süper Admin belirler (Sınıf Ders Öğretmenleri). Yalnızca atandığınız sınıfta ödev verip kontrol edebilirsiniz."],
+        ["Ödev ver", "Ödev Planı › Ödev Ver: sınıf → kitap → ünite → son gün. 🎯 sınıfın zayıf konularını, takvim şeridi o günkü ödev yükünü gösterir. \"Her hafta tekrarla\" ile şablon kurabilirsiniz."],
+        ["Kontrol et", "Kontrol Et › Sınıf listesi: hücreye dokundukça ? → ✔ → ½ → ✘. ⚡ \"yaptım\" diyenleri tam sayar. 📷 öğrencinin fotoğrafını açar. Telefonda Ödev ödev görünümünde satırı sağa/sola kaydırabilirsiniz."],
+        ["Telafi ve notlar", "Eksik/Yapmadı olanlara 🔁 ile telafi ödevi verin; hazır notlarla hızlı not düşün."],
+        ["Takip", "Takip sekmesinde üst üste ödev yapmayanlar ve şube karşılaştırması bulunur. Sınıf listesini Excel'e aktarabilir ya da yazdırabilirsiniz."],
+        ["Telegram & KVKK durumu", "Kullanıcı & Ayarlar sekmesindeki tablo, öğrencilerinizin ve velilerinin Telegram'a bağlanıp bağlanmadığını ve KVKK onayını gösterir; eksiklere hatırlatma metni kopyalayabilirsiniz."]
+      ]}
+    };
+

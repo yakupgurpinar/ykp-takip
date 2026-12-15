@@ -1,3 +1,72 @@
+    function renderParentNetTrend(stu, stuExams) {
+      const box = document.getElementById("parentNetTrendBox");
+      if (!box) return;
+      box.innerHTML = buildNetTrendHtml(stu, stuExams, { idSuffix: "Parent", compare: false });
+    }
+
+    /** Öğretmen görevine göre veliye somut destek önerisi */
+    function getParentSupportTip(task) {
+      const t = String(task || "").toLocaleLowerCase("tr-TR");
+      if (t.includes("paragraf")) return "Akşam paragraf çözerken süre tutmasına yardım edebilir, bitince en çok hangi soruda zorlandığını sorabilirsiniz.";
+      if (t.includes("yanlış") || t.includes("analiz")) return "Yanlış defterini birlikte açıp bu hafta kaç soruyu yeniden çözdüğünü sorabilirsiniz; suçlamadan, merakla.";
+      if (t.includes("deneme")) return "Deneme gününde sessiz bir ortam ve gerçek sınav süresi sağlayın; sonuçtan çok yaptığı analize ilgi gösterin.";
+      if (t.includes("kitap") || t.includes("okuma")) return "Akşamları 15 dakikalık ortak okuma saati belirleyebilirsiniz.";
+      if (t.includes("%") || t.includes("hedef") || t.includes("gün")) return "Her akşam kısa bir “bugün nasıl geçti?” sohbeti ve küçük bir takdir, düzeni korumasına çok yardımcı olur.";
+      return "Çalışma saatlerinde telefonsuz ve sessiz bir ortam sağlamak ve emeğini düzenli takdir etmek en etkili desteklerdir.";
+    }
+
+    function renderParentTaskAction(stu) {
+      const box = document.getElementById("parentTaskActionBox");
+      if (!box) return;
+      const w = computeParentWeekInsights(stu);
+      const habitCount = (stu.habitDays || []).filter(Boolean).length;
+      let taskHtml;
+      if (stu.actionTask && stu.actionTask.trim()) {
+        const dd = diffDaysFromTodayTr(stu.actionDueDate);
+        const dueTxt = dd === null ? "" : (dd > 0 ? `${dd} gün kaldı` : (dd === 0 ? "Kontrol günü bugün" : `Kontrol tarihi ${Math.abs(dd)} gün geçti`));
+        taskHtml = `
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+            <small class="muted">Görev • ${escapeHtml(stu.noteAuthor || "Mentör öğretmen")}</small>
+            <span class="pill ${stu.actionCompleted ? "pill-green" : "pill-amber"}">${stu.actionCompleted ? "Tamamlandı ✓" : "Devam ediyor"}</span>
+          </div>
+          <div style="font-size:1.02rem; font-weight:700; margin:6px 0 4px;">${escapeHtml(stu.actionTask)}</div>
+          ${stu.actionDueDate ? `<small class="muted">Kontrol tarihi: ${escapeHtml(stu.actionDueDate)}${dueTxt ? " • " + escapeHtml(dueTxt) : ""}</small>` : ""}`;
+      } else {
+        taskHtml = `<div style="font-weight:700;">Bu hafta tanımlı bir öğretmen görevi yok.</div><small class="muted">Öğretmen görev atadığında burada ilerlemesiyle birlikte görünür.</small>`;
+      }
+      box.innerHTML = `
+        <div class="task-action">
+          <div class="task-box">
+            ${taskHtml}
+            <div style="margin-top:12px; font-size:0.84rem;">
+              <div style="display:flex; justify-content:space-between;"><span>Günlük hedefi tutturduğu gün (son 7)</span><strong>${w.metDays}/7</strong></div>
+              <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(w.metDays / 7 * 100)}%;"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:8px;"><span>Alışkanlık sözünü işaretlediği gün</span><strong>${habitCount}/7</strong></div>
+              <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round(habitCount / 7 * 100)}%;"></div></div>
+              ${stu.habitContract ? `<small class="muted">Söz: ${escapeHtml(stu.habitContract)}</small>` : ""}
+            </div>
+          </div>
+          <div class="tip-box">
+            <strong>💡 Size düşen</strong>
+            <p style="margin:6px 0 0; font-size:0.9rem;">${escapeHtml(getParentSupportTip(stu.actionTask))}</p>
+          </div>
+        </div>`;
+    }
+
+    /** Öğrenci: velinin notuna tepki (💙 👍 🙏 💪) */
+    function reactToParentNote(emoji) {
+      if (!currentUser || currentUser.role !== "student") return;
+      const stu = state.students.find(s => s.id === currentUser.id);
+      if (!stu) return;
+      stu.parentNoteReaction = emoji;
+      stu.parentNoteReactionAt = nowTrTimestamp();
+      stu.parentNoteReadAt = stu.parentNoteReadAt || nowTrTimestamp();
+      saveState();
+      upsertCoachingToCloud(stu, ["parentReaction"]);
+      loadStudentTodayForm();
+      showNotice(`Tepkin (${emoji}) velinize iletildi.`);
+    }
+
     // =========================================================
     // ÖĞRENCİ: KOÇLUK NOTU PENCERESİ
     // =========================================================
@@ -312,6 +381,7 @@
       document.getElementById("branchTeacherPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("systemStatusPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("sysSetupHeader")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("notifyDevicesPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("schoolDashPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("monthlyApprovalPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
@@ -1369,11 +1439,11 @@
         tList.innerHTML = `
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>Yetki</th><th>Atanan Öğrenci</th><th>Admin Yetkisi</th></tr></thead>
+              <thead><tr><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>Yetki</th><th>Atanan Öğrenci</th><th>Admin Yetkisi</th><th>İşlem</th></tr></thead>
               <tbody>
                 ${state.teachers.map(t => {
                   const cnt = state.students.filter(s => s.mentorUsername === t.username).length;
-                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)">⭐ Admin yap</button>`)}</td></tr>`;
+                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)">⭐ Admin yap</button>`)}</td><td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="editTeacherAccount('${escapeHtml(t.username)}')">✏️ Güncelle</button>${t.username === currentUser?.username ? "" : ` <button type="button" class="chip-btn" style="color:var(--danger);" onclick="deleteTeacherAccount('${escapeHtml(t.username)}')">🗑 Sil</button>`}</td></tr>`;
                 }).join("")}
               </tbody>
             </table>
@@ -3369,6 +3439,8 @@
       renderStudentExamCountdownBanner();
       renderNextExamStrips();
       applyActiveSectionTabs();
+      try { renderHeaderTg(); } catch (e) { console.error("tg", e); }
+      if (currentUser.role === "teacher" && state.activeTeacherTab === "dagilim") { try { renderDagilim(); } catch (e) { console.error("dagilim", e); } }
       try { renderBadgeBoxes(); } catch (e) { console.error("badges", e); }
       try { renderPhase4Student(); } catch (e) { console.error("p4", e); }
       try { renderAttendanceViews(); } catch (e) { console.error("att", e); }
