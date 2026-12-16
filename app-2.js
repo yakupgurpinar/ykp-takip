@@ -2394,7 +2394,6 @@
       renderMonthlyApproval();
       const pend = mrState.batches.find(b => b.status === "pending");
       if (pend) {
-        document.getElementById("monthlyApprovalPanel")?.setAttribute("open", "");
         showNotice(`📄 ${ymLabel(ymOf(pend.month))} veli karneleri onayınızı bekliyor (Kullanıcı & Ayarlar › Aylık Karne Onayı).`);
       }
     }

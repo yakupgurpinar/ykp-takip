@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=52" />
+  <link rel="stylesheet" href="app.css?v=53" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -1285,7 +1285,7 @@
           </div>
         </details>
 
-        <details id="examDatesPanel" class="panel hidden" open>
+        <details id="examDatesPanel" class="panel hidden">
           <summary><img class="sum-ico" src="img/sy-sinav.webp" alt="" width="30" height="30" /><span class="sum-t">Sınav Tarihleri &amp; Geri Sayımlar</span> <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
           <div class="panel-body">
             <h4 style="margin:0 0 6px;">🎓 Asıl Sınav Tarihleri</h4>
@@ -1322,7 +1322,7 @@
           </div>
         </details>
 
-        <details class="panel" open>
+        <details class="panel">
           <summary><img class="sum-ico" src="img/sy-kapsam.webp" alt="" width="30" height="30" /><span class="sum-t">Kapsam ve Günlük Soru Hedefleri</span> </summary>
           <div class="panel-body">
             <div class="grid">
@@ -1448,7 +1448,7 @@
           </div>
         </details>
 
-        <details id="studentListPanel" class="panel hidden" open>
+        <details id="studentListPanel" class="panel hidden">
           <summary><img class="sum-ico" src="img/sy-ogr-liste.webp" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Listesi</span> <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
           <div class="panel-body">
             <div id="superAdminStudentList"></div>
@@ -1462,7 +1462,7 @@
 
 
         <details id="superAdminControls" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-ogt-liste.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
+          <summary><img class="sum-ico" src="img/sy-super.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1500,7 +1500,7 @@
           <div class="panel-body"><div id="monthlyApprovalBox"></div></div>
         </details>
 
-        <details id="schoolDashPanel" class="panel hidden" open>
+        <details id="schoolDashPanel" class="panel hidden">
           <summary><img class="sum-ico" src="img/sy-okul.webp" alt="" width="30" height="30" /><span class="sum-t">Okul Geneli Pano</span> <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
           <div class="panel-body"><div id="schoolDashBox"></div></div>
         </details>
@@ -1511,27 +1511,27 @@
         </details>
 
         <details id="linkStatusPanel" class="panel hidden">
-          <summary>📲 Telegram &amp; KVKK Durumu <small>Öğrenci ve veli bağlantıları, onaylar</small></summary>
+          <summary><img class="sum-ico" src="img/sy-telegram.webp" alt="" width="30" height="30" /><span class="sum-t">Telegram &amp; KVKK Durumu</span> <small>Öğrenci ve veli bağlantıları, onaylar</small></summary>
           <div class="panel-body"><div id="linkStatusBox"></div></div>
         </details>
 
         <details id="notifyDevicesPanel" class="panel hidden" ontoggle="if (this.open) { ndState.rows = null; renderNotifyDevices(); }">
-          <summary>📵 Bildirim Cihazları <small>Telegram ve telefon bildirimi bağlı tüm cihazlar • kaldır</small></summary>
+          <summary><img class="sum-ico" src="img/sy-bildirim.webp" alt="" width="30" height="30" /><span class="sum-t">Bildirim Cihazları</span> <small>Telegram ve telefon bildirimi bağlı tüm cihazlar • kaldır</small></summary>
           <div class="panel-body"><div id="notifyDevicesBox"></div></div>
         </details>
         <div id="sysSetupHeader" class="settings-divider hidden">🛠️ Süper Admin › Sistem &amp; Kurulum <small>Teknik ayarlar — günlük kullanımda gerekmez</small></div>
         <details id="systemStatusPanel" class="panel hidden">
-          <summary>🩺 Sistem Durumu <small>Gece işleri • Telegram • fotoğraf temizliği</small></summary>
+          <summary><img class="sum-ico" src="img/sy-saglik.webp" alt="" width="30" height="30" /><span class="sum-t">Sistem Durumu</span> <small>Gece işleri • Telegram • fotoğraf temizliği</small></summary>
           <div class="panel-body"><div id="systemStatusBox"></div></div>
         </details>
 
         <details id="superAdminBackupsPanel" class="panel hidden">
-          <summary>🗄️ Otomatik Haftalık Yedekler <small>Her pazar 03:00 • son 8 yedek</small></summary>
+          <summary><img class="sum-ico" src="img/sy-otomatik.webp" alt="" width="30" height="30" /><span class="sum-t">Otomatik Haftalık Yedekler</span> <small>Her pazar 03:00 • son 8 yedek</small></summary>
           <div class="panel-body"><div id="backupsBox"></div></div>
         </details>
 
         <details id="superAdminSettingsTab" class="panel hidden">
-          <summary>🔌 Bağlantı, Güvenli Giriş &amp; Veri Eşitleme</summary>
+          <summary><img class="sum-ico" src="img/sy-baglanti.webp" alt="" width="30" height="30" /><span class="sum-t">Bağlantı, Güvenli Giriş &amp; Veri Eşitleme</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1668,9 +1668,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=52"></script>
-  <script defer src="app-2.js?v=52"></script>
-  <script defer src="app-3.js?v=52"></script>
-  <script defer src="app-4.js?v=52"></script>
+  <script defer src="app-1.js?v=53"></script>
+  <script defer src="app-2.js?v=53"></script>
+  <script defer src="app-3.js?v=53"></script>
+  <script defer src="app-4.js?v=53"></script>
 </body>
 </html>
