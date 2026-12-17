@@ -1,22 +1,3 @@
-    function openHelpGuide(which) {
-      const role = which || (currentUser?.role === "teacher" ? "teacher" : (currentUser?.role || "all"));
-      const keys = role === "all" ? ["student", "parent", "teacher"] : [role];
-      const ov = hwDialog("❓ Nasıl kullanılır?", `
-        <div class="help-sign"><img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Fen • Matematik • Bilişim" /><div><b>Ykp's Takip</b><div>Yakup Gürpınar tarafından öğrencilerin günlük çalışmasını, ödevlerini ve sınav hazırlığını kolayca takip etmek için geliştirildi.</div></div></div>
-        ${role === "all" ? "" : `<div class="chip-row" style="margin-bottom:8px;">${["student", "parent", "teacher"].map(k => `<button type="button" class="chip-btn ${k === role ? "hw-tab-on" : ""}" onclick="openHelpGuide('${k}')">${HELP_GUIDES[k].title}</button>`).join("")}</div>`}
-        ${keys.map(k => `<div class="help-block"><h4>${HELP_GUIDES[k].title}</h4><ol>${HELP_GUIDES[k].items.map(([t, d]) => `<li><b>${escapeHtml(t)}:</b> ${escapeHtml(d)}</li>`).join("")}</ol></div>`).join("")}
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()">🔒 KVKK Aydınlatma Metni</button></div>`);
-      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
-    }
-
-    // ---------- Telegram & KVKK durumu (öğretmen) ----------
-    function linkScopeStudents() {
-      if (!currentUser || currentUser.role !== "teacher") return [];
-      if (currentUser.superAdmin) return state.students.slice();
-      const mine = new Set(myTeachBranches());
-      return state.students.filter(s => mine.has(s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
-    }
-
     function renderLinkStatusPanel() {
       const box = document.getElementById("linkStatusBox");
       if (!box || currentUser?.role !== "teacher") return;
@@ -2965,8 +2946,8 @@
         <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)">➕ Konu ekle</button>
         <button type="button" class="chip-btn kc-print" onclick="window.print()">🖨️ Yazdır</button>
       </div>`;
-      if (!d.students.length) { wrap.innerHTML = toolbar + `<div class="info-box" style="margin-top:10px;">Bu seçimde öğrenci yok.</div>`; return; }
-      if (!d.cols.length) { wrap.innerHTML = toolbar + `<div class="info-box" style="margin-top:10px;">${kcState.filter === "all" ? "Bu ders için konu kataloğu bulunamadı." : "Bu filtreye uyan konu yok."}</div>`; return; }
+      if (!d.students.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu seçimde öğrenci yok", "Sınıf ya da kademe seçimini değiştirin. Öğrenciler Ayarlar › Öğrenci Listesi'nden eklenir."); return; }
+      if (!d.cols.length) { wrap.innerHTML = toolbar + (kcState.filter === "all" ? emptyStateHtml("📗", "Bu ders için konu yok", "➕ Konu ekle düğmesiyle konuları ekleyin ya da Ödev Planı › Kitaplar'dan kitap tanımlayın.", `<button type="button" class="chip-btn" onclick="switchSectionTab('homework'); switchHwSubTab('books')">📗 Kitaplara git</button>`) : emptyStateHtml("✅", "Bu filtreye uyan konu yok", "Eksik ya da verilmiş ödev bulunmuyor; \"Tüm konular\" ile hepsini görebilirsiniz.")); return; }
       const head = `<tr><th class="kc-stu">Öğrenci</th><th class="kc-src">Kaynak</th>${d.cols.map(c => `<th class="kc-t ${c.recent ? "kc-recent" : ""}" title="${escapeHtml(c.t)} — tıkla: toplu işlem" onclick="kcColMenu(event, ${c.i})"><span class="kc-v">${escapeHtml(kcClean(c.t))}</span>${kcIsExtra(kcState.subject, kcCurGrade(d.students), c.t) ? `<i class="kc-xmark" title="Öğretmenin eklediği konu">＋</i>` : ""}${c.recent ? `<i class="kc-dot"></i>` : ""}</th>`).join("")}<th class="kc-tot">Tamam</th></tr>`;
       const body = d.rows.map((r, ri) => {
         const p = kcPct(r.ok, r.asg);
@@ -3116,7 +3097,7 @@
       if (!box || !stu) return;
       const g = studentGrade(stu);
       const subjects = getDailySubjectsForTrack(inferStudentTrack(stu)).filter(sub => kcBooksFor(stu, sub).length);
-      if (!subjects.length) { box.innerHTML = `<div class="muted" style="font-size:.86rem;">Öğretmenler henüz kaynak kitap tanımlamadı.</div>`; return; }
+      if (!subjects.length) { box.innerHTML = emptyStateHtml("📚", "Henüz ödev tablosu yok", "Öğretmenler kaynak kitap tanımlayıp ödev verdikçe burada ders ders görünecek."); return; }
       const tot = { complete: 0, assigned: 0, partial: 0, missing: 0 };
       const blocks = subjects.map(sub => {
         const books = kcBooksFor(stu, sub);
@@ -3305,8 +3286,8 @@
       const shown = dgState.tab ? groups.filter(g => g.k === dgState.tab) : groups;
       box.innerHTML = `
         <div class="dg-head">
-          <div><h3 class="dg-title">YKP'S TAKİP — Kademeye Göre Ders Dağılımı</h3>
-            <small class="section-desc">Öğrenciler kademelerine göre sınıflandırılır; her kademede yalnızca ilgili dersler gösterilir. • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
+          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-grafik.webp" alt="" width="30" height="30" />Ders Dağılımı</h3>
+            <small class="section-desc">Kademeye göre ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
@@ -3329,7 +3310,7 @@
                 <td>${r.streak ? `<span class="dg-seri">${r.streak}g</span>` : `<span class="dg-muted">-</span>`}</td>
                 ${g.subs.map(s => `<td>${r.c[s] || 0}</td>`).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
             </table></div>
-          </div>`).join("") : `<div class="info-box">Bu filtrede öğrenci yok.</div>`}`;
+          </div>`).join("") : emptyStateHtml("🔎", "Bu filtrede öğrenci yok", "Üstteki filtrelerden başka bir kademe ya da dönem seçin.")}`;
     }
 
     function exportDagilimExcel(...a) { return withXLSX(() => exportDagilimExcel__x(...a)); }
@@ -3361,6 +3342,7 @@
       return { connected: "Hatırlatmalar açık.", pitch: "Kaydını girmeyi unuttuğun günlerde Telegram'dan kısa hatırlatma gelsin; bota yazarak soru da kaydedebilirsin." };
     }
     function renderHeaderTg() {
+      syncProfileHeader();
       const btn = document.getElementById("headerTgBtn");
       if (!btn) return;
       document.getElementById("headerPwBtn")?.classList.toggle("hidden", currentUser?.role !== "teacher");
@@ -3616,4 +3598,77 @@
         <div class="setup-list">${items.map(i => `<div class="setup-item ${i.ok ? "ok" : (i.soft ? "soft" : "todo")}"><span>${i.ok ? "✅" : (i.soft ? "🟡" : "⬜")}</span><div><b>${escapeHtml(i.t)}</b><small>${escapeHtml(i.d)}</small></div>${i.ok ? "" : `<button type="button" class="chip-btn" onclick="${i.tab ? `switchSectionTab('${i.tab}')` : `focusTarget('${i.go}')`}">Aç →</button>`}</div>`).join("")}</div>
       </div>`;
     }
+
+    // =========================================================
+    // GÖRSEL & KULLANIM: profil menüsü, hızlı arama, açılış ekranı
+    // =========================================================
+    function greetWord() { const h = new Date().getHours(); return h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar"; }
+    function roleLabel() { return currentUser?.role === "teacher" ? (currentUser.superAdmin ? "Süper Admin" : "Öğretmen") : currentUser?.role === "parent" ? "Veli" : "Öğrenci"; }
+    function syncProfileHeader() {
+      const on = Boolean(currentUser);
+      document.body.classList.toggle("logged-in", on);
+      document.getElementById("profileBtn")?.classList.toggle("hidden", !on);
+      document.getElementById("quickSearchBtn")?.classList.toggle("hidden", currentUser?.role !== "teacher");
+      if (!on) return;
+      const name = currentUser.role === "parent" ? (getLinkedStudentForParent()?.name || "Veli") : (currentUser.name || "?");
+      const ini = String(name).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toLocaleUpperCase("tr-TR");
+      const av = document.getElementById("profileAvatar"); if (av) av.textContent = currentUser.role === "parent" ? "👪" : ini;
+      const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
+      document.getElementById("profileDot")?.classList.toggle("hidden", !authState.active || linked);
+    }
+    function closeProfileMenu() { document.getElementById("profileMenu")?.remove(); }
+    function toggleProfileMenu(ev) {
+      ev?.stopPropagation();
+      if (document.getElementById("profileMenu")) return closeProfileMenu();
+      const isT = currentUser?.role === "teacher", isS = currentUser?.role === "student";
+      const dark = state.theme === "dark";
+      const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
+      const canInstall = !document.getElementById("installAppBtn")?.classList.contains("hidden");
+      const who = currentUser.role === "parent" ? `Veli • ${escapeHtml(getLinkedStudentForParent()?.name || "")}` : escapeHtml(currentUser.name || "");
+      const item = (ic, t, fn, extra = "") => `<button type="button" role="menuitem" onclick="closeProfileMenu(); ${fn}"><span>${ic}</span>${t}${extra}</button>`;
+      const m = document.createElement("div");
+      m.id = "profileMenu"; m.className = "profile-menu"; m.setAttribute("role", "menu");
+      m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small></div>
+        ${item("🔔", linked ? "Bildirimler (açık)" : "Bildirimleri aç", "openHeaderTg()", !linked && authState.active ? `<i class="pm-dot"></i>` : "")}
+        ${isT ? item("🔐", "Şifremi değiştir", "openOwnPasswordDialog()") : ""}
+        ${isS ? item("🔐", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')") : ""}
+        ${isT ? item("🔍", "Hızlı arama <kbd>Ctrl K</kbd>", "openQuickSearch()") : ""}
+        ${item(dark ? "☀️" : "🌙", dark ? "Açık tema" : "Koyu tema", "toggleThemeMode(); syncProfileHeader()")}
+        ${isT ? `<label class="pm-check" onclick="event.stopPropagation()"><input type="checkbox" ${state.openLastTab ? "checked" : ""} onchange="state.openLastTab=this.checked; saveState(); showNotice(this.checked ? 'Girişte son kaldığınız sekme açılacak.' : 'Girişte Ders Dağılımı açılacak.')" /> Girişte son kaldığım sekmeyi aç</label>` : ""}
+        ${item("❓", "Yardım", "openHelpGuide()")}
+        ${item("🔄", "Verileri yenile", "syncFromSupabase(true)")}
+        ${canInstall ? item("📲", "Uygulamayı yükle", "installApp()") : ""}
+        <div class="pm-sep"></div>
+        ${item("🚪", "Çıkış yap", "logout()")}`;
+      document.body.appendChild(m);
+      const r = document.getElementById("profileBtn").getBoundingClientRect();
+      m.style.top = (r.bottom + window.scrollY + 8) + "px";
+      m.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + "px";
+      setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { closeProfileMenu(); document.removeEventListener("click", off); } }), 0);
+    }
+
+    // ---------- Hızlı arama (öğretmen/admin) ----------
+    const QS_TABS = [["dagilim", "Ders Dağılımı", "grafik"], ["guidance", "Rehberlik & Risk", "rehberlik"], ["homework", "Ödev Planı", "odev"], ["konu", "Konu Kontrolü", "konu"], ["comm", "İletişim", "iletisim"], ["att", "Yoklama & Etüt", "yoklama"], ["entry", "Soru & Deneme Girişi", "soru"], ["reports", "Rapor & Excel", "rapor"], ["analytics", "Grafik & Deneme", "deneme"], ["admin", "Kullanıcı & Ayarlar", "ayarlar"]];
+    function openQuickSearch() {
+      if (currentUser?.role !== "teacher") return;
+      hwDialog("🔍 Hızlı arama", `<input id="qsInput" placeholder="Öğrenci adı, numarası, şube ya da bölüm adı…" autocomplete="off" oninput="renderQuickSearch()" onkeydown="if(event.key==='Enter'){document.querySelector('#qsList .qs-item')?.click()}" /><div id="qsList" class="qs-list"></div>`);
+      renderQuickSearch();
+      setTimeout(() => document.getElementById("qsInput")?.focus(), 30);
+    }
+    function renderQuickSearch() {
+      const box = document.getElementById("qsList"); if (!box) return;
+      const q = lowerU(document.getElementById("qsInput")?.value || "").trim();
+      const tabs = QS_TABS.filter(([, l]) => !q || lowerU(l).includes(q));
+      const studs = q ? (state.students || []).filter(s => lowerU(`${s.name} ${s.studentNo} ${s.branch} ${s.username}`).includes(q)).slice(0, 8) : [];
+      box.innerHTML = (studs.length ? `<div class="qs-h">Öğrenciler</div>` + studs.map(s => `<button type="button" class="qs-item" onclick="closeHwDialog(); openStudentDetailModal('${escapeHtml(s.id)}')"><span class="qs-av">${escapeHtml(String(s.name || "?").split(" ").map(w => w[0]).slice(0, 2).join(""))}</span><span><b>${escapeHtml(s.name)}</b><small>${escapeHtml(s.branch || "")} • No ${escapeHtml(s.studentNo || "")}</small></span></button>`).join("") : "")
+        + (tabs.length ? `<div class="qs-h">Bölümler</div>` + tabs.map(([k, l, ic]) => `<button type="button" class="qs-item" onclick="closeHwDialog(); switchSectionTab('${k}')"><img src="img/nv-${ic}.webp" alt="" width="28" height="28" /><span><b>${l}</b></span></button>`).join("") : "")
+        || emptyStateHtml("🔎", "Sonuç yok", "Farklı bir ad ya da numara deneyin.");
+    }
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && currentUser?.role === "teacher") { e.preventDefault(); openQuickSearch(); }
+    });
+    // ---------- Açılış ekranı ----------
+    function hideSplash() { const sp = document.getElementById("appSplash"); if (!sp) return; sp.classList.add("gone"); setTimeout(() => sp.remove(), 450); }
+    window.addEventListener("load", () => setTimeout(hideSplash, 250));
+    setTimeout(hideSplash, 4000);
 

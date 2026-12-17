@@ -3599,3 +3599,22 @@
       ]}
     };
 
+    function openHelpGuide(which) {
+      const role = which || (currentUser?.role === "teacher" ? "teacher" : (currentUser?.role || "all"));
+      const keys = role === "all" ? ["student", "parent", "teacher"] : [role];
+      const ov = hwDialog("❓ Nasıl kullanılır?", `
+        <div class="help-sign"><img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Fen • Matematik • Bilişim" /><div><b>Ykp's Takip</b><div>Yakup Gürpınar tarafından öğrencilerin günlük çalışmasını, ödevlerini ve sınav hazırlığını kolayca takip etmek için geliştirildi.</div></div></div>
+        ${role === "all" ? "" : `<div class="chip-row" style="margin-bottom:8px;">${["student", "parent", "teacher"].map(k => `<button type="button" class="chip-btn ${k === role ? "hw-tab-on" : ""}" onclick="openHelpGuide('${k}')">${HELP_GUIDES[k].title}</button>`).join("")}</div>`}
+        ${keys.map(k => `<div class="help-block"><h4>${HELP_GUIDES[k].title}</h4><ol>${HELP_GUIDES[k].items.map(([t, d]) => `<li><b>${escapeHtml(t)}:</b> ${escapeHtml(d)}</li>`).join("")}</ol></div>`).join("")}
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()">🔒 KVKK Aydınlatma Metni</button></div>`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "680px";
+    }
+
+    // ---------- Telegram & KVKK durumu (öğretmen) ----------
+    function linkScopeStudents() {
+      if (!currentUser || currentUser.role !== "teacher") return [];
+      if (currentUser.superAdmin) return state.students.slice();
+      const mine = new Set(myTeachBranches());
+      return state.students.filter(s => mine.has(s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
+    }
+

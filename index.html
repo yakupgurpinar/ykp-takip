@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6fb" />
+  <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=56" />
+  <link rel="stylesheet" href="app.css?v=57" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -78,6 +78,7 @@
   <div id="liveNotice" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- ================= ÜST BAŞLIK ================= -->
+  <div id="appSplash" class="app-splash" aria-hidden="true"><img src="img/emblem-400.webp" alt="" width="132" height="132" /><b>Ykp's Takip</b><span class="splash-dots"><i></i><i></i><i></i></span></div>
   <header>
     <div class="brand">
       <img class="brand-emblem" src="img/emblem-128.webp" width="44" height="44" alt="Ykp's Takip amblemi" />
@@ -95,9 +96,12 @@
       <span id="netStatusBadge" class="badge hidden" title="Bağlantı ve bekleyen gönderimler"></span>
       <button type="button" id="installAppBtn" class="theme-toggle-btn hidden install-only-browser" onclick="installApp()">📲 Uygulamayı Yükle</button>
       <span id="userBadge" class="badge hidden"></span>
+      <button type="button" id="quickSearchBtn" class="hdr-icon-btn hidden" title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama" onclick="openQuickSearch()">🔍</button>
+      <button type="button" id="profileBtn" class="hdr-profile hidden" aria-haspopup="menu" aria-label="Profil menüsü" onclick="toggleProfileMenu(event)"><span id="profileAvatar">?</span><i id="profileDot" class="hidden"></i></button>
     </div>
   </header>
   <div id="offlineBar" class="offline-bar hidden" role="status" aria-live="polite"></div>
+  <div id="syncBar" class="sync-bar" aria-hidden="true"></div>
 
   <!-- ================= PENCERE: Öğrenci giriş notu ================= -->
   <div id="studentLoginNoteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginNoteTitle">
@@ -370,10 +374,9 @@
             <small id="welcomeSub" style="color:var(--muted);"></small>
             <div id="personalMilestonesStrip" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
           </div>
-          <div class="row-actions" style="margin-top:0;">
+          <div class="row-actions welcome-actions" style="margin-top:0;">
             <button type="button" onclick="openHelpGuide()">❓ Yardım</button>
-            <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir">🔄 Verileri Yenile</button>
-            <button type="button" onclick="logout()">🚪 Çıkış Yap</button>
+            <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir">🔄 Yenile</button>
           </div>
         </div>
         <div id="studentExamCountdownBanner" class="exam-countdown-hero hidden"></div>
@@ -498,7 +501,7 @@
         <div id="parentBreakdownCard" class="card">
           <div class="section-head">
             <div>
-              <h3>📚 Seçili Günün Ders Dağılımı</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-grafik.webp" alt="" width="30" height="30" />Seçili Günün Ders Dağılımı</h3>
               <small class="section-desc">Seçili günün ders ders soru sayıları ve okunan kitap.</small>
             </div>
             <div class="section-actions">
@@ -514,7 +517,7 @@
         <div class="card">
           <div class="section-head">
             <div>
-              <h3>📋 Ödevler</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödevler</h3>
               <small class="section-desc">Ödev kontrolü, tüm derslerin ödev tablosu ve haftalık koçluk adımı.</small>
             </div>
           </div>
@@ -543,14 +546,14 @@
         </div>
         <div id="pTab_mesaj" class="ptab hidden">
         <div class="card">
-          <div class="section-head"><div><h3>💬 Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
+          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
           <div id="parentCommBox"></div>
         </div>
         <!-- 6) Veli iletişim & not merkezi -->
         <div class="card">
           <div class="section-head">
             <div>
-              <h3>✉️ Veli İletişim &amp; Not Merkezi</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />Veli İletişim &amp; Not Merkezi</h3>
               <small class="section-desc">Çocuğunuza destek notu, öğretmene soru/gözlem notu bırakın.</small>
             </div>
             <span class="pill pill-green">İletişim Aktif • Diğer Alanlar İzleyici Modunda</span>
@@ -777,7 +780,7 @@
         <div class="hidden"><div id="studentTelegramBox"></div><div id="studentPushBox"></div></div>
 
         <details class="panel">
-          <summary>🔐 Hesap Şifremi Güncelle</summary>
+          <summary id="stuPwSummary">🔐 Hesap Şifremi Güncelle</summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -800,7 +803,7 @@
       <div id="studentHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>📋 Ödev Planım</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödev Planım</h3>
             <small class="section-desc">Ödevlerin ders ders. Yaptığını işaretle; gecikenler kırmızı.</small>
           </div>
         </div>
@@ -811,7 +814,7 @@
       <div id="attCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>✅ Yoklama &amp; Etüt Takibi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
             <small class="section-desc">Sınıfı seç, gelmeyenleri işaretle, kaydet. Veliye anında bildirim gider.</small>
           </div>
         </div>
@@ -822,7 +825,7 @@
       <div id="commCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-headset.webp" alt="" /><div>
-            <h3>💬 İletişim</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />İletişim</h3>
             <small class="section-desc">Duyurular, mesajlar ve görüşme randevuları.</small>
           </div></div>
         </div>
@@ -832,7 +835,7 @@
       <div id="studentCoachCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-astronaut.webp" alt="" /><div>
-            <h3>🎯 Hedef, Yanlış Tekrarı &amp; Check-in</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-hedef.webp" alt="" width="30" height="30" />Hedef, Yanlış Tekrarı &amp; Check-in</h3>
             <small class="section-desc">Hedefini belirle, haftanı değerlendir, yanlışlarını tekrar takvimine ekle.</small>
           </div></div>
         </div>
@@ -943,7 +946,7 @@
       <div id="teacherGuidanceCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-professor.webp" alt="" /><div>
-            <h3>🧭 Rehberlik Panosu</h3>
+            <h3>Rehberlik Panosu</h3>
             <small class="section-desc">Önce bugünün öncelikleri, sonra risk listesi ve konu eksikleri. Öğrenci adına dokun → detay.</small>
           </div></div>
           <div class="section-actions">
@@ -1019,7 +1022,7 @@
       <div id="konuCheckCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>✅ Konu Bazlı Ödev Kontrolü</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-konu.webp" alt="" width="30" height="30" />Konu Bazlı Ödev Kontrolü</h3>
             <small class="section-desc">Hücreye dokun → durum • Konu başlığına dokun → toplu işlem</small>
           </div>
         </div>
@@ -1030,7 +1033,7 @@
       <div id="teacherHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>📋 Ödev Planı</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödev Planı</h3>
             <small class="section-desc">Ödev ver • Cevap anahtarlı test • Kitaplar • Müfredat • Soru havuzu</small>
           </div>
         </div>
@@ -1050,7 +1053,7 @@
       <div id="teacherEntryCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>📝 Soru &amp; Deneme Girişi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
             <small class="section-desc">Geçmiş günü düzelt, deneme sonucu gir (tek tek veya Excel).</small>
           </div>
         </div>
@@ -1228,7 +1231,7 @@
         <div id="teacherTelegramCard" class="card">
           <div class="section-head">
             <div>
-              <h3>🤖 Özet Metin Hazırla</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
               <small class="section-desc">Komut seç, metni kopyala, Telegram/WhatsApp'a yapıştır.</small>
             </div>
             <div class="section-actions">
@@ -1267,7 +1270,7 @@
       <div id="teacherAdminCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3>⚙️ Ayarlar</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp" alt="" width="30" height="30" />Ayarlar</h3>
             <small class="section-desc">Başlığa dokun → bölüm açılır.</small>
           </div>
         </div>
@@ -1662,9 +1665,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=56"></script>
-  <script defer src="app-2.js?v=56"></script>
-  <script defer src="app-3.js?v=56"></script>
-  <script defer src="app-4.js?v=56"></script>
+  <script defer src="app-1.js?v=57"></script>
+  <script defer src="app-2.js?v=57"></script>
+  <script defer src="app-3.js?v=57"></script>
+  <script defer src="app-4.js?v=57"></script>
 </body>
 </html>

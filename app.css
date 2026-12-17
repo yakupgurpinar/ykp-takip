@@ -1478,3 +1478,88 @@
     .setup-item{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--border)}
     .setup-item div{flex:1}.setup-item b{display:block;font-size:.86rem}.setup-item small{color:var(--muted);font-size:.76rem}
     .setup-item.ok{opacity:.7}
+
+    /* ===== Görsel & kullanım iyileştirmeleri ===== */
+    .app-splash{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#1e3a8a,#0b1220 70%);color:#fff;transition:opacity .4s ease}
+    .app-splash img{border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:splashPop .6s ease}
+    .app-splash b{font-size:1.6rem;letter-spacing:.01em}
+    .app-splash.gone{opacity:0;pointer-events:none}
+    .splash-dots i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#93c5fd;animation:splashDot 1s infinite ease-in-out}
+    .splash-dots i:nth-child(2){animation-delay:.15s}.splash-dots i:nth-child(3){animation-delay:.3s}
+    @keyframes splashPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+    @keyframes splashDot{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+    .sync-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:3000;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#60a5fa,#a78bfa,transparent);background-size:200% 100%;transition:opacity .2s}
+    body.syncing .sync-bar{opacity:1;animation:syncMove 1.1s linear infinite}
+    @keyframes syncMove{from{background-position:200% 0}to{background-position:-200% 0}}
+    .hdr-profile{position:relative;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
+    .hdr-profile:hover, .hdr-profile:focus, .hdr-profile:active, .hdr-icon-btn:hover, .hdr-icon-btn:focus{background:rgba(255,255,255,.3) !important;color:#fff !important}
+    .hdr-profile i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#f59e0b;border:2px solid #1e3a8a}
+    .hdr-icon-btn{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.05rem}
+    body.logged-in #themeToggleBtn, body.logged-in #headerTgBtn, body.logged-in #headerPwBtn, body.logged-in #installAppBtn{display:none !important}
+    .profile-menu{position:absolute;z-index:4000;min-width:250px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-lg);animation:toastIn .15s ease}
+    .profile-menu .pm-head{padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+    .profile-menu .pm-head b{display:block}.profile-menu .pm-head small{color:var(--muted)}
+    .profile-menu button{display:flex;width:100%;align-items:center;gap:10px;padding:10px;border:0;border-radius:10px;background:none;text-align:left;font-weight:600;min-height:44px;color:var(--text);position:relative}
+    .profile-menu button:hover{background:var(--primary-soft)}
+    .profile-menu button span{width:22px;text-align:center}
+    .profile-menu kbd{margin-left:auto;font-size:.7rem;padding:1px 6px;border-radius:6px;border:1px solid var(--border);color:var(--muted)}
+    .profile-menu .pm-dot{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#f59e0b}
+    .profile-menu .pm-sep{height:1px;background:var(--border);margin:4px 0}
+    .pm-check{display:flex;gap:8px;align-items:center;padding:8px 10px;font-size:.84rem;color:var(--muted);margin:0}
+    .pm-check input{width:auto;min-height:0;margin:0}
+    .welcome-date{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin-top:2px}
+    .h-with-ico{display:flex;align-items:center;gap:10px}
+    .h-ico{width:30px;height:30px;object-fit:contain;flex:0 0 auto}
+    .qs-list{margin-top:10px;max-height:60vh;overflow:auto}
+    .qs-h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 4px 4px}
+    .qs-item{display:flex;width:100%;gap:10px;align-items:center;padding:8px 10px;border:0;border-radius:10px;background:none;text-align:left;min-height:48px;color:var(--text)}
+    .qs-item:hover,.qs-item:focus{background:var(--primary-soft)}
+    .qs-item b{display:block}.qs-item small{color:var(--muted);font-size:.78rem}
+    .qs-av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.8rem}
+    /* 5) Daha sakin rozetler */
+    .pill.pill-blue{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+    /* 7) Dağılım tablosunda ad sütunu sabit */
+    .dg-table td.dg-name,.dg-table th.dg-name{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--border)}
+    .dg-table thead th.dg-name{z-index:2;background:var(--surface-soft)}
+    /* 9) Boş kutularda yükleniyor görüntüsü */
+    body:not(.synced-once) #dagilimWrap:empty, body:not(.synced-once) #konuCheckWrap:empty, body:not(.synced-once) #parentKonuBox:empty, body:not(.synced-once) #chartContainer:empty{min-height:160px;border-radius:12px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-soft) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:skel 1.2s infinite linear}
+    @keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+    /* 6) Koyu tema uyumu */
+    body.dark-theme .kc-sum .kc-ok{background:rgba(34,197,94,.18)} body.dark-theme .kc-sum .kc-at{background:rgba(59,130,246,.2)}
+    body.dark-theme .kc-sum .kc-eks{background:rgba(245,158,11,.2)} body.dark-theme .kc-sum .kc-yok{background:rgba(239,68,68,.2)}
+    body.dark-theme .kc-p-g{background:rgba(34,197,94,.18);color:#86efac} body.dark-theme .kc-p-a{background:rgba(245,158,11,.2);color:#fcd34d}
+    body.dark-theme .kc-p-r{background:rgba(239,68,68,.2);color:#fca5a5} body.dark-theme .kc-p-b{background:rgba(59,130,246,.2);color:#93c5fd}
+    body.dark-theme .kc-table th.kc-recent{background:rgba(124,58,237,.18)}
+    body.dark-theme .kc-v{color:var(--text)}
+    body.dark-theme .kc-ok{color:#4ade80} body.dark-theme .kc-at{color:#60a5fa} body.dark-theme .kc-eks{color:#fb923c} body.dark-theme .kc-yok{color:#f87171} body.dark-theme .kc-none{color:#475569}
+    body.dark-theme .kc-b-ok{background:rgba(34,197,94,.15);color:#86efac;border-color:rgba(34,197,94,.35)}
+    body.dark-theme .kc-b-eks{background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+    body.dark-theme .kc-b-yok{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+    body.dark-theme .dg-k-lgs, body.dark-theme .dg-k-lise{background:rgba(99,102,241,.22);color:#c7d2fe}
+    body.dark-theme .dg-k-say{background:rgba(59,130,246,.22);color:#bfdbfe} body.dark-theme .dg-k-ea{background:rgba(168,85,247,.22);color:#e9d5ff}
+    body.dark-theme .dg-seri{background:rgba(34,197,94,.2);color:#86efac}
+    body.dark-theme .dg-tabs button.on{color:#a5b4fc;border-bottom-color:#a5b4fc}
+    body.dark-theme .setup-card{background:linear-gradient(135deg,rgba(59,130,246,.12),transparent)}
+    body.dark-theme .more-dots{background:rgba(59,130,246,.2)}
+    @media (max-width: 640px){
+      header{padding:8px 12px;gap:8px;flex-wrap:nowrap;align-items:center}
+      header .brand small, header .brand-sub{display:none}
+      header .brand h1{font-size:1.05rem;margin:0}
+      header .brand-emblem{width:36px;height:36px}
+      body.logged-in .header-status{flex-wrap:nowrap;gap:6px;margin-left:auto}
+      body.logged-in #dbStatusBadge, body.logged-in #userBadge, body.logged-in #lastSyncBadge{display:none !important}
+      .welcome-card{padding:12px 14px !important}
+      .welcome-card h2{font-size:1.15rem}
+      .welcome-actions{display:none}
+      /* 8) Alt menü */
+      .tab-short{font-size:.62rem !important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.45 !important;padding-top:1px}
+      #welcomeSub{display:none}
+      .app-sidebar .section-tab-btn.active{background:var(--primary-soft) !important;color:var(--primary) !important;box-shadow:inset 0 -3px 0 var(--primary)}
+      .app-sidebar .section-tab-btn.active .tab-short{color:var(--primary)}
+      .app-sidebar .section-tab-btn.active .tab-ico img{filter:none;transform:scale(1.12)}
+      /* 11) Bildirimler alttan */
+      .toast{top:auto !important;bottom:calc(92px + env(safe-area-inset-bottom)) !important}
+      /* 12) Dokunma alanları */
+      .link-btn, .chip-btn{min-height:40px}
+      .hw-dlg-head .chip-btn{min-width:40px;min-height:40px}
+    }

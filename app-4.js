@@ -362,7 +362,7 @@
           : (currentUser.superAdmin ? "Süper Admin" : "Öğretmen");
         badge.innerHTML = `${escapeHtml(currentUser.name)} (${escapeHtml(roleLabel)}) ${rewardInfo.symbolsHtml}`;
 
-        document.getElementById("welcomeTitle").innerHTML = `Hoş geldiniz, ${escapeHtml(currentUser.name)} ${rewardInfo.symbolsHtml}`;
+        document.getElementById("welcomeTitle").innerHTML = `${greetWord()}, ${escapeHtml(String(currentUser.name || "").split(" ")[0])}${currentUser.role === "teacher" ? " Hoca" : ""} ${rewardInfo.symbolsHtml} <small class="welcome-date">${escapeHtml(formatTurkishLongDate(todayStr(0)))}</small>`;
         document.getElementById("welcomeSub").textContent = currentUser.role === "student"
           ? `${gradeLabel(studentGrade(currentUser))} • ${trackShort(inferStudentTrack(currentUser))}${inferStudentTrack(currentUser) === "YKS" ? " • Alan: " + inferStudentFieldType(currentUser) : ""} • No: ${currentUser.studentNo || "-"} • Şube: ${currentUser.branch} • Bugün (TSİ): ${todayStr(0)}`
           : `${roleLabel} Paneli • 5–12. sınıf rehberlik, mentör takibi ve deneme analizi (öncelik LGS & YKS)`;

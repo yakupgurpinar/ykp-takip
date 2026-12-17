@@ -887,6 +887,7 @@
       document.body.classList.toggle("dark-theme", isDark);
       const btn = document.getElementById("themeToggleBtn");
       if (btn) btn.textContent = isDark ? "☀️ Açık Tema" : "🌙 Koyu Tema";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#0b1220" : "#1e3a8a");
     }
 
     function toggleThemeMode() {
@@ -1559,6 +1560,11 @@
     }
 
     async function syncFromSupabase(showAlert = false, customNotice = "") {
+      document.body.classList.add("syncing");
+      try { return await syncFromSupabaseInner(showAlert, customNotice); }
+      finally { document.body.classList.remove("syncing"); document.body.classList.add("synced-once"); }
+    }
+    async function syncFromSupabaseInner(showAlert = false, customNotice = "") {
       if (!supaClient) {
         if (showAlert) alert("Bulut bağlantısı kurulamadı; yerel veriler gösteriliyor.");
         renderDashboard();
@@ -2876,7 +2882,7 @@ notify pgrst, 'reload schema';`;
       }
       if (!tch) return alert("Öğretmen/Süper Admin hesabı bulunamadı veya şifre hatalı.");
       currentUser = { role: "teacher", ...tch };
-      state.activeTeacherTab = "dagilim";
+      if (!state.openLastTab || !state.activeTeacherTab) state.activeTeacherTab = "dagilim";
       await afterLogin(authState.active);
     }
 
@@ -2898,6 +2904,8 @@ notify pgrst, 'reload schema';`;
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("headerTgBtn")?.classList.add("hidden");
       document.getElementById("headerPwBtn")?.classList.add("hidden");
+      document.body.classList.remove("logged-in"); closeProfileMenu();
+      ["profileBtn", "quickSearchBtn"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
       document.getElementById("liveNotice")?.classList.add("hidden");
       ["stuPassword", "parPassword", "tchPassword"].forEach(id => {
         const el = document.getElementById(id);
