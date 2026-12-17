@@ -1597,6 +1597,7 @@
       const map = { parent: "parentPushBox", student: "studentPushBox", teacher: "teacherPushBox" };
       const role = currentUser?.role;
       Object.entries(map).forEach(([r, id]) => { const el = document.getElementById(id); if (el) el.innerHTML = r === role ? pushBoxHtml(r) : ""; });
+      try { renderHeaderTg(); } catch (_) {}
     }
 
     // ---------- Aşama 4 verileri ----------
@@ -2392,6 +2393,7 @@
         mrState.batches = state.mrDemo;
       }
       renderMonthlyApproval();
+      try { syncMoreTabBadge(); } catch (_) {}
       const pend = mrState.batches.find(b => b.status === "pending");
       if (pend) {
         showNotice(`📄 ${ymLabel(ymOf(pend.month))} veli karneleri onayınızı bekliyor (Kullanıcı & Ayarlar › Aylık Karne Onayı).`);
@@ -3363,13 +3365,21 @@
       if (!currentUser) { btn.classList.add("hidden"); return; }
       btn.classList.remove("hidden");
       const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
-      btn.textContent = linked ? "✅ Telegram bağlı" : "📲 Telegram'a Bağla";
+      btn.textContent = linked ? "✅ Bildirimler açık" : "🔔 Bildirimleri aç";
       btn.classList.toggle("tg-linked", linked);
       const dlgBody = document.getElementById("headerTgDlgBody");
-      if (dlgBody) dlgBody.innerHTML = telegramConnectBoxHtml(headerTgRole(), headerTgLabels(headerTgRole()));
+      if (dlgBody) {
+        const r = headerTgRole();
+        const ex = ({ YKS: "tr 20 par 30 mat 40 aytmat 25 kitap 15", LISE: "mat 40 fiz 20 kim 15 edb 20 kitap 15", ORTA: "mat 30 fen 20 tr 20 sos 10 kitap 15" })[inferStudentTrack(currentUser)] || "mat 30 fen 20 tr 25 par 20 kitap 15";
+        dlgBody.innerHTML = telegramConnectBoxHtml(r, headerTgLabels(r))
+          + (r === "student" && authState.active ? `<div class="info-box" style="margin:10px 0 0;"><strong>✍️ Telegram'dan hızlı kayıt</strong><div style="font-size:.84rem; margin-top:4px;">Bağlandıktan sonra bota şöyle yaz: <code>${escapeHtml(ex)}</code></div></div>` : "")
+          + `<div style="margin-top:12px;">${typeof pushBoxHtml === "function" ? pushBoxHtml(r) : ""}</div>`;
+      }
+      syncParentTabBadge();
+      syncMoreTabBadge();
     }
     function openHeaderTg() {
-      hwDialog("📲 Telegram Bildirimleri", `<div id="headerTgDlgBody"></div>`);
+      hwDialog("🔔 Bildirimler — Telegram &amp; telefon", `<div id="headerTgDlgBody"></div>`);
       renderHeaderTg();
     }
 
@@ -3384,7 +3394,7 @@
         <label for="etName">Ad Soyad</label><input id="etName" value="${escapeHtml(t.name || "")}" maxlength="80" />
         <div class="row-actions">
           <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')">💾 Kaydet</button>
-          ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : `<button type="button" onclick="openOwnPasswordDialog()">🔐 Şifremi değiştir</button>`}
+          ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : ""}
         </div>
         <small class="muted">Kullanıcı adı değiştirilemez (girişte kullanılır).</small>`);
     }
@@ -3521,16 +3531,53 @@
       showNotice("Cihaz kaldırıldı; bu cihaza artık bildirim gitmez.");
     }
 
-    function renderStudentTopicWeakness(stu) {
-      const box = document.getElementById("stuTopicWeaknessBox");
-      if (!box) return;
-      const list = computeTopicWeakness(stu);
-      if (!list.length) {
-        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
-        return;
-      }
-      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
-        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
-        ${topicWeaknessListHtml(list)}`;
+    // ---------- Kullanım kolaylığı: veli sekmeleri, Diğer menüsü, ayar grupları ----------
+    function switchParentTab(k) {
+      state.activeParentTab = k; saveState();
+      ["ozet", "odev", "mesaj"].forEach(x => {
+        document.getElementById("pTab_" + x)?.classList.toggle("hidden", x !== k);
+        document.getElementById("pTabBtn_" + x)?.classList.toggle("active", x === k);
+      });
+      if (k === "ozet") renderDashboard();
+      window.scrollTo({ top: 0 });
+    }
+    function applyParentTab() {
+      const k = state.activeParentTab || "ozet";
+      ["ozet", "odev", "mesaj"].forEach(x => {
+        document.getElementById("pTab_" + x)?.classList.toggle("hidden", x !== k);
+        document.getElementById("pTabBtn_" + x)?.classList.toggle("active", x === k);
+      });
+    }
+    function syncParentTabBadge() {
+      const src = document.getElementById("parentCommBadge"), dst = document.getElementById("pTabMsgBadge");
+      if (!src || !dst) return;
+      const on = !src.classList.contains("hidden") && src.textContent.trim();
+      dst.textContent = on ? src.textContent.trim().replace(/\D+/g, "") || "•" : "";
+      dst.classList.toggle("hidden", !on);
+    }
+    const MORE_TABS = [["konu", "konu", "Konu Kontrolü"], ["att", "yoklama", "Yoklama & Etüt"], ["entry", "soru", "Soru & Deneme Girişi"], ["reports", "rapor", "Rapor & Excel"], ["analytics", "deneme", "Grafik & Deneme"], ["admin", "ayarlar", "Kullanıcı & Ayarlar"]];
+    function moreBadgeCount() {
+      if (!currentUser?.superAdmin) return 0;
+      const pw = Number((document.getElementById("pwReqBadge")?.classList.contains("hidden") ? 0 : document.getElementById("pwReqBadge")?.textContent) || 0) || 0;
+      const kr = (typeof mrState !== "undefined" && (mrState.batches || []).filter(b => b.status === "pending").length) || 0;
+      return pw + kr;
+    }
+    function syncMoreTabBadge() {
+      const b = document.getElementById("moreTabBadge"); if (!b) return;
+      const n = moreBadgeCount(); b.textContent = n ? String(n) : ""; b.classList.toggle("hidden", !n);
+    }
+    function openMoreTabs() {
+      const cur = state.activeTeacherTab;
+      const pw = Number(document.getElementById("pwReqBadge")?.textContent || 0) || 0;
+      const kr = (typeof mrState !== "undefined" && (mrState.batches || []).filter(b => b.status === "pending").length) || 0;
+      hwDialog("⋯ Diğer bölümler", `<div class="more-grid">${MORE_TABS.map(([k, ic, l]) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); switchSectionTab('${k}')"><img src="img/nv-${ic}.webp" alt="" width="40" height="40" /><span>${l}</span>${k === "admin" && currentUser?.superAdmin && (pw + kr) ? `<i class="more-badge">${pw + kr}</i>` : ""}</button>`).join("")}</div>
+        ${currentUser?.superAdmin && (pw || kr) ? `<div class="hint-link" style="margin-top:10px;">${pw ? `🔑 ${pw} şifre talebi ` : ""}${kr ? `📄 ${kr} karne onayı ` : ""}bekliyor.</div>` : ""}`);
+    }
+    function updateSettingsDividers() {
+      document.querySelectorAll("#teacherAdminCard .set-group").forEach(d => {
+        let n = d.nextElementSibling, any = false;
+        while (n && !n.classList.contains("settings-divider")) { if (n.tagName === "DETAILS" && !n.classList.contains("hidden")) { any = true; break; } n = n.nextElementSibling; }
+        d.classList.toggle("hidden", !any);
+      });
     }
 

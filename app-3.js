@@ -1,3 +1,16 @@
+    function renderStudentTopicWeakness(stu) {
+      const box = document.getElementById("stuTopicWeaknessBox");
+      if (!box) return;
+      const list = computeTopicWeakness(stu);
+      if (!list.length) {
+        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
+        return;
+      }
+      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
+        ${topicWeaknessListHtml(list)}`;
+    }
+
     function getDailyTargetForTrack(track) {
       if (track === "YKS") return Math.max(1, Number(state.yksDailyTarget) || 150);
       if (track === "LISE") return Math.max(1, Number(state.liseDailyTarget) || 100);
@@ -971,6 +984,7 @@
         Object.entries(tMap).forEach(([key, btnId]) => {
           document.getElementById(btnId)?.classList.toggle("active", key === tTab);
         });
+        document.getElementById("moreTabBtn")?.classList.toggle("active", Boolean(document.getElementById(tMap[tTab])?.classList.contains("more-item")));
 
         document.getElementById("studentControls")?.classList.add("hidden");
         document.getElementById("studentCoachCard")?.classList.add("hidden");
@@ -987,7 +1001,8 @@
 
         const showAnalytics = tTab === "analytics";
         document.getElementById("analyticsChartCard")?.classList.toggle("hidden", !showAnalytics);
-        document.getElementById("analyticsRankingCard")?.classList.toggle("hidden", !showAnalytics);
+        document.getElementById("analyticsRankingCard")?.classList.add("hidden");
+        document.getElementById("dgLinkBox")?.classList.toggle("hidden", !showAnalytics);
         document.getElementById("analyticsExamsCard")?.classList.toggle("hidden", !showAnalytics);
       } else if (isStudent) {
         const sTab = state.activeStudentTab || "stu_entry";
@@ -1022,8 +1037,11 @@
       }
     }
 
-    function switchSectionTab(tabKey) {
+    const tabScrollMem = {};
+    function switchSectionTab(tabKey, target) {
       if (!currentUser) return;
+      const prevKey = currentUser.role === "teacher" ? state.activeTeacherTab : state.activeStudentTab;
+      if (prevKey) tabScrollMem[prevKey] = window.scrollY;
       if (currentUser.role === "teacher") {
         state.activeTeacherTab = tabKey;
       } else if (currentUser.role === "student") {
@@ -1039,10 +1057,20 @@
       if (tabKey === "att") renderAttendance();
       if (tabKey === "konu") renderKonuCheck();
       if (tabKey === "dagilim") renderDagilim();
+      if (target) return setTimeout(() => focusTarget(target), 60);
+      if (tabScrollMem[tabKey] != null && prevKey !== tabKey) return setTimeout(() => window.scrollTo({ top: tabScrollMem[tabKey] }), 30);
       const layout = document.getElementById("appLayout");
       if (layout && layout.getBoundingClientRect().top < 0) {
         layout.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+    }
+    function focusTarget(id) {
+      const el = typeof id === "string" ? document.getElementById(id) : id;
+      if (!el) return;
+      let d = el.tagName === "DETAILS" ? el : el.closest("details");
+      while (d) { d.open = true; d = d.parentElement?.closest("details"); }
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("flash-target"); setTimeout(() => el.classList.remove("flash-target"), 1600);
     }
 
     function isAnyModalOpen() {
@@ -2465,7 +2493,7 @@ notify pgrst, 'reload schema';`;
     }
 
     function goToPasswordRequests() {
-      switchSectionTab("admin");
+      switchSectionTab("admin", "passwordRequestsPanel"); return;
       const panel = document.getElementById("passwordRequestsPanel");
       if (panel) {
         panel.open = true;
@@ -2655,13 +2683,6 @@ notify pgrst, 'reload schema';`;
           <button type="button" class="link-btn" onclick="telegramSendTest()">📨 Şimdi test özeti gönder</button>
         </div>` : ""}
 
-        <div class="sub-panel">
-          <h4 style="margin:0 0 6px;">Kendi Telegram'ım (akşam özeti)</h4>
-          ${telegramConnectBoxHtml("teacher", {
-            connected: "Akşam özeti bu sohbete gelir.",
-            pitch: "Kayıt girmeyenler ve hedefin yarısının altında kalanlar her akşam Telegram'a özet olarak gelsin."
-          })}
-        </div>
         ${isSuper && !botReady ? `
         <div class="info-box help-box" style="margin-top:10px; margin-bottom:0;">
           <strong>Botu kurmak için (bir kez, ~3 dakika):</strong>
@@ -2794,6 +2815,7 @@ notify pgrst, 'reload schema';`;
     }
 
     async function loginParent() {
+      state.activeParentTab = "ozet";
       const stuNoKey = document.getElementById("parStudentNo").value.trim().toLowerCase();
       const p = document.getElementById("parPassword").value;
       if (!stuNoKey || !p) return alert("Lütfen öğrenci numarasını ve şifresini girin.");

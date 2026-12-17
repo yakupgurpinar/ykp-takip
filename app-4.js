@@ -382,6 +382,8 @@
       document.getElementById("systemStatusPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("sysSetupHeader")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("notifyDevicesPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("teacherTelegramAutoCard")?.classList.toggle("hidden", !isSuperAdmin);
+      setTimeout(updateSettingsDividers, 0);
       document.getElementById("schoolDashPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("monthlyApprovalPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
@@ -1443,7 +1445,7 @@
               <tbody>
                 ${state.teachers.map(t => {
                   const cnt = state.students.filter(s => s.mentorUsername === t.username).length;
-                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)">⭐ Admin yap</button>`)}</td><td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="editTeacherAccount('${escapeHtml(t.username)}')">✏️ Güncelle</button>${t.username === currentUser?.username ? ` <button type="button" class="chip-btn" onclick="openOwnPasswordDialog()">🔐 Şifremi değiştir</button>` : ` <button type="button" class="chip-btn" style="color:var(--danger);" onclick="deleteTeacherAccount('${escapeHtml(t.username)}')">🗑 Sil</button>`}</td></tr>`;
+                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)">⭐ Admin yap</button>`)}</td><td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="editTeacherAccount('${escapeHtml(t.username)}')">✏️ Güncelle</button>${t.username === currentUser?.username ? "" : ` <button type="button" class="chip-btn" style="color:var(--danger);" onclick="deleteTeacherAccount('${escapeHtml(t.username)}')">🗑 Sil</button>`}</td></tr>`;
                 }).join("")}
               </tbody>
             </table>
@@ -3447,6 +3449,7 @@
       try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
 
       if (currentUser.role === "parent") {
+        applyParentTab();
         renderParentDashboard();
         const ppb = document.getElementById("parentPercentileBox");
         if (ppb) ppb.innerHTML = percentileCardHtml(getLinkedStudentForParent(), true);

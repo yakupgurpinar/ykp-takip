@@ -1906,7 +1906,7 @@
     // ÖDEV PLANI — sade çalışma alanı (Kontrol • Ödev Ver • Takip • Kitaplar • Öğrencilerim)
     // =========================================================
     const HW_TABS = [
-      ["check", "✅ Kontrol Et"], ["give", "📋 Ödev Ver"], ["track", "📊 Takip"], ["books", "📗 Kitaplar"], ["curr", "📚 Müfredat"], ["pool", "🧩 Soru Havuzu"], ["students", "🔎 Öğrencilerim"]
+      ["check", "✅ Kontrol Et"], ["give", "📋 Ödev Ver"], ["test", "🧾 Cevap Anahtarlı Test"], ["track", "📊 Takip"], ["books", "📗 Kitaplar"], ["curr", "📚 Müfredat"], ["pool", "🧩 Soru Havuzu"], ["students", "🔎 Öğrencilerim"]
     ];
     let hwDraft = { classes: new Set(), bookId: "", units: new Set(), track: "" };
     let hwCheckFilter = "all";
@@ -1916,14 +1916,15 @@
       if (!card || currentUser?.role !== "teacher") return;
       const subs = mySubjectsList();
       const canGive = subs.length > 0;
-      let tab = state.hwSubTab || "check";
-      if (!canGive && (tab === "give" || tab === "books" || tab === "pool")) tab = "check";
+      let tab = state.hwSubTab || (canGive ? "give" : "check");
+      if (canGive && (tab === "check" || tab === "track")) tab = "give";
+      if (!canGive && (tab === "give" || tab === "books" || tab === "pool" || tab === "test")) tab = "check";
       if (tab === "students" && (currentUser.superAdmin || !canGive)) tab = "check";
 
       renderHwHeader();
       const nav = document.getElementById("hwSubNav");
       if (nav) {
-        nav.innerHTML = HW_TABS.filter(([k]) => (canGive || (k !== "give" && k !== "books" && k !== "pool")) && (k !== "students" || (canGive && !currentUser.superAdmin)))
+        nav.innerHTML = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test")) && (k !== "students" || (canGive && !currentUser.superAdmin)))
           .map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("");
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
@@ -1934,6 +1935,9 @@
       if (tab === "students") renderBranchStudentView();
       if (tab === "curr") renderCurriculumPane();
       if (tab === "pool") renderPracticePane();
+      if (tab === "test") renderTeacherAssignments();
+      const kcLink = document.getElementById("hwKonuLink");
+      if (kcLink) kcLink.classList.toggle("hidden", !canGive);
     }
 
     function renderHwHeader() {
@@ -3068,7 +3072,7 @@
 
     function hwHeaderStreakPill() {
       const n = hwStreakList().length;
-      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchHwSubTab('track')">⚠️ ${n} öğrenci üst üste ödev yapmadı</button>` : "";
+      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchSectionTab('konu')">⚠️ ${n} öğrenci üst üste ödev yapmadı</button>` : "";
     }
 
     function hwStreakBoxHtml() {
@@ -3275,7 +3279,7 @@
                     </div>
                   </details>
                 </div>
-                ${asg ? `<div style="margin-top:4px;">${asgDone ? `<span class="pill pill-green">Cevaplar gönderildi</span>` : `<button type="button" class="chip-btn" onclick="switchSectionTab('stu_entry'); setTimeout(() => document.getElementById('stuAssignmentsBox')?.scrollIntoView({ behavior: 'smooth' }), 200);">🔑 Cevaplarını işaretle</button>`}</div>` : ""}
+                ${asg ? `<div style="margin-top:4px;">${asgDone ? `<span class="pill pill-green">Cevaplar gönderildi</span>` : `<button type="button" class="chip-btn" onclick="switchSectionTab('stu_entry', 'stuAssignmentsBox')">🔑 Cevaplarını işaretle</button>`}</div>` : ""}
               </div>
             </div>`;
           }).join("")}`).join("")}

@@ -1442,3 +1442,26 @@
     .dg-date{display:inline-flex;gap:4px;align-items:center}
     .dg-date input{margin:0;min-height:40px;border-radius:10px;width:auto}
     .dg-date .dg-btn{padding:0 12px}
+    .hint-link{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--primary-soft);font-size:.86rem}
+    .hint-link .link-btn{font-weight:700}
+    .flash-target{animation:flashT 1.6s ease}
+    @keyframes flashT{0%,40%{box-shadow:0 0 0 3px rgba(37,99,235,.55)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+    #moreTabBtn{display:none;position:relative}
+    .more-dots{display:block;width:34px;height:34px;line-height:30px;font-size:1.6rem;font-weight:800;text-align:center;border-radius:10px;background:var(--primary-soft);color:var(--primary)}
+    .more-badge{position:absolute;top:2px;right:14%;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:.68rem;font-weight:800;line-height:18px;font-style:normal;text-align:center}
+    .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .more-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;border:1px solid var(--border);background:var(--card,#fff);font-weight:700;font-size:.82rem;min-height:92px}
+    .more-tile.on{border-color:var(--primary);background:var(--primary-soft)}
+    .more-tile .more-badge{top:6px;right:8px}
+    .parent-tabs{position:sticky;top:8px;z-index:30;display:flex;gap:6px;padding:6px;margin-bottom:14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--border);box-shadow:0 4px 14px rgba(15,23,42,.08)}
+    .parent-tabs button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:10px;border:0;background:none;font-weight:700;color:var(--muted);min-height:46px}
+    .parent-tabs button.active{background:var(--primary);color:#fff}
+    .parent-tabs button img{width:26px;height:26px;object-fit:contain}
+    .parent-tabs .more-badge{top:4px;right:10px}
+    @media (max-width: 640px){
+      #moreTabBtn{display:flex}
+      #teacherSectionTabs .more-item{display:none}
+      .parent-tabs{position:fixed;bottom:0;left:0;right:0;top:auto;margin:0;border-radius:16px 16px 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:80;box-shadow:0 -6px 20px rgba(15,23,42,.14)}
+      .parent-tabs button{flex-direction:column;gap:2px;font-size:.7rem;min-height:54px;padding:4px}
+      #parentDashboardSection{padding-bottom:84px}
+    }
