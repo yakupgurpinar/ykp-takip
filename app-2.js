@@ -1148,7 +1148,7 @@
       [["commTabBadge", currentUser?.role === "teacher"], ["stuCommTabBadge", currentUser?.role === "student"], ["parentCommBadge", currentUser?.role === "parent"]].forEach(([id, on]) => {
         const el = document.getElementById(id); if (!el) return;
         el.textContent = n || ""; el.classList.toggle("hidden", !on || !n);
-      });
+      });      try { syncMoreTabBadge(); syncParentTabBadge(); } catch (_) {}
     }
     function renderCommAll() {
       const target = currentUser?.role === "parent" ? "parentCommBox" : "commBox";
@@ -3555,12 +3555,13 @@
       dst.textContent = on ? src.textContent.trim().replace(/\D+/g, "") || "•" : "";
       dst.classList.toggle("hidden", !on);
     }
-    const MORE_TABS = [["konu", "konu", "Konu Kontrolü"], ["att", "yoklama", "Yoklama & Etüt"], ["entry", "soru", "Soru & Deneme Girişi"], ["reports", "rapor", "Rapor & Excel"], ["analytics", "deneme", "Grafik & Deneme"], ["admin", "ayarlar", "Kullanıcı & Ayarlar"]];
+    const MORE_TABS = [["guidance", "rehberlik", "Rehberlik & Risk"], ["comm", "iletisim", "İletişim"], ["att", "yoklama", "Yoklama & Etüt"], ["reports", "rapor", "Rapor & Excel"], ["admin", "ayarlar", "Kullanıcı & Ayarlar"]];
+    function commUnread() { const b = document.getElementById("commTabBadge"); return b && !b.classList.contains("hidden") ? (Number(String(b.textContent).replace(/\D+/g, "")) || 1) : 0; }
     function moreBadgeCount() {
-      if (!currentUser?.superAdmin) return 0;
+      if (!currentUser?.superAdmin) return commUnread();
       const pw = Number((document.getElementById("pwReqBadge")?.classList.contains("hidden") ? 0 : document.getElementById("pwReqBadge")?.textContent) || 0) || 0;
       const kr = (typeof mrState !== "undefined" && (mrState.batches || []).filter(b => b.status === "pending").length) || 0;
-      return pw + kr;
+      return pw + kr + commUnread();
     }
     function syncMoreTabBadge() {
       const b = document.getElementById("moreTabBadge"); if (!b) return;
@@ -3570,7 +3571,7 @@
       const cur = state.activeTeacherTab;
       const pw = Number(document.getElementById("pwReqBadge")?.textContent || 0) || 0;
       const kr = (typeof mrState !== "undefined" && (mrState.batches || []).filter(b => b.status === "pending").length) || 0;
-      hwDialog("⋯ Diğer bölümler", `<div class="more-grid">${MORE_TABS.map(([k, ic, l]) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); switchSectionTab('${k}')"><img src="img/nv-${ic}.webp" alt="" width="40" height="40" /><span>${l}</span>${k === "admin" && currentUser?.superAdmin && (pw + kr) ? `<i class="more-badge">${pw + kr}</i>` : ""}</button>`).join("")}</div>
+      hwDialog("⋯ Diğer bölümler", `<div class="more-grid">${MORE_TABS.map(([k, ic, l]) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); switchSectionTab('${k}')"><img src="img/nv-${ic}.webp" alt="" width="40" height="40" /><span>${l}</span>${k === "admin" && currentUser?.superAdmin && (pw + kr) ? `<i class="more-badge">${pw + kr}</i>` : (k === "comm" && commUnread() ? `<i class="more-badge">${commUnread()}</i>` : "")}</button>`).join("")}</div>
         ${currentUser?.superAdmin && (pw || kr) ? `<div class="hint-link" style="margin-top:10px;">${pw ? `🔑 ${pw} şifre talebi ` : ""}${kr ? `📄 ${kr} karne onayı ` : ""}bekliyor.</div>` : ""}`);
     }
     function updateSettingsDividers() {
