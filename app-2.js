@@ -2978,7 +2978,7 @@
           return `<tr class="${bi === 0 ? "kc-first" : ""}">${bi === 0 ? stuCell : ""}<td class="kc-src"><b>${escapeHtml(br.book.title || "")}</b><small>${escapeHtml(br.book.publisher || br.book.subject || "")}${br.book.student_username ? " • kişiye özel" : ""}</small></td>${d.cols.map(c => {
             const cell = br.cells[c.i]; const [lbl, cls] = KC_LBL[cell.st];
             const doneByStu = cell.h && cell.st === "assigned" && hwDone(cell.h, r.stu.username);
-            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
+            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}${hwStatusRow(cell.h, r.stu.username)?.photo_path ? `<i class="kc-cam" title="Fotoğraf var">📷</i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
           }).join("")}<td class="kc-tot"><span class="${kcPctCls(bp)}">${bp === null ? "—" : "%" + bp}</span></td></tr>`;
         }).join("");
       }).join("");
@@ -3007,16 +3007,18 @@
       const el = document.createElement("div");
       el.className = "kc-pop";
       el.innerHTML = `<b>${escapeHtml(r.stu.name)} • ${escapeHtml(kcClean(d.topics[ci]))}</b>
-        <small>${escapeHtml(br.book.title)}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}${st.done ? " • öğrenci yaptım dedi" : ""}${st.parent_checked ? " • 👪 veli kontrol etti" : ""}${st.photo_path ? " • 📷 fotoğraf var" : ""}</small>
+        <small>${escapeHtml(br.book.title)}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}${st.done ? " • öğrenci yaptım dedi" : ""}${st.parent_checked ? " • 👪 veli kontrol etti" : ""}</small>${st.photo_path ? `<div class="kc-photo">${hwPhotoThumb(st, "kc-thumb")}<small>Büyütmek için dokun</small></div>` : ""}
         <div class="kc-pop-btns">
           <button type="button" class="kc-b-ok" onclick="kcSet('complete')">✓ Yaptı</button>
           <button type="button" class="kc-b-eks" onclick="kcSet('partial')">Eks</button>
           <button type="button" class="kc-b-yok" onclick="kcSet('missing')">Yok</button>
           <button type="button" onclick="kcSet('')">Temizle</button>
         </div>
-        <input id="kcNote" maxlength="200" placeholder="Not (ör. çözümsüz bıraktı)" value="${escapeHtml(st.teacher_note || "")}" />`;
+        <input id="kcNote" maxlength="200" placeholder="Not (ör. çözümsüz bıraktı)" value="${escapeHtml(st.teacher_note || "")}" />
+        <div class="kc-presets">${HW_NOTE_PRESETS.map(p => `<button type="button" onclick="document.getElementById('kcNote').value=this.textContent">${escapeHtml(p)}</button>`).join("")}</div>`;
       kcPop = el; el._ctx = { hid: cell.h.id, u: r.stu.username };
       kcPlace(el, ev);
+      if (st.photo_path) hydrateHwThumbs(el);
     }
     async function kcSet(status) {
       if (!kcPop?._ctx) return;
@@ -3580,5 +3582,38 @@
         while (n && !n.classList.contains("settings-divider")) { if (n.tagName === "DETAILS" && !n.classList.contains("hidden")) { any = true; break; } n = n.nextElementSibling; }
         d.classList.toggle("hidden", !any);
       });
+    }
+
+    // ---------- Kurulum kontrol listesi (Süper Admin) ----------
+    function renderSetupChecklist() {
+      const box = document.getElementById("setupChecklist");
+      if (!box) return;
+      if (!currentUser?.superAdmin) { box.classList.add("hidden"); return; }
+      const studs = state.students || [];
+      const n = studs.length || 1;
+      const links = (typeof tgState !== "undefined" && tgState.links) || [];
+      const parentLinked = new Set(links.filter(l => l.role === "parent" && l.active !== false).map(l => l.username)).size;
+      const kvkk = studs.filter(s => typeof consentRow === "function" && consentRow(s.username, "parent")).length;
+      const branchesNoTeacher = Array.from(new Set(studs.map(s => s.branch).filter(Boolean))).filter(b => !(state.classTeachers || []).some(r => r.branch === b));
+      const items = [
+        { ok: studs.length > 0, t: "Öğrenciler eklendi", d: `${studs.length} öğrenci`, go: "studentImportPanel" },
+        { ok: (state.teachers || []).length > 1, t: "Öğretmen hesapları açıldı", d: `${(state.teachers || []).length} hesap`, go: "superAdminControls" },
+        { ok: branchesNoTeacher.length === 0 && (state.classTeachers || []).length > 0, t: "Sınıflara branş öğretmeni atandı", d: branchesNoTeacher.length ? `Atanmamış: ${branchesNoTeacher.slice(0, 4).join(", ")}${branchesNoTeacher.length > 4 ? "…" : ""}` : `${(state.classTeachers || []).length} atama`, go: "branchTeacherPanel" },
+        { ok: (state.books || []).length > 0, t: "Kaynak kitaplar tanımlandı", d: `${(state.books || []).length} kitap`, tab: "homework" },
+        { ok: Boolean(state.examDates && Object.values(state.examDates).some(Boolean)), t: "Sınav tarihleri girildi", d: "LGS / YKS geri sayımı", go: "examDatesPanel" },
+        ...(usingCloudData() ? [] : [null]).filter(Boolean),
+        { ok: usingCloudData() ? parentLinked >= n * 0.6 : true, t: "Velilerin çoğu bildirime bağlandı", d: `${parentLinked}/${studs.length} veli (%${Math.round(parentLinked * 100 / n)})`, go: "linkStatusPanel", soft: true },
+        { ok: usingCloudData() ? kvkk >= n * 0.8 : true, t: "Veli KVKK onayları alındı", d: `${kvkk}/${studs.length} onay`, go: "linkStatusPanel", soft: true }
+      ];
+      if (!usingCloudData()) items.splice(items.length - 2, 2);
+      const done = items.filter(i => i.ok).length;
+      const pct = Math.round(done * 100 / items.length);
+      if (pct === 100 && state.setupHide) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="setup-card">
+        <div class="setup-head"><b>🚀 Okul Kurulumu %${pct}</b><small>${done}/${items.length} adım tamam</small>${pct === 100 ? `<button type="button" class="link-btn" onclick="state.setupHide=true; saveState(); renderSetupChecklist()">Gizle</button>` : ""}</div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="setup-list">${items.map(i => `<div class="setup-item ${i.ok ? "ok" : (i.soft ? "soft" : "todo")}"><span>${i.ok ? "✅" : (i.soft ? "🟡" : "⬜")}</span><div><b>${escapeHtml(i.t)}</b><small>${escapeHtml(i.d)}</small></div>${i.ok ? "" : `<button type="button" class="chip-btn" onclick="${i.tab ? `switchSectionTab('${i.tab}')` : `focusTarget('${i.go}')`}">Aç →</button>`}</div>`).join("")}</div>
+      </div>`;
     }
 

@@ -1363,6 +1363,11 @@
           ? `📴 Çevrimdışı${pending ? ` • ${pending} bekleyen` : ""}`
           : `⏳ ${pending} kayıt gönderiliyor`;
       }
+      const sn = document.getElementById("saveBarNet");
+      if (sn) {
+        sn.classList.toggle("hidden", !offline && !pending);
+        sn.textContent = offline ? `📶 İnternet yok — kaydın bu cihazda saklanır${pending ? ` (${pending} bekleyen)` : ""}, bağlantı gelince gönderilir.` : `⏳ ${pending} kayıt gönderiliyor…`;
+      }
       if (bar) {
         bar.classList.toggle("hidden", !offline || !currentUser);
         bar.textContent = pending
@@ -2893,7 +2898,7 @@ notify pgrst, 'reload schema';`;
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("headerTgBtn")?.classList.add("hidden");
       document.getElementById("headerPwBtn")?.classList.add("hidden");
-      document.getElementById("liveNotice").classList.add("hidden");
+      document.getElementById("liveNotice")?.classList.add("hidden");
       ["stuPassword", "parPassword", "tchPassword"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";

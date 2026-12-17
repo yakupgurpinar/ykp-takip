@@ -384,6 +384,7 @@
       document.getElementById("notifyDevicesPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("teacherTelegramAutoCard")?.classList.toggle("hidden", !isSuperAdmin);
       setTimeout(updateSettingsDividers, 0);
+      setTimeout(renderSetupChecklist, 0);
       document.getElementById("schoolDashPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("monthlyApprovalPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
@@ -563,6 +564,7 @@
         <div style="font-size:0.86rem; color:var(--text);">
           <div>• <strong>Haftalık Koçluk Adımı:</strong> ${escapeHtml(taskText)}</div>
           <div>• <strong>Deneme Öncelikli Odak Dersi:</strong> ${escapeHtml(weakLabel)}</div>
+          ${(() => { const t = todayStr(0); const hw = (typeof myHomeworks === "function" ? myHomeworks(freshStu) : []).filter(h => !hwDone(h, freshStu.username) && !hwStatusRow(h, freshStu.username)?.teacher_status && (!h.due_date || h.due_date >= todayStr(-3))).sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999"))); if (!hw.length) return `<div>• <strong>Ödev:</strong> Bekleyen ödevin yok 👏</div>`; const h = hw[0]; const late = h.due_date && h.due_date < t; return `<div>• <strong>Sıradaki Ödevin:</strong> ${escapeHtml(h.subject)} • ${escapeHtml(h.title || h.unit || "")}${h.due_date ? ` <span class="pill ${late ? "pill-red" : (h.due_date === t ? "pill-amber" : "pill-blue")}">${late ? "gecikti" : (h.due_date === t ? "bugün" : "son gün " + ddmm(h.due_date))}</span>` : ""}${hw.length > 1 ? ` <small class="muted">(+${hw.length - 1} ödev daha)</small>` : ""} <button type="button" class="link-btn" onclick="switchSectionTab('stu_homework')">Aç →</button></div>`; })()}
           ${(() => { const its = todayPlanItems(freshStu); if (!its.length) return ""; const ok = its.filter(it => planItemDone(freshStu, it)).length; return `<div>• <strong>Bugünkü Planım (${ok}/${its.length}):</strong> ${its.map(it => `${escapeHtml(it.subject)}${it.topic ? " – " + escapeHtml(it.topic) : ""}${Number(it.target) ? " " + Number(it.target) + " soru" : ""}${planItemDone(freshStu, it) ? " ✅" : ""}`).join(" • ")}</div>`; })()}
           ${(() => { const n = computeDueReviews(freshStu).length; return n ? `<div>• <strong>Yanlış Tekrarı:</strong> Bugün ${n} soru tekrarını bekliyor <button type="button" class="link-btn" onclick="switchSectionTab('stu_coach')">Aç →</button></div>` : ""; })()}
           ${freshStu.habitContract ? `<div>• <strong>Haftalık Kişisel Sözüm:</strong> ${escapeHtml(freshStu.habitContract)} (${(freshStu.habitDays || []).filter(Boolean).length}/7 gün)</div>` : ""}

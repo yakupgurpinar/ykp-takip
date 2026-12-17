@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=55" />
+  <link rel="stylesheet" href="app.css?v=56" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -747,7 +747,7 @@
         </div>
 
         <div class="save-bar">
-          <span style="font-size:0.84rem; color:var(--muted);"><span class="step-num" style="width:20px; height:20px; font-size:0.7rem;">3</span> Bitirdiğinde kaydetmeyi unutma.</span>
+          <span style="font-size:0.84rem; color:var(--muted);"><span class="step-num" style="width:20px; height:20px; font-size:0.7rem;">3</span> Bitirdiğinde kaydetmeyi unutma. <span id="saveBarNet" class="save-net hidden"></span></span>
           <button type="button" class="primary" onclick="saveStudentLogs()">Bugünün Kaydını Kaydet / Güncelle</button>
         </div>
 
@@ -1291,6 +1291,7 @@
 
 
 
+        <div id="setupChecklist" class="hidden"></div>
         <div class="settings-divider set-group">📌 Günlük İşler <small>talepler, onaylar, öğrenciler</small></div>
         <details id="passwordRequestsPanel" class="panel hidden">
           <summary><img class="sum-ico" src="img/sy-sifre-tanim.webp" alt="" width="30" height="30" /><span class="sum-t">Şifre Talepleri</span> <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
@@ -1661,9 +1662,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=55"></script>
-  <script defer src="app-2.js?v=55"></script>
-  <script defer src="app-3.js?v=55"></script>
-  <script defer src="app-4.js?v=55"></script>
+  <script defer src="app-1.js?v=56"></script>
+  <script defer src="app-2.js?v=56"></script>
+  <script defer src="app-3.js?v=56"></script>
+  <script defer src="app-4.js?v=56"></script>
 </body>
 </html>
