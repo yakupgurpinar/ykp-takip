@@ -1692,3 +1692,4 @@
     .section-head .ih-open{margin-left:auto;white-space:nowrap}
     body.dark-theme .ih-warn,body.dark-theme .ih-pill{background:#422006;color:#fcd34d}
     @media (max-width:600px){.ih-grid{grid-template-columns:1fr}}
+    .asg-card.ih-card{border-left:4px solid #f59e0b}.ih-note-p{font-size:.84rem;font-style:italic;color:#92400e;margin-bottom:4px}body.dark-theme .ih-note-p{color:#fcd34d}

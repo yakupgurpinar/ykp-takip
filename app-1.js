@@ -3296,10 +3296,14 @@
       const list = myHomeworks(stu)
         .filter(h => !h.due_date || (h.due_date >= todayStr(-7) && h.due_date <= todayStr(7)) || (!hwParentChecked(h, stu.username) && h.due_date < today && h.due_date >= todayStr(-14)))
         .sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999")));
-      if (!list.length) { box.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
+      if (!list.length) { const sp = myHomeworks(stu).filter(h => h.student_username && !hwDone(h, stu.username)); box.innerHTML = (sp.length ? `<div class="ih-stu-box"><b>⭐ Çocuğunuza özel ödevler</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : "") + `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
       const waiting = list.filter(h => !hwParentChecked(h, stu.username)).length;
+      list.sort((a, b) => (b.student_username ? 1 : 0) - (a.student_username ? 1 : 0));
+      const spAll = myHomeworks(stu).filter(h => h.student_username);
+      const spOpen = spAll.filter(h => !hwDone(h, stu.username));
+      const spBox = spAll.length ? `<div class="ih-stu-box"><b>⭐ Öğretmenin çocuğunuza özel verdiği ödevler</b> <small class="muted">${spAll.length - spOpen.length}/${spAll.length} tamamlandı</small>${spOpen.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("") || `<div class="ih-stu-item"><span>Hepsi yapıldı 👏</span></div>`}</div>` : "";
       const withPhoto = list.filter(h => hwStatusRow(h, stu.username)?.photo_path && !hwParentChecked(h, stu.username)).length;
-      box.innerHTML = `<small style="color:var(--muted); display:block; margin-bottom:6px;">Çocuğunuzun eklediği ödev fotoğrafına bakıp ya da defterini birlikte kontrol edip "Kontrol ettim"e basın; öğretmen de görür. Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir.</small>
+      box.innerHTML = spBox + `<small style="color:var(--muted); display:block; margin-bottom:6px;">Çocuğunuzun eklediği ödev fotoğrafına bakıp ya da defterini birlikte kontrol edip "Kontrol ettim"e basın; öğretmen de görür. Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir.</small>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${waiting ? `<span class="pill pill-amber">${waiting} ödev veli kontrolü bekliyor</span>` : `<span class="pill pill-green">Tüm ödevler kontrol edildi 👏</span>`}${withPhoto ? `<span class="pill pill-blue">📷 ${withPhoto} fotoğraf onayınızı bekliyor</span>` : ""}</div>
         ${list.map(h => {
           const st = hwStatusRow(h, stu.username);
@@ -3307,9 +3311,10 @@
           const isLate = h.due_date && h.due_date < today;
           const isSoon = h.due_date === todayStr(1) || h.due_date === todayStr(2);
           const t = st?.teacher_status;
-          return `<div class="asg-card ${pc ? "done" : (isSoon || isLate ? "due-soon" : "")}">
+          return `<div class="asg-card ${h.student_username ? "ih-card" : ""} ${pc ? "done" : (isSoon || isLate ? "due-soon" : "")}">
+            ${h.student_username && h.note ? `<div class="ih-note-p">💬 Öğretmen notu: ${escapeHtml(h.note)}</div>` : ""}
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <span><strong>${escapeHtml(h.subject)}</strong> • ${escapeHtml(bookOf(h)?.title || "")} • ${escapeHtml(h.title)}</span>
+              <span><strong>${escapeHtml(h.subject)}</strong> • ${escapeHtml(bookOf(h)?.title || "")} • ${escapeHtml(h.title)}${h.student_username ? ` <span class="pill ih-pill">⭐ Kişiye özel</span>` : ""}</span>
               <span class="pill ${done ? "pill-green" : (isLate ? "pill-red" : "pill-amber")}">${done ? "Öğrenci: yaptım ✅" : (isLate ? "Öğrenci işaretlemedi ⚠️" : "Öğrenci henüz işaretlemedi")}</span>
             </div>
             <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">${h.due_date ? (h.due_date === todayStr(1) ? "⏰ Yarın kontrol günü — " : (h.due_date === todayStr(2) ? "📅 2 gün sonra teslim — " : "Kontrol/son gün: ")) + escapeHtml(formatTurkishLongDate(h.due_date)) : ""}${h.note ? " • 📝 " + escapeHtml(h.note) : ""}${hwScoreText(st) ? " • Sonuç: <b>" + hwScoreText(st) + "</b>" : ""}</div>
