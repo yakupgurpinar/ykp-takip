@@ -1,3 +1,150 @@
+    // =========================================================
+    // ⭐ BİREYSEL (KİŞİYE ÖZEL) ÖDEV
+    // =========================================================
+    const ihState = { students: new Set(), subject: "", bookId: "", topic: "", range: "", due: "", note: "", branch: "" };
+    function ihSubjectsFor(stu) {
+      const subs = getDailySubjectsForTrack(inferStudentTrack(stu));
+      return subs.filter(s => currentUser?.superAdmin || canTeachIn(s, stu.branch));
+    }
+    function ihOpenLoad(stu) {
+      const t = todayStr(0), t7 = todayStr(7);
+      return myHomeworks(stu).filter(h => !hwDone(h, stu.username) && !hwStatusRow(h, stu.username)?.teacher_status && (!h.due_date || (h.due_date >= todayStr(-2) && h.due_date <= t7))).length;
+    }
+    function ihTemplates() { return Array.isArray(state.indivTemplates) ? state.indivTemplates : []; }
+
+    function openIndividualHw(stuIds, preset = {}) {
+      if (currentUser?.role !== "teacher") return;
+      const list = (Array.isArray(stuIds) ? stuIds : [stuIds]).map(id => state.students.find(s => s.id === id || s.username === id)).filter(Boolean);
+      const first = list[0];
+      ihState.branch = preset.branch || first?.branch || "";
+      ihState.students = new Set(list.map(s => s.username));
+      const subs = first ? ihSubjectsFor(first) : mySubjectsList();
+      ihState.subject = preset.subject && subs.includes(preset.subject) ? preset.subject : (subs[0] || "");
+      ihState.bookId = preset.bookId || "";
+      ihState.topic = preset.topic || "";
+      ihState.range = preset.range || "";
+      ihState.note = preset.note || "";
+      ihState.due = preset.due || todayStr(3);
+      const dlg = hwDialog("⭐ Kişiye özel ödev", `<div id="ihBody"></div>`);
+      dlg.querySelector(".hw-dlg").style.maxWidth = "640px";
+      renderIndividualHw();
+    }
+    function ihReadForm() {
+      const v = id => document.getElementById(id)?.value;
+      if (document.getElementById("ihSubject")) {
+        ihState.subject = v("ihSubject") || ihState.subject; ihState.bookId = v("ihBook") || ""; ihState.topic = v("ihTopic") || "";
+        ihState.range = (v("ihRange") || "").trim(); ihState.due = v("ihDue") || ihState.due; ihState.note = (v("ihNote") || "").trim();
+      }
+    }
+    function renderIndividualHw() {
+      const box = document.getElementById("ihBody"); if (!box) return;
+      const branches = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).filter(b => currentUser.superAdmin || myTeachBranches().includes(b) || state.students.some(s => s.branch === b && lowerU(s.mentorUsername) === lowerU(currentUser.username))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      if (!ihState.branch) ihState.branch = branches[0] || "";
+      const classStuds = state.students.filter(s => s.branch === ihState.branch).sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
+      const sel = classStuds.filter(s => ihState.students.has(s.username));
+      const ref = sel[0] || classStuds[0];
+      const subs = ref ? ihSubjectsFor(ref) : [];
+      if (!subs.includes(ihState.subject)) ihState.subject = subs[0] || "";
+      const books = ref ? kcBooksFor(ref, ihState.subject).filter(b => !b.student_username || ihState.students.has(b.student_username)) : [];
+      if (!books.some(b => b.id === ihState.bookId)) ihState.bookId = books[0]?.id || "";
+      const g = ref ? studentGrade(ref) : 0;
+      const book = books.find(b => b.id === ihState.bookId);
+      const topics = Array.from(new Set([...(typeof kcYearTopics === "function" ? kcYearTopics(ihState.subject, g) : getTopicsForSubject(ihState.subject, g)), ...bookUnits(book).map(u => u.name)])).filter(Boolean);
+      const sugg = ref && sel.length === 1 ? ihSuggestions(ref) : [];
+      const tpls = ihTemplates().filter(t => !t.subject || t.subject === ihState.subject);
+      const opt = (v, l, cur) => `<option value="${escapeHtml(v)}" ${v === cur ? "selected" : ""}>${escapeHtml(l)}</option>`;
+      box.innerHTML = `
+        <div class="ih-grid">
+          <div><label>Sınıf</label><select onchange="ihReadForm(); ihState.branch=this.value; ihState.students=new Set(); renderIndividualHw()">${branches.map(b => opt(b, b, ihState.branch)).join("")}</select></div>
+          <div><label>Ders</label><select id="ihSubject" onchange="ihReadForm(); ihState.bookId=''; renderIndividualHw()">${subs.map(s => opt(s, s, ihState.subject)).join("") || `<option value="">Bu sınıfta dersiniz yok</option>`}</select></div>
+        </div>
+        <label style="margin-top:8px;">Öğrenciler <small class="muted">(birden fazla seçebilirsiniz)</small></label>
+        <div class="ih-studs">${classStuds.map(s => { const on = ihState.students.has(s.username); const load = ihOpenLoad(s); return `<button type="button" class="ih-stu ${on ? "on" : ""}" onclick="ihReadForm(); ihToggleStu('${escapeHtml(s.username)}')">${on ? "✓ " : ""}${escapeHtml(s.name)}${load ? ` <small class="${load >= 5 ? "ih-heavy" : ""}">${load} açık</small>` : ""}</button>`; }).join("") || `<small class="muted">Bu sınıfta öğrenci yok.</small>`}</div>
+        ${sel.some(s => ihOpenLoad(s) >= 5) ? `<div class="ih-warn">⚠️ ${sel.filter(s => ihOpenLoad(s) >= 5).map(s => escapeHtml(s.name)).join(", ")} — önümüzdeki 7 günde zaten 5+ açık ödevi var. Süreyi uzatmayı ya da ödevi küçültmeyi düşünün.</div>` : ""}
+        ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen konular</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="ihReadForm(); ihState.subject='${escapeHtml(x.subject)}'; ihState.topic='${escapeHtml(x.topic).replace(/'/g, "\\'")}'; ihState.note='${escapeHtml(x.note).replace(/'/g, "\\'")}'; renderIndividualHw()">${escapeHtml(x.label)}</button>`).join("")}</div>` : ""}
+        ${tpls.length ? `<div class="ih-sugg"><b>📌 Şablonlarım</b>${tpls.map((t, i) => `<span class="ih-tpl"><button type="button" class="chip-btn" onclick="ihApplyTpl(${ihTemplates().indexOf(t)})">${escapeHtml(t.name)}</button><button type="button" class="ih-x" title="Şablonu sil" onclick="ihDelTpl(${ihTemplates().indexOf(t)})">✕</button></span>`).join("")}</div>` : ""}
+        <div class="ih-grid" style="margin-top:8px;">
+          <div><label>Kitap</label><select id="ihBook" onchange="ihReadForm(); renderIndividualHw()">${books.map(b => opt(b.id, b.title + (b.student_username ? " (kişiye özel)" : ""), ihState.bookId)).join("") || `<option value="">Bu derste kitap yok</option>`}</select></div>
+          <div><label>Konu</label><select id="ihTopic"><option value="">— Konu seçin (isteğe bağlı) —</option>${topics.map(t => opt(t, t, ihState.topic)).join("")}</select></div>
+          <div><label>Test / sayfa</label><input id="ihRange" placeholder="Örn: Test 3–4 veya s. 40–45" value="${escapeHtml(ihState.range)}" /></div>
+          <div><label>Son gün</label><input id="ihDue" type="date" value="${escapeHtml(ihState.due)}" min="${todayStr(0)}" /></div>
+        </div>
+        <label style="margin-top:8px;">Öğrenciye not <small class="muted">(öğrenci ve veli görür)</small></label>
+        <textarea id="ihNote" rows="2" maxlength="300" placeholder="Örn: Bu konuda zorlandığını gördüm, şu 2 testi çöz.">${escapeHtml(ihState.note)}</textarea>
+        <div class="row-actions">
+          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()">⭐ ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
+          <button type="button" onclick="ihSaveTpl()">📌 Şablon olarak kaydet</button>
+        </div>
+        ${!books.length ? `<small class="muted">Bu derste bu sınıfa tanımlı kitap yok. Önce Ödev Planı › Kitaplar'dan kitap ekleyin.</small>` : ""}`;
+    }
+    function ihToggleStu(u) { ihState.students.has(u) ? ihState.students.delete(u) : ihState.students.add(u); renderIndividualHw(); }
+    function ihSuggestions(stu) {
+      const out = [], seen = new Set();
+      (state.bookHomeworks || []).filter(h => inAudience(stu, h) && ["partial", "missing"].includes(hwStatusRow(h, stu.username)?.teacher_status))
+        .sort((a, b) => String(b.due_date || "").localeCompare(String(a.due_date || ""))).forEach(h => {
+          const k = h.subject + "|" + (h.unit || h.title); if (seen.has(k) || out.length >= 4) return; seen.add(k);
+          out.push({ subject: h.subject, topic: h.unit || "", label: `🔁 ${h.subject} • ${h.unit || h.title}`, note: "Önceki ödevde eksik kaldı; bu konuyu tekrar çalışalım." });
+        });
+      try {
+        computeTopicWeakness(stu).slice(0, 3).forEach(w => {
+          const k = w.subject + "|" + w.topic; if (seen.has(k)) return; seen.add(k);
+          out.push({ subject: w.subject, topic: w.topic, label: `🎯 ${w.subject} • ${w.topic} (${w.wrong} yanlış)`, note: "Denemelerde bu konuda yanlışların var; konu tekrarı + test." });
+        });
+      } catch (_) {}
+      return out.filter(x => ihSubjectsFor(stu).includes(x.subject)).slice(0, 6);
+    }
+    function ihSaveTpl() {
+      ihReadForm();
+      const name = prompt("Şablon adı:", ihState.topic ? `${ihState.topic} tekrarı` : "Telafi ödevi");
+      if (!name) return;
+      state.indivTemplates = [...ihTemplates(), { name: name.slice(0, 40), subject: ihState.subject, topic: ihState.topic, range: ihState.range, note: ihState.note, days: Math.max(1, Math.round((new Date(ihState.due) - new Date(todayStr(0))) / 864e5) || 3) }];
+      saveState(); renderIndividualHw(); showNotice("📌 Şablon kaydedildi (bu cihazda).");
+    }
+    function ihApplyTpl(i) {
+      const t = ihTemplates()[i]; if (!t) return;
+      ihReadForm();
+      Object.assign(ihState, { subject: t.subject || ihState.subject, topic: t.topic || "", range: t.range || "", note: t.note || "", due: todayStr(t.days || 3) });
+      renderIndividualHw();
+    }
+    function ihDelTpl(i) { if (!confirm("Şablon silinsin mi?")) return; state.indivTemplates = ihTemplates().filter((_, j) => j !== i); saveState(); renderIndividualHw(); }
+    async function saveIndividualHw() {
+      ihReadForm();
+      const studs = state.students.filter(s => ihState.students.has(s.username));
+      const book = (state.books || []).find(b => b.id === ihState.bookId);
+      if (!studs.length) return alert("En az bir öğrenci seçin.");
+      if (!book) return alert("Kitap seçin.");
+      if (!ihState.topic && !ihState.range) return alert("Konu seçin ya da test/sayfa aralığı yazın.");
+      const notMine = studs.filter(s => !currentUser.superAdmin && !canTeachIn(ihState.subject, s.branch));
+      if (notMine.length) return alert(`${ihState.subject} dersine ${notMine[0].branch} sınıfında atanmadınız.`);
+      const title = ihState.topic ? (ihState.range ? `${ihState.topic} • ${ihState.range}` : ihState.topic) : ihState.range;
+      const rows = studs.map(s => ({ id: newUuid(), book_id: book.id, subject: ihState.subject, title, unit: ihState.topic || "", track: book.track || inferStudentTrack(s), branch: s.branch || "", student_username: s.username, due_date: ihState.due || null, note: ihState.note, assignment_id: null, created_by: currentUser.username || "" }));
+      if (usingCloudData()) {
+        if (navigator.onLine === false) return alert("İnternet yokken ödev verilemiyor.");
+        const { error } = await supaClient.from("book_homeworks").insert(rows);
+        if (error) return alert("Ödev verilemedi: " + error.message);
+      }
+      const now = new Date().toISOString();
+      state.bookHomeworks = [...rows.map(r => ({ ...r, created_at: now })), ...(state.bookHomeworks || [])];
+      saveState(); closeHwDialog();
+      try { renderTeacherHomework(); } catch (_) {}
+      if (state.activeTeacherTab === "konu") renderKonuCheck();
+      if (typeof detailTargetStudentId !== "undefined" && detailTargetStudentId) renderDetailIndivBox();
+      showNotice(`⭐ ${rows.length} öğrenciye kişiye özel ödev verildi${usingCloudData() ? "; öğrenciye ve veliye bildirim gidiyor" : ""}.`);
+    }
+    // Öğrenci detay penceresi: özel ödev + öneriler
+    function renderDetailIndivBox() {
+      const box = document.getElementById("detailIndivBox"); if (!box) return;
+      const stu = currentUser?.role === "teacher" && typeof detailTargetStudentId !== "undefined" ? state.students.find(s => s.id === detailTargetStudentId) : null;
+      if (!stu || !ihSubjectsFor(stu).length) { box.innerHTML = ""; return; }
+      const mine = myHomeworks(stu).filter(h => h.student_username === stu.username);
+      const done = mine.filter(h => hwStatusRow(h, stu.username)?.teacher_status === "complete" || (!hwStatusRow(h, stu.username)?.teacher_status && hwDone(h, stu.username))).length;
+      const sugg = ihSuggestions(stu);
+      box.innerHTML = `<div class="ih-detail">
+        <div class="ih-detail-head"><b>⭐ Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')">📋 Bu öğrenciye ödev ver</button></div>
+        ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="openIndividualHw('${escapeHtml(stu.id)}', { subject: '${escapeHtml(x.subject)}', topic: '${escapeHtml(x.topic).replace(/'/g, "\\'")}', note: '${escapeHtml(x.note).replace(/'/g, "\\'")}' })">${escapeHtml(x.label)}</button>`).join("")}</div>` : `<small class="muted">Eksik/yapılmadı işaretli ödev ya da deneme yanlışı olmadığı için öneri yok.</small>`}
+      </div>`;
+    }
+
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;

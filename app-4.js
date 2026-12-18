@@ -1998,7 +1998,7 @@
       const hwBox = document.getElementById("detailHomeworkBox");
       if (hwBox) hwBox.innerHTML = homeworkSummaryHtml(stu);
       renderScoreSimulator(stu, "detailScoreSim");
-      try { renderTargetBoxes(); renderDetailGoalBox(); } catch (e) { console.error("targets", e); }
+      try { renderTargetBoxes(); renderDetailGoalBox(); renderDetailIndivBox(); } catch (e) { console.error("targets", e); }
       if (reflBox) reflBox.innerHTML = `<strong>🧠 Deneme Sonrası Öz-Analiz</strong><div style="margin-top:6px;">${reflectionInsightHtml(stu, true)}</div>`;
       wpWeekOffset.det = 0;
       renderWeeklyPlan(stu, "detailWeeklyPlanBox", "det", true);

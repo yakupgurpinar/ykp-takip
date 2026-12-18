@@ -3248,6 +3248,7 @@
           <div class="wp-progress"><span style="width:${Math.round(doneN / list.length * 100)}%"></span></div>
           <small style="color:var(--muted);">📷 Ödevini bitirince sayfanın fotoğrafını ekle; hem "yaptım" işaretlenir hem velin ve öğretmenin görür.</small>
         </div>
+        ${(() => { const sp = open.filter(h => h.student_username); return sp.length ? `<div class="ih-stu-box"><b>⭐ Sana özel ödevler (${sp.length})</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : ""; })()}
         ${Object.entries(bySub).sort().map(([sub, hs]) => `
           <h4 style="margin:12px 0 4px;">${escapeHtml(sub)} <small style="color:var(--muted); font-weight:500;">${hs.filter(h => hwDone(h, stu.username)).length}/${hs.length}</small></h4>
           ${hs.sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999"))).map(h => {
@@ -3263,7 +3264,7 @@
             return `<div class="asg-card ${ok ? "done" : (isLate || isToday ? "due-soon" : "")}" style="display:flex; gap:10px; align-items:flex-start;">
               <input type="checkbox" ${ok ? "checked" : ""} onchange="toggleHomeworkDone('${hid}')" aria-label="Yaptım" style="margin-top:4px; width:20px; height:20px;" />
               <div style="flex:1; min-width:0;">
-                <div><strong>${escapeHtml(b?.title || "")}</strong> • ${escapeHtml(h.title)}${String(h.title).startsWith("Telafi:") ? ` <span class="pill pill-amber">Telafi</span>` : ""}</div>
+                <div><strong>${escapeHtml(b?.title || "")}</strong> • ${escapeHtml(h.title)}${String(h.title).startsWith("Telafi:") ? ` <span class="pill pill-amber">Telafi</span>` : ""}${h.student_username && !String(h.title).startsWith("Telafi:") ? ` <span class="pill ih-pill">⭐ Sana özel</span>` : ""}</div>
                 <div style="font-size:0.78rem; color:${isLate ? "var(--danger)" : "var(--muted)"};">${h.due_date ? (isLate ? "⚠️ Gecikti — son gün " : (isToday ? "⏰ Bugün son gün — " : "Son gün ")) + escapeHtml(formatTurkishLongDate(h.due_date)) : "Süre yok"}${ok ? " • ✅ yapıldı" : ""}${st?.parent_checked ? " • 👪 veli kontrol etti" : ""}</div>
                 ${t ? `<div style="margin-top:4px;"><span class="pill ${TSTAT[t].cls}">Öğretmen kontrolü: ${TSTAT[t].icon} ${TSTAT[t].label}</span>${st.teacher_note ? ` <small>“${escapeHtml(st.teacher_note)}”</small>` : ""}</div>` : ""}
                 ${h.note ? `<div style="font-size:0.82rem; margin-top:2px;">📝 ${escapeHtml(h.note)}</div>` : ""}
@@ -3650,5 +3651,25 @@
         <div class="table-wrap"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th>Öğrenci bildirim<br/><small>Telegram / 📱</small></th><th>Veli bildirim<br/><small>Telegram / 📱</small></th><th>Öğrenci KVKK</th><th>Veli KVKK</th></tr></thead>
           <tbody>${shown.map(r => `<tr><td><b>${escapeHtml(r.s.name)}</b> <small style="color:var(--muted);">${escapeHtml(r.s.studentNo || "")}</small></td><td>${escapeHtml(r.s.branch || "")}</td><td>${ok(r.st)}</td><td>${ok(r.pt)}</td><td>${kv(r.sk)}</td><td>${kv(r.pk)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">${onlyMissing ? "Eksik yok 👏" : "Öğrenci yok."}</td></tr>`}</tbody>
         </table></div>`;
+    }
+
+    async function copyLinkReminder() {
+      const links = (typeof tgState !== "undefined" && tgState.links) || [];
+      const has = (u, r) => links.some(l => l.username === u && l.role === r && l.active !== false);
+      const studs = linkScopeStudents().filter(s => !state.linkBranch || s.branch === state.linkBranch);
+      const missParent = studs.filter(s => !has(s.username, "parent") || !consentRow(s.username, "parent"));
+      if (!missParent.length) return showNotice("Tüm veliler bağlı ve onaylı 👏");
+      const text = `Sayın veliler,\n\nÖğrencimizin ödev ve çalışma takibi için Ykp's Takip'e veli girişi yaparak (öğrenci numarası ve şifresiyle) KVKK onayını vermenizi ve "Telegram'a Bağlan" düğmesiyle bildirimleri açmanızı rica ederim. Böylece ödev hatırlatmaları ve öğretmen kontrolleri size anında ulaşır.\n\nAdres: ${location.origin + location.pathname}\n\nHenüz tamamlamayan öğrencilerimiz: ${missParent.map(s => s.name).join(", ")}\n\nTeşekkürler.`;
+      try { await navigator.clipboard.writeText(text); showNotice(`📋 ${missParent.length} öğrenci için hatırlatma metni kopyalandı; WhatsApp grubuna yapıştırabilirsiniz.`); }
+      catch (_) { hwDialog("📋 Hatırlatma metni", `<textarea style="width:100%; min-height:220px;">${escapeHtml(text)}</textarea>`); }
+    }
+
+    // ---------- Sistem durumu (Süper Admin) ----------
+    function cronToTr(expr) {
+      const m = String(expr || "").match(/^(\d+)\s+(\d+)\s+\*\s+\*\s+(\*|\d)$/);
+      if (!m) return expr || "";
+      const h = (Number(m[2]) + 3) % 24;
+      const day = m[3] === "*" ? "her gün" : ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"][(Number(m[3]) + (Number(m[2]) + 3 >= 24 ? 1 : 0)) % 7];
+      return `${day} ${String(h).padStart(2, "0")}:${String(m[1]).padStart(2, "0")}`;
     }
 

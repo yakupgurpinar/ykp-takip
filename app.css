@@ -1671,3 +1671,24 @@
     }
     body:not(.print-konu):not(.print-dg) #printHeader{display:none}
     @media (max-width: 640px){ .card{padding:14px} .welcome-card{padding:12px 14px} }
+
+    /* ⭐ kişiye özel ödev */
+    .ih-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ih-grid label,#ihBody>label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:3px}
+    .ih-grid select,.ih-grid input,#ihBody textarea{width:100%}
+    .ih-studs{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px}
+    .ih-stu{border:1px solid var(--border,#e2e8f0);background:transparent;border-radius:999px;padding:5px 11px;font-size:.84rem;cursor:pointer}
+    .ih-stu.on{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700}.ih-stu small{opacity:.75}.ih-stu small.ih-heavy{color:#dc2626;font-weight:700;opacity:1}.ih-stu.on small.ih-heavy{color:#fff}
+    .ih-warn{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:.85rem}
+    .ih-sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.ih-sugg>b{font-size:.82rem;margin-right:2px}
+    .ih-tpl{display:inline-flex;align-items:center}.ih-x{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px}
+    .ih-detail{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed #f59e0b;background:rgba(245,158,11,.06)}
+    .ih-detail-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ih-detail-head small{color:var(--muted)}.ih-detail-head button{margin-left:auto}
+    .ih-pill{background:#fef3c7;color:#92400e}
+    .ih-stu-box{margin:10px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(245,158,11,.04));border-left:4px solid #f59e0b}
+    .ih-stu-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:6px 0;border-top:1px solid rgba(245,158,11,.25)}.ih-stu-item:first-of-type{border-top:0}
+    .ih-note{flex-basis:100%;font-size:.84rem;font-style:italic}
+    .kc-star{font-style:normal;font-size:.6rem;margin-left:1px;vertical-align:top}
+    td.kc-empty{cursor:pointer}td.kc-empty:hover{background:rgba(245,158,11,.15)!important}td.kc-empty:hover .kc-none::after{content:"⭐";font-size:.7rem}td.kc-empty:hover .kc-none{font-size:0}
+    .section-head .ih-open{margin-left:auto;white-space:nowrap}
+    body.dark-theme .ih-warn,body.dark-theme .ih-pill{background:#422006;color:#fcd34d}
+    @media (max-width:600px){.ih-grid{grid-template-columns:1fr}}

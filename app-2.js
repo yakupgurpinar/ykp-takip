@@ -1,23 +1,3 @@
-    async function copyLinkReminder() {
-      const links = (typeof tgState !== "undefined" && tgState.links) || [];
-      const has = (u, r) => links.some(l => l.username === u && l.role === r && l.active !== false);
-      const studs = linkScopeStudents().filter(s => !state.linkBranch || s.branch === state.linkBranch);
-      const missParent = studs.filter(s => !has(s.username, "parent") || !consentRow(s.username, "parent"));
-      if (!missParent.length) return showNotice("Tüm veliler bağlı ve onaylı 👏");
-      const text = `Sayın veliler,\n\nÖğrencimizin ödev ve çalışma takibi için Ykp's Takip'e veli girişi yaparak (öğrenci numarası ve şifresiyle) KVKK onayını vermenizi ve "Telegram'a Bağlan" düğmesiyle bildirimleri açmanızı rica ederim. Böylece ödev hatırlatmaları ve öğretmen kontrolleri size anında ulaşır.\n\nAdres: ${location.origin + location.pathname}\n\nHenüz tamamlamayan öğrencilerimiz: ${missParent.map(s => s.name).join(", ")}\n\nTeşekkürler.`;
-      try { await navigator.clipboard.writeText(text); showNotice(`📋 ${missParent.length} öğrenci için hatırlatma metni kopyalandı; WhatsApp grubuna yapıştırabilirsiniz.`); }
-      catch (_) { hwDialog("📋 Hatırlatma metni", `<textarea style="width:100%; min-height:220px;">${escapeHtml(text)}</textarea>`); }
-    }
-
-    // ---------- Sistem durumu (Süper Admin) ----------
-    function cronToTr(expr) {
-      const m = String(expr || "").match(/^(\d+)\s+(\d+)\s+\*\s+\*\s+(\*|\d)$/);
-      if (!m) return expr || "";
-      const h = (Number(m[2]) + 3) % 24;
-      const day = m[3] === "*" ? "her gün" : ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"][(Number(m[3]) + (Number(m[2]) + 3 >= 24 ? 1 : 0)) % 7];
-      return `${day} ${String(h).padStart(2, "0")}:${String(m[1]).padStart(2, "0")}`;
-    }
-
     async function renderSystemStatus() {
       const box = document.getElementById("systemStatusBox");
       if (!box || !currentUser?.superAdmin) return;
@@ -2925,13 +2905,13 @@
           return `<tr class="${bi === 0 ? "kc-first" : ""}">${bi === 0 ? stuCell : ""}<td class="kc-src"><b>${escapeHtml(br.book.title || "")}</b><small>${escapeHtml(br.book.publisher || br.book.subject || "")}${br.book.student_username ? " • kişiye özel" : ""}</small></td>${d.cols.map(c => {
             const cell = br.cells[c.i]; const [lbl, cls] = KC_LBL[cell.st];
             const doneByStu = cell.h && cell.st === "assigned" && hwDone(cell.h, r.stu.username);
-            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" data-ci="${c.i}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}${hwStatusRow(cell.h, r.stu.username)?.photo_path ? `<i class="kc-cam" title="Fotoğraf var">📷</i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
+            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" data-ci="${c.i}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}${hwStatusRow(cell.h, r.stu.username)?.photo_path ? `<i class="kc-cam" title="Fotoğraf var">📷</i>` : ""}${cell.h.student_username ? `<i class="kc-star" title="Kişiye özel ödev">⭐</i>` : ""}</td>` : (canTeachIn(kcState.subject, r.stu.branch) || currentUser?.superAdmin ? `<td class="kc-c kc-empty" data-ci="${c.i}" onclick="kcEmptyCell(${ri}, ${bi}, ${c.i})" title="Bu öğrenciye bu konudan özel ödev ver"><span class="kc-none">·</span></td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`);
           }).join("")}<td class="kc-tot"><span class="${kcPctCls(bp)}">${bp === null ? "—" : "%" + bp}</span></td></tr>`;
         }).join("");
       }).join("");
       if (!wrap.dataset.hl) { wrap.dataset.hl = "1"; wrap.addEventListener("mouseover", e => { const t = e.target.closest("[data-ci]"); const ci = t?.dataset.ci; if (ci === wrap._hl) return; wrap.querySelectorAll(".kc-colhl").forEach(x => x.classList.remove("kc-colhl")); wrap._hl = ci; if (ci != null) wrap.querySelectorAll(`[data-ci="${ci}"]`).forEach(x => x.classList.add("kc-colhl")); }); wrap.addEventListener("mouseleave", () => { wrap.querySelectorAll(".kc-colhl").forEach(x => x.classList.remove("kc-colhl")); wrap._hl = null; }); }
       wrap.innerHTML = toolbar + `<div class="kc-scroll"><table class="kc-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
-        <div class="kc-legend"><span><span class="kc-ok">✓</span> Yaptı</span><span><span class="kc-at">At</span> Atandı, kontrol bekliyor</span><span><span class="kc-eks">Eks</span> Eksik yaptı</span><span><span class="kc-yok">Yok</span> Yapmadı</span><span><span class="kc-none">·</span> Bu kitaptan ödev verilmedi</span><span><i class="kc-dot" style="position:static; display:inline-block;"></i> Son 7 günde ödev verilen konu</span><span><i class="kc-sdot" style="position:static; display:inline-block;"></i> Öğrenci "yaptım" dedi</span></div>`;
+        <div class="kc-legend"><span><span class="kc-ok">✓</span> Yaptı</span><span><span class="kc-at">At</span> Atandı, kontrol bekliyor</span><span><span class="kc-eks">Eks</span> Eksik yaptı</span><span><span class="kc-yok">Yok</span> Yapmadı</span><span><span class="kc-none">·</span> Ödev verilmedi (tıkla: bu öğrenciye özel ödev ver)</span><span>⭐ Kişiye özel ödev</span><span><i class="kc-dot" style="position:static; display:inline-block;"></i> Son 7 günde ödev verilen konu</span><span><i class="kc-sdot" style="position:static; display:inline-block;"></i> Öğrenci "yaptım" dedi</span></div>`;
       window._kcLast = d;
     }
 
@@ -2947,6 +2927,11 @@
       setTimeout(() => document.addEventListener("click", function off(e) { if (kcPop && !kcPop.contains(e.target)) { kcClosePop(); document.removeEventListener("click", off); } else if (!kcPop) document.removeEventListener("click", off); }), 0);
     }
 
+    function kcEmptyCell(ri, bi, ci) {
+      const d = window._kcLast; const r = d?.rows[ri]; const br = r?.bRows[bi]; const col = d?.cols.find(c => c.i === ci);
+      if (!r || !col) return;
+      openIndividualHw([r.stu.id], { subject: kcState.subject, bookId: br?.book?.id || "", topic: kcClean(col.t) });
+    }
     function kcCellPop(ev, ri, bi, ci) {
       ev.stopPropagation(); kcClosePop();
       const d = window._kcLast; const r = d?.rows[ri]; const br = r?.bRows[bi]; const cell = br?.cells[ci];
