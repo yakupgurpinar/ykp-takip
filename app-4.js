@@ -987,6 +987,7 @@
       const focusBadge = document.getElementById("studentFocusBadge");
       if (progLabel) progLabel.textContent = `Bugünkü ${track} Hedef İlerlemesi: ${draftTotal} / ${dailyGoal} Soru (%${pct})`;
       if (progBar) progBar.style.width = `${pct}%`;
+      renderStuRing(draftTotal, dailyGoal, pct);
       if (streakBadge) streakBadge.textContent = `🔥 Seri: ${streak} Gün`;
       if (focusBadge) focusBadge.textContent = `⏱️ Bugün Odak: ${focusMins} dk`;
 

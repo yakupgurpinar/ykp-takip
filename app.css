@@ -1397,7 +1397,7 @@
     .daily-prompt-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
     .daily-prompt-head img{width:64px;height:64px;object-fit:contain}
     .daily-prompt-head h3{margin:0;color:var(--primary)}
-    @media print{body *{visibility:hidden}#konuCheckCard,#konuCheckCard *{visibility:visible}#konuCheckCard{position:absolute;left:0;top:0;width:100%}.kc-scroll{max-height:none;overflow:visible}.kc-toolbar button,.kc-print{display:none}}
+    @media print{body.print-konu *{visibility:hidden}body.print-konu #konuCheckCard,body.print-konu #konuCheckCard *,body.print-konu #printHeader,body.print-konu #printHeader *{visibility:visible}body.print-konu #konuCheckCard{position:absolute;left:0;top:64px;width:100%}body.print-konu .kc-scroll{max-height:none;overflow:visible}body.print-konu .kc-toolbar button,body.print-konu .kc-print{display:none}}
     .today-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:4px 0 12px}
     .ta-card{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--card,#fff)}
     .ta-card h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.95rem}
@@ -1573,3 +1573,101 @@
     .kc-table .kc-tot{width:1%;white-space:nowrap}
     .kc-v{white-space:normal;max-height:164px;max-width:2.5em;line-height:1.2;overflow:hidden;text-overflow:clip;word-break:break-word;hyphens:auto;text-align:left}
     #parentKonuBox .kc-table .kc-stu{max-width:160px;white-space:normal}
+
+    /* ===== Görsel iyileştirmeler 2 ===== */
+    /* 1) Üst çubuk tek satır */
+    body.logged-in #lastSyncBadge, body.logged-in #userBadge, body.logged-in #dbStatusBadge{display:none !important}
+    body.logged-in header{flex-wrap:nowrap;align-items:center}
+    body.logged-in .header-status{flex-wrap:nowrap;margin-left:auto;align-items:center}
+    .pm-sync{display:block;margin-top:2px;font-size:.72rem !important;opacity:.8}
+    /* 2) Yan menü */
+    .section-tab-btn .tab-sub{display:none}
+    .section-tab-btn.active .tab-sub{display:block}
+    .sidebar-title{display:flex;align-items:center;justify-content:space-between}
+    .side-collapse{min-height:0;width:28px;height:28px;padding:0;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:800}
+    @media (min-width: 1001px){
+      body.side-collapsed .app-layout{grid-template-columns:78px minmax(0,1fr)}
+      body.side-collapsed .app-sidebar{padding:10px 6px}
+      body.side-collapsed .section-tab-btn{justify-content:center;padding:8px 4px}
+      body.side-collapsed .section-tab-btn .tab-text, body.side-collapsed .sidebar-title > :not(.side-collapse){display:none}
+      body.side-collapsed .sidebar-title{justify-content:center;font-size:0}
+      body.side-collapsed .section-tab-btn .tab-ico img{width:36px;height:36px}
+    }
+    /* 3) Karşılama */
+    #welcomeSub{display:none}
+    .welcome-card{padding:14px 20px}
+    .welcome-card h2{font-size:1.25rem}
+    /* 4) Konu tablosu */
+    .kc-table tbody tr:nth-child(even) td:not(.kc-stu){background:var(--surface-soft)}
+    .kc-table tbody tr:hover td{background:var(--primary-soft)}
+    .kc-table .kc-colhl{background:var(--primary-soft) !important}
+    .kc-table th.kc-colhl{box-shadow:inset 0 -3px 0 var(--primary)}
+    td.kc-c .kc-ok, td.kc-c .kc-at, td.kc-c .kc-eks, td.kc-c .kc-yok{display:inline-block;min-width:34px;padding:3px 6px;border-radius:7px;font-size:.8rem;line-height:1.2}
+    td.kc-c .kc-ok{background:#dcfce7} td.kc-c .kc-at{background:#dbeafe} td.kc-c .kc-eks{background:#ffedd5} td.kc-c .kc-yok{background:#fee2e2}
+    body.dark-theme td.kc-c .kc-ok{background:rgba(34,197,94,.18)} body.dark-theme td.kc-c .kc-at{background:rgba(59,130,246,.2)} body.dark-theme td.kc-c .kc-eks{background:rgba(249,115,22,.2)} body.dark-theme td.kc-c .kc-yok{background:rgba(239,68,68,.2)}
+    .kc-bar{height:5px;border-radius:3px;background:var(--surface-2);margin-top:6px;overflow:hidden;max-width:120px}
+    .kc-bar i{display:block;height:100%;border-radius:3px;background:#16a34a}
+    .kc-bar i.kc-p-a{background:#f59e0b} .kc-bar i.kc-p-r{background:#ef4444}
+    /* 5) Dağılım ısı rengi + mobil yapışkan sütun düzeltmesi */
+    .dg-table td.dg-num{background:rgba(37,99,235,calc(var(--h) * .26));font-weight:600}
+    body.dark-theme .dg-table td.dg-num{background:rgba(96,165,250,calc(var(--h) * .3))}
+    .dg-table td.dg-zero{color:var(--muted);opacity:.45}
+    .dg-rank{font-size:1rem}
+    .dg-table tbody tr:hover td{background:var(--primary-soft)}
+    .dg-table tbody tr:hover td.dg-name, .dg-table tbody tr:active td.dg-name{background:linear-gradient(var(--primary-soft),var(--primary-soft)),var(--card)}
+    .dg-table td.dg-name{background:var(--card);box-shadow:2px 0 4px -2px rgba(15,23,42,.18)}
+    .dg-table tbody tr{-webkit-tap-highlight-color:transparent}
+    /* 6-7) Tipografi ve boşluk */
+    .card{padding:18px 20px;margin-bottom:16px}
+    .card h3{font-size:1.12rem;font-weight:800;letter-spacing:-.01em}
+    .card h4{font-size:.98rem;font-weight:700}
+    .section-desc{font-size:.82rem}
+    /* 8) Düğmeler */
+    .row-actions button:not(.primary):not(.success):not(.link-btn):not(.chip-btn):not(.danger){background:var(--card);border:1px solid var(--border);color:var(--text)}
+    .row-actions button:not(.primary):not(.success):not(.link-btn):not(.chip-btn):not(.danger):hover{border-color:var(--primary-line);background:var(--primary-soft)}
+    /* 9) Veli özet kartı (açık tema) */
+    body:not(.dark-theme) .parent-hero-banner{background:linear-gradient(135deg,#eef4ff 0%,#f5f0ff 100%);color:var(--text);border-color:var(--primary-line);box-shadow:0 6px 18px rgba(37,99,235,.08)}
+    body:not(.dark-theme) .parent-hero-kicker{color:var(--primary)}
+    body:not(.dark-theme) .parent-hero-name{color:var(--text)}
+    body:not(.dark-theme) .parent-hero-sub{color:var(--muted)}
+    body:not(.dark-theme) .parent-hero-sub strong, body:not(.dark-theme) .parent-hero-sub b{color:var(--text)}
+    body:not(.dark-theme) .parent-observer-chip{background:#fff;border-color:var(--border);color:var(--text)}
+    /* 10) Grafikler */
+    .vcol-val{border-radius:8px 8px 3px 3px;background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0))}
+    .vchart-goal-line::after{content:"Hedef";position:absolute;right:0;top:-18px;font-size:.66rem;font-weight:800;color:#2563eb;background:var(--card);padding:0 4px;border-radius:4px}
+    body.dark-theme .vchart-goal-line::after{color:#60a5fa}
+    /* 11) Halka + konfeti */
+    .stu-ring{position:relative;width:64px;height:64px;flex:0 0 auto}
+    .stu-ring svg{transform:rotate(-90deg)}
+    .stu-ring .ring-bg{fill:none;stroke:var(--surface-2);stroke-width:7}
+    .stu-ring .ring-fg{fill:none;stroke:var(--primary);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+    .stu-ring .ring-fg.done{stroke:#16a34a}
+    .stu-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+    .stu-ring b{font-size:1rem}.stu-ring small{font-size:.62rem;color:var(--muted)}
+    .confetti{position:fixed;inset:0;pointer-events:none;z-index:6000;overflow:hidden}
+    .confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:confFall linear forwards}
+    @keyframes confFall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+    /* 12) Rozetler madalya görünümü */
+    .personal-badge-pill{border-radius:999px;padding:4px 12px 4px 6px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1px solid #fcd34d;color:#92400e;font-weight:700;box-shadow:0 1px 3px rgba(245,158,11,.25)}
+    body.dark-theme .personal-badge-pill{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#fcd34d}
+    /* 13) Geçiş animasyonları */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .app-main > .card:not(.hidden), .ptab:not(.hidden), #appLayout > div > .card:not(.hidden){animation:fadeUp .22s ease}
+    details[open] > .panel-body{animation:fadeUp .2s ease}
+    @media (prefers-reduced-motion: reduce){ .app-main > .card, .ptab, details[open] > .panel-body{animation:none !important} }
+    /* 14) Giriş ekranı */
+    #loginSection .role-ico.role-img{width:64px;height:64px}
+    #loginSection .forgot-row .text-link{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:700;text-decoration:none}
+    /* 15) Yazdırma */
+    .print-only{display:none}
+    @media print{
+      #printHeader{display:flex !important;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;padding:0 0 8px;border-bottom:2px solid #1e3a8a}
+      #printHeader b{display:block;font-size:16pt;color:#1e3a8a}#printHeader span{display:block;font-size:11pt}#printHeader small{margin-left:auto;font-size:9pt;color:#555}
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body.print-dg *{visibility:hidden} body.print-dg #dagilimCard, body.print-dg #dagilimCard *, body.print-dg #printHeader, body.print-dg #printHeader *{visibility:visible}
+      body.print-dg #dagilimCard{position:absolute;left:0;top:64px;width:100%} body.print-dg .dg-actions, body.print-dg .dg-tabs{display:none}
+      body.print-dg .dg-scroll{overflow:visible}
+      @page{margin:12mm}
+    }
+    body:not(.print-konu):not(.print-dg) #printHeader{display:none}
+    @media (max-width: 640px){ .card{padding:14px} .welcome-card{padding:12px 14px} }

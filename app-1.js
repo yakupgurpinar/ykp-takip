@@ -3618,3 +3618,37 @@
       return state.students.filter(s => mine.has(s.branch) || lowerU(s.mentorUsername) === lowerU(currentUser.username));
     }
 
+    function renderLinkStatusPanel() {
+      const box = document.getElementById("linkStatusBox");
+      if (!box || currentUser?.role !== "teacher") return;
+      const links = (typeof tgState !== "undefined" && tgState.links) || [];
+      const has = (u, r) => links.some(l => l.username === u && l.role === r && l.active !== false);
+      const onlyMissing = Boolean(state.linkOnlyMissing);
+      const br = state.linkBranch || "";
+      let studs = linkScopeStudents().sort((a, b) => String(a.branch).localeCompare(String(b.branch), "tr", { numeric: true }) || String(a.name).localeCompare(String(b.name), "tr"));
+      const branches = Array.from(new Set(studs.map(s => s.branch).filter(Boolean)));
+      if (br) studs = studs.filter(s => s.branch === br);
+      const rows = studs.map(s => ({ s, st: has(s.username, "student"), pt: has(s.username, "parent"), sk: consentRow(s.username, "student"), pk: consentRow(s.username, "parent") }));
+      const miss = r => !r.st || !r.pt || !r.sk || !r.pk;
+      const shown = onlyMissing ? rows.filter(miss) : rows;
+      const cnt = k => rows.filter(r => r[k]).length;
+      const ok = v => v ? `<span class="ls-ok">✔</span>` : `<span class="ls-no">✘</span>`;
+      const kv = c => c ? `<span class="ls-ok" title="${escapeHtml(fmtDateTimeTr(c.accepted_at))}">✔</span>${c.photo_ok ? " 📷" : ""}` : `<span class="ls-no">✘</span>`;
+      box.innerHTML = `
+        <small style="color:var(--muted); display:block; margin-bottom:8px;">Hatırlatmaların ulaşması için öğrencinin ve velinin Telegram'a bağlı olması gerekir. 📷: ödev fotoğrafı için açık rıza verildi.${usingCloudData() ? "" : " (Yerel modda Telegram bağlantısı görünmez.)"}</small>
+        <div class="ls-kpis">
+          <span class="pill ${cnt("st") === rows.length ? "pill-green" : "pill-amber"}">Öğrenci bildirim ${cnt("st")}/${rows.length}</span>
+          <span class="pill ${cnt("pt") === rows.length ? "pill-green" : "pill-amber"}">Veli bildirim ${cnt("pt")}/${rows.length}</span>
+          <span class="pill ${cnt("sk") === rows.length ? "pill-green" : "pill-amber"}">Öğrenci KVKK ${cnt("sk")}/${rows.length}</span>
+          <span class="pill ${cnt("pk") === rows.length ? "pill-green" : "pill-amber"}">Veli KVKK ${cnt("pk")}/${rows.length}</span>
+        </div>
+        <div class="row-actions" style="margin-top:6px;">
+          ${branches.length > 1 ? `<select style="max-width:160px;" onchange="state.linkBranch=this.value; renderLinkStatusPanel();"><option value="">Tüm sınıflar</option>${branches.map(b => `<option ${b === br ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select>` : ""}
+          <label style="display:flex; gap:6px; align-items:center; margin:0; font-weight:600;"><input type="checkbox" style="width:auto; min-height:0;" ${onlyMissing ? "checked" : ""} onchange="state.linkOnlyMissing=this.checked; renderLinkStatusPanel();" /> Yalnızca eksikler</label>
+          <button type="button" class="chip-btn" onclick="copyLinkReminder()">📋 Eksiklere hatırlatma metnini kopyala</button>
+        </div>
+        <div class="table-wrap"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th>Öğrenci bildirim<br/><small>Telegram / 📱</small></th><th>Veli bildirim<br/><small>Telegram / 📱</small></th><th>Öğrenci KVKK</th><th>Veli KVKK</th></tr></thead>
+          <tbody>${shown.map(r => `<tr><td><b>${escapeHtml(r.s.name)}</b> <small style="color:var(--muted);">${escapeHtml(r.s.studentNo || "")}</small></td><td>${escapeHtml(r.s.branch || "")}</td><td>${ok(r.st)}</td><td>${ok(r.pt)}</td><td>${kv(r.sk)}</td><td>${kv(r.pk)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">${onlyMissing ? "Eksik yok 👏" : "Öğrenci yok."}</td></tr>`}</tbody>
+        </table></div>`;
+    }
+

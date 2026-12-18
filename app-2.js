@@ -1,37 +1,3 @@
-    function renderLinkStatusPanel() {
-      const box = document.getElementById("linkStatusBox");
-      if (!box || currentUser?.role !== "teacher") return;
-      const links = (typeof tgState !== "undefined" && tgState.links) || [];
-      const has = (u, r) => links.some(l => l.username === u && l.role === r && l.active !== false);
-      const onlyMissing = Boolean(state.linkOnlyMissing);
-      const br = state.linkBranch || "";
-      let studs = linkScopeStudents().sort((a, b) => String(a.branch).localeCompare(String(b.branch), "tr", { numeric: true }) || String(a.name).localeCompare(String(b.name), "tr"));
-      const branches = Array.from(new Set(studs.map(s => s.branch).filter(Boolean)));
-      if (br) studs = studs.filter(s => s.branch === br);
-      const rows = studs.map(s => ({ s, st: has(s.username, "student"), pt: has(s.username, "parent"), sk: consentRow(s.username, "student"), pk: consentRow(s.username, "parent") }));
-      const miss = r => !r.st || !r.pt || !r.sk || !r.pk;
-      const shown = onlyMissing ? rows.filter(miss) : rows;
-      const cnt = k => rows.filter(r => r[k]).length;
-      const ok = v => v ? `<span class="ls-ok">✔</span>` : `<span class="ls-no">✘</span>`;
-      const kv = c => c ? `<span class="ls-ok" title="${escapeHtml(fmtDateTimeTr(c.accepted_at))}">✔</span>${c.photo_ok ? " 📷" : ""}` : `<span class="ls-no">✘</span>`;
-      box.innerHTML = `
-        <small style="color:var(--muted); display:block; margin-bottom:8px;">Hatırlatmaların ulaşması için öğrencinin ve velinin Telegram'a bağlı olması gerekir. 📷: ödev fotoğrafı için açık rıza verildi.${usingCloudData() ? "" : " (Yerel modda Telegram bağlantısı görünmez.)"}</small>
-        <div class="ls-kpis">
-          <span class="pill ${cnt("st") === rows.length ? "pill-green" : "pill-amber"}">Öğrenci bildirim ${cnt("st")}/${rows.length}</span>
-          <span class="pill ${cnt("pt") === rows.length ? "pill-green" : "pill-amber"}">Veli bildirim ${cnt("pt")}/${rows.length}</span>
-          <span class="pill ${cnt("sk") === rows.length ? "pill-green" : "pill-amber"}">Öğrenci KVKK ${cnt("sk")}/${rows.length}</span>
-          <span class="pill ${cnt("pk") === rows.length ? "pill-green" : "pill-amber"}">Veli KVKK ${cnt("pk")}/${rows.length}</span>
-        </div>
-        <div class="row-actions" style="margin-top:6px;">
-          ${branches.length > 1 ? `<select style="max-width:160px;" onchange="state.linkBranch=this.value; renderLinkStatusPanel();"><option value="">Tüm sınıflar</option>${branches.map(b => `<option ${b === br ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select>` : ""}
-          <label style="display:flex; gap:6px; align-items:center; margin:0; font-weight:600;"><input type="checkbox" style="width:auto; min-height:0;" ${onlyMissing ? "checked" : ""} onchange="state.linkOnlyMissing=this.checked; renderLinkStatusPanel();" /> Yalnızca eksikler</label>
-          <button type="button" class="chip-btn" onclick="copyLinkReminder()">📋 Eksiklere hatırlatma metnini kopyala</button>
-        </div>
-        <div class="table-wrap"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th>Öğrenci bildirim<br/><small>Telegram / 📱</small></th><th>Veli bildirim<br/><small>Telegram / 📱</small></th><th>Öğrenci KVKK</th><th>Veli KVKK</th></tr></thead>
-          <tbody>${shown.map(r => `<tr><td><b>${escapeHtml(r.s.name)}</b> <small style="color:var(--muted);">${escapeHtml(r.s.studentNo || "")}</small></td><td>${escapeHtml(r.s.branch || "")}</td><td>${ok(r.st)}</td><td>${ok(r.pt)}</td><td>${kv(r.sk)}</td><td>${kv(r.pk)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">${onlyMissing ? "Eksik yok 👏" : "Öğrenci yok."}</td></tr>`}</tbody>
-        </table></div>`;
-    }
-
     async function copyLinkReminder() {
       const links = (typeof tgState !== "undefined" && tgState.links) || [];
       const has = (u, r) => links.some(l => l.username === u && l.role === r && l.active !== false);
@@ -2944,25 +2910,26 @@
         ${[["all", "Tüm konular"], ["assigned", "Yalnız ödev verilenler"], ["missing", "Yalnız eksikler"]].map(([k, l]) => `<button type="button" class="kc-chip ${kcState.filter === k ? "on" : ""}" onclick="kcState.filter='${k}'; renderKonuCheck()">${l}</button>`).join("")}
         <span class="kc-sum"><span class="kc-ok">✓ ${d.sum.complete}</span><span class="kc-at">At ${d.sum.assigned}</span><span class="kc-eks">Eks ${d.sum.partial}</span><span class="kc-yok">Yok ${d.sum.missing}</span></span>
         <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)">➕ Konu ekle</button>
-        <button type="button" class="chip-btn kc-print" onclick="window.print()">🖨️ Yazdır</button>
+        <button type="button" class="chip-btn kc-print" onclick="printSection('konu', 'Konu Bazlı Ödev Kontrolü')">🖨️ Yazdır</button>
       </div>`;
       if (!d.students.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu seçimde öğrenci yok", "Sınıf ya da kademe seçimini değiştirin. Öğrenciler Ayarlar › Öğrenci Listesi'nden eklenir."); return; }
       if (!d.cols.length) { wrap.innerHTML = toolbar + (kcState.filter === "all" ? emptyStateHtml("📗", "Bu ders için konu yok", "➕ Konu ekle düğmesiyle konuları ekleyin ya da Ödev Planı › Kitaplar'dan kitap tanımlayın.", `<button type="button" class="chip-btn" onclick="switchSectionTab('homework'); switchHwSubTab('books')">📗 Kitaplara git</button>`) : emptyStateHtml("✅", "Bu filtreye uyan konu yok", "Eksik ya da verilmiş ödev bulunmuyor; \"Tüm konular\" ile hepsini görebilirsiniz.")); return; }
-      const head = `<tr><th class="kc-stu">Öğrenci</th><th class="kc-src">Kaynak</th>${d.cols.map(c => `<th class="kc-t ${c.recent ? "kc-recent" : ""}" title="${escapeHtml(c.t)} — tıkla: toplu işlem" onclick="kcColMenu(event, ${c.i})"><span class="kc-v">${escapeHtml(kcClean(c.t))}</span>${kcIsExtra(kcState.subject, kcCurGrade(d.students), c.t) ? `<i class="kc-xmark" title="Öğretmenin eklediği konu">＋</i>` : ""}${c.recent ? `<i class="kc-dot"></i>` : ""}</th>`).join("")}<th class="kc-tot">Tamam</th></tr>`;
+      const head = `<tr><th class="kc-stu">Öğrenci</th><th class="kc-src">Kaynak</th>${d.cols.map(c => `<th class="kc-t ${c.recent ? "kc-recent" : ""}" data-ci="${c.i}" title="${escapeHtml(c.t)} — tıkla: toplu işlem" onclick="kcColMenu(event, ${c.i})"><span class="kc-v">${escapeHtml(kcClean(c.t))}</span>${kcIsExtra(kcState.subject, kcCurGrade(d.students), c.t) ? `<i class="kc-xmark" title="Öğretmenin eklediği konu">＋</i>` : ""}${c.recent ? `<i class="kc-dot"></i>` : ""}</th>`).join("")}<th class="kc-tot">Tamam</th></tr>`;
       const body = d.rows.map((r, ri) => {
         const p = kcPct(r.ok, r.asg);
         const n = Math.max(1, r.bRows.length);
-        const stuCell = `<td class="kc-stu" rowspan="${n}"><b>${escapeHtml(r.stu.name || r.stu.username)}</b><small>${escapeHtml(r.stu.branch || "")}</small><div class="kc-pills">${p !== null ? `<span class="kc-pill ${kcPctCls(p)}">%${p}</span>` : ""}<span class="kc-pill kc-p-b">${r.bRows.length} kitap</span></div></td>`;
+        const stuCell = `<td class="kc-stu" rowspan="${n}"><b>${escapeHtml(r.stu.name || r.stu.username)}</b><small>${escapeHtml(r.stu.branch || "")}</small><div class="kc-pills">${p !== null ? `<span class="kc-pill ${kcPctCls(p)}">%${p}</span>` : ""}<span class="kc-pill kc-p-b">${r.bRows.length} kitap</span></div>${p !== null ? `<div class="kc-bar"><i class="${kcPctCls(p)}" style="width:${p}%"></i></div>` : ""}</td>`;
         if (!r.bRows.length) return `<tr class="kc-first">${stuCell}<td class="kc-src"><small class="muted">Bu derste kitabı yok</small></td>${d.cols.map(() => `<td class="kc-c"><span class="kc-none">·</span></td>`).join("")}<td class="kc-tot">—</td></tr>`;
         return r.bRows.map((br, bi) => {
           const bp = kcPct(br.ok, br.asg);
           return `<tr class="${bi === 0 ? "kc-first" : ""}">${bi === 0 ? stuCell : ""}<td class="kc-src"><b>${escapeHtml(br.book.title || "")}</b><small>${escapeHtml(br.book.publisher || br.book.subject || "")}${br.book.student_username ? " • kişiye özel" : ""}</small></td>${d.cols.map(c => {
             const cell = br.cells[c.i]; const [lbl, cls] = KC_LBL[cell.st];
             const doneByStu = cell.h && cell.st === "assigned" && hwDone(cell.h, r.stu.username);
-            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}${hwStatusRow(cell.h, r.stu.username)?.photo_path ? `<i class="kc-cam" title="Fotoğraf var">📷</i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
+            return cell.h ? `<td class="kc-c ${cell.canCheck ? "kc-click" : ""}" data-ci="${c.i}" ${cell.canCheck ? `onclick="kcCellPop(event, ${ri}, ${bi}, ${c.i})"` : ""} title="${escapeHtml(cell.h.title || "")}${cell.h.due_date ? " • son gün " + ddmm(cell.h.due_date) : ""}"><span class="${cls}">${lbl}</span>${doneByStu ? `<i class="kc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}${hwStatusRow(cell.h, r.stu.username)?.photo_path ? `<i class="kc-cam" title="Fotoğraf var">📷</i>` : ""}</td>` : `<td class="kc-c"><span class="kc-none">·</span></td>`;
           }).join("")}<td class="kc-tot"><span class="${kcPctCls(bp)}">${bp === null ? "—" : "%" + bp}</span></td></tr>`;
         }).join("");
       }).join("");
+      if (!wrap.dataset.hl) { wrap.dataset.hl = "1"; wrap.addEventListener("mouseover", e => { const t = e.target.closest("[data-ci]"); const ci = t?.dataset.ci; if (ci === wrap._hl) return; wrap.querySelectorAll(".kc-colhl").forEach(x => x.classList.remove("kc-colhl")); wrap._hl = ci; if (ci != null) wrap.querySelectorAll(`[data-ci="${ci}"]`).forEach(x => x.classList.add("kc-colhl")); }); wrap.addEventListener("mouseleave", () => { wrap.querySelectorAll(".kc-colhl").forEach(x => x.classList.remove("kc-colhl")); wrap._hl = null; }); }
       wrap.innerHTML = toolbar + `<div class="kc-scroll"><table class="kc-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
         <div class="kc-legend"><span><span class="kc-ok">✓</span> Yaptı</span><span><span class="kc-at">At</span> Atandı, kontrol bekliyor</span><span><span class="kc-eks">Eks</span> Eksik yaptı</span><span><span class="kc-yok">Yok</span> Yapmadı</span><span><span class="kc-none">·</span> Bu kitaptan ödev verilmedi</span><span><i class="kc-dot" style="position:static; display:inline-block;"></i> Son 7 günde ödev verilen konu</span><span><i class="kc-sdot" style="position:static; display:inline-block;"></i> Öğrenci "yaptım" dedi</span></div>`;
       window._kcLast = d;
@@ -3272,7 +3239,8 @@
           const total = Object.values(c).reduce((a, b) => a + b, 0);
           return { s, c, total, streak: computeStudentStreak(s.id) };
         }).sort((a, b) => b.total - a.total || String(a.s.name).localeCompare(String(b.s.name), "tr"));
-        return { ...g, subs, rows };
+        const mx = {}; subs.forEach(x => { mx[x] = Math.max(0, ...rows.map(r => r.c[x] || 0)); });
+        return { ...g, subs, rows, mx };
       }).filter(Boolean);
     }
 
@@ -3293,6 +3261,7 @@
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
             ${currentUser.superAdmin ? `<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
             <button type="button" class="dg-btn" onclick="exportDagilimExcel()">⤓ Excel İndir</button>
+            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')">🖨️ Yazdır</button>
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
           </div>
         </div>
@@ -3306,9 +3275,9 @@
             <div class="dg-scroll"><table class="dg-table">
               <thead><tr><th>Sıra</th><th>Kademe</th><th class="dg-name">Öğrenci</th><th>Şube</th><th>Seri</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th>Toplam</th></tr></thead>
               <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
-                <td class="dg-muted">${i + 1}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
+                <td class="dg-muted dg-rank">${r.total > 0 && i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
                 <td>${r.streak ? `<span class="dg-seri">${r.streak}g</span>` : `<span class="dg-muted">-</span>`}</td>
-                ${g.subs.map(s => `<td>${r.c[s] || 0}</td>`).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
+                ${g.subs.map(s => { const v = r.c[s] || 0; return v ? `<td class="dg-num" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</td>` : `<td class="dg-zero">0</td>`; }).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
             </table></div>
           </div>`).join("") : emptyStateHtml("🔎", "Bu filtrede öğrenci yok", "Üstteki filtrelerden başka bir kademe ya da dönem seçin.")}`;
     }
@@ -3606,6 +3575,7 @@
     function roleLabel() { return currentUser?.role === "teacher" ? (currentUser.superAdmin ? "Süper Admin" : "Öğretmen") : currentUser?.role === "parent" ? "Veli" : "Öğrenci"; }
     function syncProfileHeader() {
       const on = Boolean(currentUser);
+      applySideCollapse();
       document.body.classList.toggle("logged-in", on);
       document.getElementById("profileBtn")?.classList.toggle("hidden", !on);
       document.getElementById("quickSearchBtn")?.classList.toggle("hidden", currentUser?.role !== "teacher");
@@ -3628,7 +3598,7 @@
       const item = (ic, t, fn, extra = "") => `<button type="button" role="menuitem" onclick="closeProfileMenu(); ${fn}"><span>${ic}</span>${t}${extra}</button>`;
       const m = document.createElement("div");
       m.id = "profileMenu"; m.className = "profile-menu"; m.setAttribute("role", "menu");
-      m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small></div>
+      m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small><small class="pm-sync">${escapeHtml(document.getElementById("dbStatusBadge")?.textContent || "")} • ${escapeHtml(document.getElementById("lastSyncBadge")?.textContent || "")}</small></div>
         ${item("🔔", linked ? "Bildirimler (açık)" : "Bildirimleri aç", "openHeaderTg()", !linked && authState.active ? `<i class="pm-dot"></i>` : "")}
         ${isT ? item("🔐", "Şifremi değiştir", "openOwnPasswordDialog()") : ""}
         ${isS ? item("🔐", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')") : ""}
@@ -3671,4 +3641,32 @@
     function hideSplash() { const sp = document.getElementById("appSplash"); if (!sp) return; sp.classList.add("gone"); setTimeout(() => sp.remove(), 450); }
     window.addEventListener("load", () => setTimeout(hideSplash, 250));
     setTimeout(hideSplash, 4000);
+
+    // ---------- Görsel 2: halka, konfeti, yan menü, yazdırma ----------
+    function renderStuRing(val, goal, pct) {
+      const el = document.getElementById("stuRing"); if (!el) return;
+      const r = 26, c = 2 * Math.PI * r, off = c * (1 - Math.min(100, pct) / 100);
+      el.innerHTML = `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="ring-bg"/><circle cx="32" cy="32" r="${r}" class="ring-fg ${pct >= 100 ? "done" : ""}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><span><b>${val}</b><small>/ ${goal}</small></span>`;
+      const today = todayStr(0);
+      if (pct >= 100 && state.confettiDay !== today && currentUser?.role === "student") { state.confettiDay = today; saveState(); fireConfetti(); }
+    }
+    function fireConfetti() {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const box = document.createElement("div"); box.className = "confetti";
+      const colors = ["#2563eb", "#7c3aed", "#16a34a", "#f59e0b", "#ef4444", "#06b6d4"];
+      box.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${(Math.random() * 0.4).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join("");
+      document.body.appendChild(box); setTimeout(() => box.remove(), 3200);
+      showNotice("🎉 Günlük hedefini tamamladın, harika!");
+    }
+    function toggleSideCollapse() { state.sideCollapsed = !state.sideCollapsed; saveState(); applySideCollapse(); }
+    function applySideCollapse() { document.body.classList.toggle("side-collapsed", Boolean(state.sideCollapsed)); const b = document.querySelector(".side-collapse"); if (b) b.textContent = state.sideCollapsed ? "»" : "«"; }
+    function printSection(kind, title) {
+      document.getElementById("printHeaderTitle").textContent = title;
+      document.getElementById("printHeaderDate").textContent = formatTurkishLongDate(todayStr(0)) + (currentUser?.name ? " • " + currentUser.name : "");
+      document.body.classList.add("print-" + kind);
+      const done = () => { document.body.classList.remove("print-" + kind); window.removeEventListener("afterprint", done); };
+      window.addEventListener("afterprint", done);
+      try { window.print(); } catch (_) { showNotice("Bu ekranda yazdırma desteklenmiyor."); }
+      setTimeout(done, 60000);
+    }
 

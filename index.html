@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=58" />
+  <link rel="stylesheet" href="app.css?v=59" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -79,6 +79,7 @@
 
   <!-- ================= ÜST BAŞLIK ================= -->
   <div id="appSplash" class="app-splash" aria-hidden="true"><img src="img/emblem-400.webp" alt="" width="132" height="132" /><b>Ykp's Takip</b><span class="splash-dots"><i></i><i></i><i></i></span></div>
+  <div id="printHeader" class="print-only"><img src="img/emblem-128.webp" alt="" width="44" height="44" /><div><b>Ykp's Takip</b><span id="printHeaderTitle"></span></div><small id="printHeaderDate"></small></div>
   <header>
     <div class="brand">
       <img class="brand-emblem" src="img/emblem-128.webp" width="44" height="44" alt="Ykp's Takip amblemi" />
@@ -599,7 +600,7 @@
       <!-- ================= ÖĞRETMEN / ÖĞRENCİ: YAN MENÜ + ANA ALAN ================= -->
       <div id="appLayout" class="app-layout">
         <aside id="roleSectionTabsCard" class="card nav-tabs-card app-sidebar" aria-label="Bölümler">
-          <div class="sidebar-title">Bölümler</div>
+          <div class="sidebar-title">Bölümler <button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
               <span class="tab-ico"><img src="img/nv-grafik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
@@ -692,6 +693,7 @@
 
         <div class="info-box" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div id="stuRing" class="stu-ring"></div>
             <strong id="studentGoalProgressLabel">Bugünkü Hedef İlerlemesi: %0</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span id="studentStreakBadge" class="pill pill-blue">🔥 Seri: 0 Gün</span>
@@ -1665,9 +1667,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=58"></script>
-  <script defer src="app-2.js?v=58"></script>
-  <script defer src="app-3.js?v=58"></script>
-  <script defer src="app-4.js?v=58"></script>
+  <script defer src="app-1.js?v=59"></script>
+  <script defer src="app-2.js?v=59"></script>
+  <script defer src="app-3.js?v=59"></script>
+  <script defer src="app-4.js?v=59"></script>
 </body>
 </html>
