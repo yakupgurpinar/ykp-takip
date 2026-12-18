@@ -1563,3 +1563,13 @@
       .link-btn, .chip-btn{min-height:40px}
       .hw-dlg-head .chip-btn{min-width:40px;min-height:40px}
     }
+    /* Konu tablosu yerleşimi: ad sütunu isme göre, kaynak dar, kalan alan konulara eşit */
+    .kc-table{width:100%;min-width:0;table-layout:auto}
+    .kc-table .kc-stu{width:1%;min-width:0;max-width:none;white-space:nowrap;padding-right:14px}
+    .kc-table .kc-src{width:120px;min-width:110px;max-width:130px;padding:6px 8px;white-space:normal}
+    .kc-table .kc-src b{font-size:.84rem;line-height:1.2}
+    .kc-table .kc-src small{font-size:.72rem}
+    .kc-table th.kc-t{width:auto;min-width:44px;height:186px;padding:6px 3px 14px;text-align:center}
+    .kc-table .kc-tot{width:1%;white-space:nowrap}
+    .kc-v{white-space:normal;max-height:164px;max-width:2.5em;line-height:1.2;overflow:hidden;text-overflow:clip;word-break:break-word;hyphens:auto;text-align:left}
+    #parentKonuBox .kc-table .kc-stu{max-width:160px;white-space:normal}
