@@ -1707,40 +1707,55 @@
           <div><label for="bkPub">Yayınevi</label><input id="bkPub" placeholder="Örn: Hız Yayınları" /></div>
           <div><label for="bkTrack">Kademe</label><select id="bkTrack" onchange="renderBookForm(true)">${TRACKS.map(t => `<option value="${t}" ${t === track ? "selected" : ""}>${trackShort(t)}</option>`).join("")}</select></div>
           ${track === "ORTA" || track === "LISE" ? `<div><label for="bkGrade">Sınıf düzeyi</label><select id="bkGrade">${(track === "ORTA" ? [5, 6, 7] : [9, 10, 11]).map(g => `<option value="${g}">${g}. sınıf</option>`).join("")}</select></div>` : ""}
-          <div><label for="bkSubject">Ders</label><select id="bkSubject">${tsubs.map(s => `<option>${escapeHtml(s)}</option>`).join("") || `<option value="">Bu kademede dersiniz yok</option>`}</select></div>
-          <div><label for="bkBranch">Şube</label><select id="bkBranch"><option value="">Tüm ${trackShort(track)}</option>${branches.map(b => `<option>${escapeHtml(b)}</option>`).join("")}</select></div>
-          <div><label for="bkStudent">Tek öğrenciye (isteğe bağlı)</label><select id="bkStudent"><option value="">—</option>${studs.map(s => `<option value="${escapeHtml(s.username)}">${escapeHtml(s.name)} (${escapeHtml(s.branch)})</option>`).join("")}</select></div>
+          <div><label for="bkSubject">Ders</label><select id="bkSubject" onchange="bkRefreshAud()">${tsubs.map(s => `<option>${escapeHtml(s)}</option>`).join("") || `<option value="">Bu kademede dersiniz yok</option>`}</select></div>
           <div><label for="bkUnits">Toplam</label><input id="bkUnits" type="number" min="0" max="2000" value="40" inputmode="numeric" /></div>
           <div><label for="bkUnitLabel">Birim</label><select id="bkUnitLabel"><option>Test</option><option>Sayfa</option><option>Ünite</option><option>Deneme</option></select></div>
         </div>
+        <div id="bkAudWrap"></div>
         <label style="display:flex; gap:6px; align-items:center; margin-top:8px; font-weight:500;"><input type="checkbox" id="bkNumbered" /> Ayrıca numaralı birimleri de liste olarak ekle (Test 1, Test 2 … toplam kadar) — isteğe bağlı</label>
         <small style="color:var(--muted);">Dersin tüm üniteleri/konuları otomatik eklenir; listede olmayanları ödev verirken ekleyebilirsiniz.</small>
         <div class="row-actions"><button type="button" class="primary" onclick="createBook()">📗 Kitabı Ata</button></div>`;
       document.getElementById("bkTitle").value = keep.title;
       document.getElementById("bkPub").value = keep.pub;
+      bkRefreshAud();
     }
 
     async function createBook() {
       const v = id => (document.getElementById(id)?.value || "").trim();
-      const row = {
-        id: newUuid(), title: v("bkTitle"), publisher: v("bkPub"), subject: v("bkSubject"), track: v("bkTrack") || "LGS",
-        branch: v("bkBranch"), student_username: v("bkStudent"), total_units: Math.max(0, Math.round(Number(v("bkUnits")) || 0)),
+      const track = v("bkTrack") || "LGS";
+      const base = {
+        title: v("bkTitle"), publisher: v("bkPub"), subject: v("bkSubject"), track,
+        total_units: Math.max(0, Math.round(Number(v("bkUnits")) || 0)),
         unit_label: v("bkUnitLabel") || "Test", created_by: currentUser.username || "",
-        grade: Number(v("bkGrade")) || (row_trackGrade(v("bkTrack"))) || null
+        grade: Number(v("bkGrade")) || (row_trackGrade(track)) || null
       };
-      row.units = defaultBookUnits(row.subject, row.unit_label, row.total_units, Boolean(document.getElementById("bkNumbered")?.checked), row.grade);
-      if (!row.title) return alert("Kitap adını yazın.");
-      if (!row.subject || !canTeachSubject(row.subject)) return alert("Bu derste kitap atama yetkiniz yok.");
+      if (!base.title) return alert("Kitap adını yazın.");
+      if (!base.subject || !canTeachSubject(base.subject)) return alert("Bu derste kitap atama yetkiniz yok.");
+      base.units = defaultBookUnits(base.subject, base.unit_label, base.total_units, Boolean(document.getElementById("bkNumbered")?.checked), base.grade);
+      const mode = window._bkMode || "class";
+      let targets = [];
+      if (mode === "person") {
+        targets = [...(window._bkSel || [])].map(u => state.students.find(s => s.username === u)).filter(Boolean).map(s => ({ branch: s.branch || "", student_username: s.username }));
+        if (!targets.length) return alert("Kişisel kitap için en az bir öğrenci seçin.");
+      } else {
+        if (window._bkAll && saFull()) targets = [{ branch: "", student_username: "" }];
+        else targets = [...document.querySelectorAll(".bkBrChk:checked")].map(c => ({ branch: c.value, student_username: "" }));
+        if (!targets.length) return alert("En az bir şube seçin.");
+      }
+      const bad = targets.find(t => !saFull() && !canTeachIn(base.subject, t.branch));
+      if (bad) return alert(`${base.subject} dersine ${bad.branch} şubesinde atanmadınız.`);
+      const rows = targets.map(t => ({ id: newUuid(), ...base, ...t }));
       if (usingCloudData()) {
-        const { error } = await supaClient.from("books").insert(row);
+        const { error } = await supaClient.from("books").insert(rows);
         if (error) return alert("Kitap eklenemedi: " + error.message);
       }
-      state.books = [{ ...row, created_at: new Date().toISOString() }, ...(state.books || [])];
+      const now = new Date().toISOString();
+      state.books = [...rows.map(r => ({ ...r, created_at: now })), ...(state.books || [])];
       saveState();
       ["bkTitle", "bkPub"].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
-      renderBookList();
-      renderHomeworkForm();
-      showNotice(`"${row.title}" ${audienceLabel(row)} için eklendi; ${row.units.length} ünite/konu otomatik eklendi.`);
+      window._bkSel = new Set();
+      renderBookList(); renderHomeworkForm(); bkRefreshAud();
+      showNotice(`📗 "${base.title}" ${rows.length > 1 ? rows.length + " " + (mode === "person" ? "öğrenciye" : "şubeye") : audienceLabel(rows[0])} için eklendi; ${base.units.length} ünite/konu otomatik geldi.`);
     }
 
     async function deleteBook(id) {
@@ -1792,29 +1807,6 @@
       renderBookList();
       renderHomeworkForm();
       showNotice(`${b.title}: ${units.length} ünite kaydedildi.`);
-    }
-
-    function renderBookList() {
-      const box = document.getElementById("bookListWrap");
-      if (!box) return;
-      const list = myBooks();
-      box.innerHTML = list.length ? list.map(b => {
-          const hws = (state.bookHomeworks || []).filter(h => h.book_id === b.id);
-          const units = bookUnits(b);
-          const used = new Set(hws.map(h => h.unit).filter(Boolean));
-          return `<div class="asg-card">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <span><strong>${escapeHtml(b.title)}</strong> <small style="color:var(--muted);">${b.publisher ? escapeHtml(b.publisher) + " • " : ""}${escapeHtml(b.subject)} • ${escapeHtml(audienceLabel(b))}${b.total_units ? ` • ${b.total_units} ${escapeHtml(b.unit_label)}` : ""}</small></span>
-              <span class="pill pill-blue">${used.size}/${units.length} ünite ödevlendirildi • ${hws.length} ödev</span>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${units.map(u => `<span class="pill ${used.has(u.name) ? "pill-green" : ""}" style="${used.has(u.name) ? "" : "background:var(--border); color:var(--text);"}">${escapeHtml(u.name)}</span>`).join("")}</div>
-            <details style="margin-top:6px;"><summary style="font-size:0.8rem; cursor:pointer;">Üniteleri düzenle</summary>
-              <textarea id="bkUnits_${escapeHtml(b.id)}" rows="5" style="margin-top:6px;">${escapeHtml(units.map(u => u.name).join("\n"))}</textarea>
-              <div class="row-actions" style="margin-top:4px;"><button type="button" class="success" onclick="saveBookUnits('${escapeHtml(b.id)}')">Üniteleri kaydet</button><small style="color:var(--muted); align-self:center;">Her satıra bir ünite.</small></div>
-            </details>
-            <div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="deleteBook('${escapeHtml(b.id)}')">Kitabı sil</button></div>
-          </div>`;
-        }).join("") : `<div style="color:var(--muted); font-size:0.86rem;">Henüz kitap atanmadı.</div>`;
     }
 
     async function updateBookHomework(id, patch) {
@@ -3376,7 +3368,7 @@
     }
     function mySubjectsList() {
       if (!currentUser || currentUser.role !== "teacher") return [];
-      if (currentUser.superAdmin) return ALL_SUBJECTS;
+      if (saFull()) return ALL_SUBJECTS;
       return Array.from(new Set(myClassPairs().map(r => r.subject)));
     }
     function myTeachBranches() {
@@ -3385,7 +3377,7 @@
     }
     function canTeachIn(subject, branch) {
       if (!currentUser || currentUser.role !== "teacher") return false;
-      if (currentUser.superAdmin) return true;
+      if (saFull()) return true;
       return myClassPairs().some(r => r.subject === subject && r.branch === branch);
     }
     function teachesHw(h) {
@@ -3676,5 +3668,73 @@
       const h = (Number(m[2]) + 3) % 24;
       const day = m[3] === "*" ? "her gün" : ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"][(Number(m[3]) + (Number(m[2]) + 3 >= 24 ? 1 : 0)) % 7];
       return `${day} ${String(h).padStart(2, "0")}:${String(m[1]).padStart(2, "0")}`;
+    }
+
+    async function renderSystemStatus() {
+      const box = document.getElementById("systemStatusBox");
+      if (!box || !currentUser?.superAdmin) return;
+      if (!usingCloudData()) { box.innerHTML = `<div class="info-box" style="margin:0;">Sistem durumu güvenli girişte (Supabase) görünür.</div>`; return; }
+      box.innerHTML = `<div style="color:var(--muted);">Durum okunuyor…</div>`;
+      const { data, error } = await supaClient.rpc("admin_system_status");
+      if (error) { box.innerHTML = `<div class="alert-box">Durum okunamadı: ${escapeHtml(error.message)}</div>`; return; }
+      const d = data || {};
+      const jobs = d.jobs || [];
+      const bad = jobs.filter(j => j.status === "failed" || j.fails_7d > 0).length;
+      const stale = j => j.last_start && (Date.now() - new Date(j.last_start).getTime()) > (String(j.schedule).match(/\*\s+\*\s+\d$/) ? 8 : 1.5) * 864e5;
+      box.innerHTML = `
+        <div class="ls-kpis">
+          <span class="pill ${bad ? "pill-red" : "pill-green"}">${bad ? `${bad} işte hata var` : "Gece işleri sorunsuz ✔"}</span>
+          <span class="pill ${d.bot_token_set && !d.bot_token_invalid ? "pill-green" : "pill-red"}" title="${d.telegram_last_ok ? "Son başarılı Telegram yanıtı: " + escapeHtml(fmtDateTimeTr(d.telegram_last_ok)) : ""}">Telegram bot anahtarı: ${!d.bot_token_set ? "YOK ✘" : (d.bot_token_invalid ? "GEÇERSİZ ✘ (Telegram reddediyor)" : "kayıtlı ve çalışıyor ✔")}</span>
+          <span class="pill ${d.http_errors_24h ? "pill-amber" : "pill-green"}">Son 24 saat gönderim: ${d.http_24h ?? "?"} • hata: ${d.http_errors_24h ?? "?"}</span>
+          <span class="pill ${d.last_backup && (Date.now() - new Date(d.last_backup).getTime()) < 8 * 864e5 ? "pill-green" : "pill-amber"}">Son yedek: ${d.last_backup ? escapeHtml(fmtDateTimeTr(d.last_backup)) : "yok"}</span>
+        </div>
+        ${d.bot_token_invalid ? `<div class="alert-box" style="margin:6px 0;">⚠️ Telegram bot anahtarı geçersiz: bildirimler gönderilemiyor ve "Telegram'a Bağlan" çalışmıyor. Aşağıdaki "Telegram bot anahtarını yenileme" adımlarıyla yeni anahtarı Vault'a girin.</div>` : ""}
+        <div class="table-wrap"><table class="ls-table"><thead><tr><th>İş</th><th>Zaman (TSİ)</th><th>Son çalışma</th><th>Durum</th><th>7 gün hata</th></tr></thead>
+          <tbody>${jobs.map(j => `<tr><td><b>${escapeHtml(CRON_LABELS[j.job] || j.job)}</b><br><small style="color:var(--muted);">${escapeHtml(j.job)}</small></td><td>${escapeHtml(cronToTr(j.schedule))}</td>
+            <td>${j.last_start ? escapeHtml(fmtDateTimeTr(j.last_start)) : "<span style='color:var(--muted);'>henüz çalışmadı</span>"}${stale(j) ? ` <span class="pill pill-amber">gecikmiş</span>` : ""}</td>
+            <td>${!j.active ? `<span class="pill">Kapalı</span>` : (j.status === "succeeded" ? `<span class="ls-ok">✔ başarılı</span>` : (j.status === "failed" ? `<span class="ls-no" title="${escapeHtml(j.message || "")}">✘ hata</span>` : `<span style="color:var(--muted);">${escapeHtml(j.status || "—")}</span>`))}</td>
+            <td>${j.fails_7d ? `<span class="ls-no">${j.fails_7d}</span>` : "0"}</td></tr>`).join("")}</tbody></table></div>
+        <div class="ss-grid">
+          <div class="ss-card">
+            <b>🧹 Ödev fotoğrafları</b>
+            <div style="font-size:0.84rem; margin:4px 0;">Şu an ${d.photos ?? 0} fotoğraf kayıtlı. Son günü 60 günden eski ödevlerin fotoğrafları her gece 03:20'de otomatik silinir.</div>
+            <button type="button" class="chip-btn" onclick="runPhotoCleanupNow()">🧹 Şimdi temizle</button>
+          </div>
+          <div class="ss-card">
+            <b>🔑 Telegram bot anahtarını yenileme</b>
+            <ol style="font-size:0.82rem; margin:4px 0 0; padding-left:18px;">
+              <li>Telegram'da <b>@BotFather</b> ile sohbeti açın, <code>/revoke</code> yazın ve botunuzu seçin.</li>
+              <li>BotFather yeni anahtarı verir; eski anahtar o anda geçersiz olur.</li>
+              <li>Supabase panelinde <b>Vault</b> (Integrations › Vault) bölümünde <code>telegram_bot_token</code> kaydını yeni anahtarla güncelleyin.</li>
+              <li>Bu sayfayı yenileyin: "bot anahtarı kayıtlı ✔" görünmeli. Gerekirse Telegram ayarlarından webhook'u yeniden kurun.</li>
+            </ol>
+            <small style="color:var(--muted);">Anahtarı kimseyle (sohbet, e-posta) paylaşmayın; sistem anahtarı hiçbir zaman ekranda göstermez.</small>
+          </div>
+        </div>
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()">🔄 Yenile</button></div>`;
+    }
+
+    async function runPhotoCleanupNow() {
+      if (!currentUser?.superAdmin || !usingCloudData()) return;
+      if (!confirm("Son günü 60 günden eski ödevlerin fotoğrafları şimdi silinsin mi? (Bu işlem her gece zaten otomatik yapılır.)")) return;
+      const { data, error } = await supaClient.functions.invoke("photo-cleanup", { body: {} });
+      if (error || data?.ok === false) return alert("Temizlik yapılamadı: " + (error?.message || data?.error || ""));
+      showNotice(`🧹 ${data?.removed_files ?? 0} fotoğraf silindi (sınır: ${data?.cutoff}).`);
+      renderSystemStatus();
+    }
+
+    // ---------- Yedek geri yükleme provası ----------
+    async function runBackupRestoreTest(id) {
+      if (!currentUser?.superAdmin || !usingCloudData()) return;
+      showNotice("🧪 Prova yapılıyor…");
+      const { data, error } = await supaClient.rpc("backup_restore_test", { p_id: id });
+      if (error) return alert("Prova yapılamadı: " + error.message);
+      const d = data || {};
+      const ov = hwDialog("🧪 Geri yükleme provası", `
+        <div class="pill ${d.ok ? "pill-green" : "pill-red"}" style="margin-bottom:8px;">${d.ok ? "✔ Yedek bugünkü sisteme sorunsuz geri yüklenebilir" : "✘ Sorun bulundu"}</div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">Yedek: ${escapeHtml(fmtDateTimeTr(d.created_at))}. Canlı verilere dokunulmadı; yedekteki her tablo bugünkü yapıya okunarak denendi.${d.message ? " " + escapeHtml(d.message) : ""}</div>
+        <div class="table-wrap"><table class="ls-table"><thead><tr><th>Tablo</th><th>Yedekte</th><th>Şu an</th><th>Sonuç</th></tr></thead>
+          <tbody>${(d.tables || []).map(t => `<tr><td>${escapeHtml(t.table)}</td><td>${t.backup ?? "—"}</td><td>${t.live ?? "—"}</td><td>${t.ok ? `<span class="ls-ok">✔</span>` : `<span class="ls-no" title="${escapeHtml(t.error || "")}">✘ ${escapeHtml(String(t.error || "").slice(0, 60))}</span>`}</td></tr>`).join("")}</tbody></table></div>`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "620px";
     }
 

@@ -1,71 +1,3 @@
-    async function renderSystemStatus() {
-      const box = document.getElementById("systemStatusBox");
-      if (!box || !currentUser?.superAdmin) return;
-      if (!usingCloudData()) { box.innerHTML = `<div class="info-box" style="margin:0;">Sistem durumu güvenli girişte (Supabase) görünür.</div>`; return; }
-      box.innerHTML = `<div style="color:var(--muted);">Durum okunuyor…</div>`;
-      const { data, error } = await supaClient.rpc("admin_system_status");
-      if (error) { box.innerHTML = `<div class="alert-box">Durum okunamadı: ${escapeHtml(error.message)}</div>`; return; }
-      const d = data || {};
-      const jobs = d.jobs || [];
-      const bad = jobs.filter(j => j.status === "failed" || j.fails_7d > 0).length;
-      const stale = j => j.last_start && (Date.now() - new Date(j.last_start).getTime()) > (String(j.schedule).match(/\*\s+\*\s+\d$/) ? 8 : 1.5) * 864e5;
-      box.innerHTML = `
-        <div class="ls-kpis">
-          <span class="pill ${bad ? "pill-red" : "pill-green"}">${bad ? `${bad} işte hata var` : "Gece işleri sorunsuz ✔"}</span>
-          <span class="pill ${d.bot_token_set && !d.bot_token_invalid ? "pill-green" : "pill-red"}" title="${d.telegram_last_ok ? "Son başarılı Telegram yanıtı: " + escapeHtml(fmtDateTimeTr(d.telegram_last_ok)) : ""}">Telegram bot anahtarı: ${!d.bot_token_set ? "YOK ✘" : (d.bot_token_invalid ? "GEÇERSİZ ✘ (Telegram reddediyor)" : "kayıtlı ve çalışıyor ✔")}</span>
-          <span class="pill ${d.http_errors_24h ? "pill-amber" : "pill-green"}">Son 24 saat gönderim: ${d.http_24h ?? "?"} • hata: ${d.http_errors_24h ?? "?"}</span>
-          <span class="pill ${d.last_backup && (Date.now() - new Date(d.last_backup).getTime()) < 8 * 864e5 ? "pill-green" : "pill-amber"}">Son yedek: ${d.last_backup ? escapeHtml(fmtDateTimeTr(d.last_backup)) : "yok"}</span>
-        </div>
-        ${d.bot_token_invalid ? `<div class="alert-box" style="margin:6px 0;">⚠️ Telegram bot anahtarı geçersiz: bildirimler gönderilemiyor ve "Telegram'a Bağlan" çalışmıyor. Aşağıdaki "Telegram bot anahtarını yenileme" adımlarıyla yeni anahtarı Vault'a girin.</div>` : ""}
-        <div class="table-wrap"><table class="ls-table"><thead><tr><th>İş</th><th>Zaman (TSİ)</th><th>Son çalışma</th><th>Durum</th><th>7 gün hata</th></tr></thead>
-          <tbody>${jobs.map(j => `<tr><td><b>${escapeHtml(CRON_LABELS[j.job] || j.job)}</b><br><small style="color:var(--muted);">${escapeHtml(j.job)}</small></td><td>${escapeHtml(cronToTr(j.schedule))}</td>
-            <td>${j.last_start ? escapeHtml(fmtDateTimeTr(j.last_start)) : "<span style='color:var(--muted);'>henüz çalışmadı</span>"}${stale(j) ? ` <span class="pill pill-amber">gecikmiş</span>` : ""}</td>
-            <td>${!j.active ? `<span class="pill">Kapalı</span>` : (j.status === "succeeded" ? `<span class="ls-ok">✔ başarılı</span>` : (j.status === "failed" ? `<span class="ls-no" title="${escapeHtml(j.message || "")}">✘ hata</span>` : `<span style="color:var(--muted);">${escapeHtml(j.status || "—")}</span>`))}</td>
-            <td>${j.fails_7d ? `<span class="ls-no">${j.fails_7d}</span>` : "0"}</td></tr>`).join("")}</tbody></table></div>
-        <div class="ss-grid">
-          <div class="ss-card">
-            <b>🧹 Ödev fotoğrafları</b>
-            <div style="font-size:0.84rem; margin:4px 0;">Şu an ${d.photos ?? 0} fotoğraf kayıtlı. Son günü 60 günden eski ödevlerin fotoğrafları her gece 03:20'de otomatik silinir.</div>
-            <button type="button" class="chip-btn" onclick="runPhotoCleanupNow()">🧹 Şimdi temizle</button>
-          </div>
-          <div class="ss-card">
-            <b>🔑 Telegram bot anahtarını yenileme</b>
-            <ol style="font-size:0.82rem; margin:4px 0 0; padding-left:18px;">
-              <li>Telegram'da <b>@BotFather</b> ile sohbeti açın, <code>/revoke</code> yazın ve botunuzu seçin.</li>
-              <li>BotFather yeni anahtarı verir; eski anahtar o anda geçersiz olur.</li>
-              <li>Supabase panelinde <b>Vault</b> (Integrations › Vault) bölümünde <code>telegram_bot_token</code> kaydını yeni anahtarla güncelleyin.</li>
-              <li>Bu sayfayı yenileyin: "bot anahtarı kayıtlı ✔" görünmeli. Gerekirse Telegram ayarlarından webhook'u yeniden kurun.</li>
-            </ol>
-            <small style="color:var(--muted);">Anahtarı kimseyle (sohbet, e-posta) paylaşmayın; sistem anahtarı hiçbir zaman ekranda göstermez.</small>
-          </div>
-        </div>
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()">🔄 Yenile</button></div>`;
-    }
-
-    async function runPhotoCleanupNow() {
-      if (!currentUser?.superAdmin || !usingCloudData()) return;
-      if (!confirm("Son günü 60 günden eski ödevlerin fotoğrafları şimdi silinsin mi? (Bu işlem her gece zaten otomatik yapılır.)")) return;
-      const { data, error } = await supaClient.functions.invoke("photo-cleanup", { body: {} });
-      if (error || data?.ok === false) return alert("Temizlik yapılamadı: " + (error?.message || data?.error || ""));
-      showNotice(`🧹 ${data?.removed_files ?? 0} fotoğraf silindi (sınır: ${data?.cutoff}).`);
-      renderSystemStatus();
-    }
-
-    // ---------- Yedek geri yükleme provası ----------
-    async function runBackupRestoreTest(id) {
-      if (!currentUser?.superAdmin || !usingCloudData()) return;
-      showNotice("🧪 Prova yapılıyor…");
-      const { data, error } = await supaClient.rpc("backup_restore_test", { p_id: id });
-      if (error) return alert("Prova yapılamadı: " + error.message);
-      const d = data || {};
-      const ov = hwDialog("🧪 Geri yükleme provası", `
-        <div class="pill ${d.ok ? "pill-green" : "pill-red"}" style="margin-bottom:8px;">${d.ok ? "✔ Yedek bugünkü sisteme sorunsuz geri yüklenebilir" : "✘ Sorun bulundu"}</div>
-        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">Yedek: ${escapeHtml(fmtDateTimeTr(d.created_at))}. Canlı verilere dokunulmadı; yedekteki her tablo bugünkü yapıya okunarak denendi.${d.message ? " " + escapeHtml(d.message) : ""}</div>
-        <div class="table-wrap"><table class="ls-table"><thead><tr><th>Tablo</th><th>Yedekte</th><th>Şu an</th><th>Sonuç</th></tr></thead>
-          <tbody>${(d.tables || []).map(t => `<tr><td>${escapeHtml(t.table)}</td><td>${t.backup ?? "—"}</td><td>${t.live ?? "—"}</td><td>${t.ok ? `<span class="ls-ok">✔</span>` : `<span class="ls-no" title="${escapeHtml(t.error || "")}">✘ ${escapeHtml(String(t.error || "").slice(0, 60))}</span>`}</td></tr>`).join("")}</tbody></table></div>`);
-      ov.querySelector(".hw-dlg").style.maxWidth = "620px";
-    }
-
     // =========================================================
     // SÜPER ADMİN: ÖĞRENCİ BİLGİ GÜNCELLEME (tekli + toplu)
     // =========================================================
@@ -2780,11 +2712,11 @@
 
     function kcSubjects() {
       const subs = mySubjectsList();
-      return subs.filter(s => currentUser?.superAdmin ? (state.books || []).some(b => b.subject === s) || (state.bookHomeworks || []).some(h => h.subject === s) : true).sort((a, b) => a.localeCompare(b, "tr"));
+      return subs.filter(s => saFull() ? (state.books || []).some(b => b.subject === s) || (state.bookHomeworks || []).some(h => h.subject === s) : true).sort((a, b) => a.localeCompare(b, "tr"));
     }
     function kcBranches(subject) {
       const all = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean)));
-      const list = currentUser?.superAdmin ? all : myClassPairs().filter(r => r.subject === subject).map(r => r.branch);
+      const list = saFull() ? all : myClassPairs().filter(r => r.subject === subject).map(r => r.branch);
       return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, "tr"));
     }
     function kcGrades(subject) {
@@ -2883,6 +2815,11 @@
       const wrap = document.getElementById("konuCheckWrap");
       if (!wrap || !currentUser || currentUser.role !== "teacher") return;
       kcClosePop();
+      const v = kcState.view || "book";
+      if (v === "book") renderBookCheck(wrap); else renderKonuMap(wrap);
+      wrap.insertAdjacentHTML("afterbegin", `<div class="bc-viewbar"><div class="kc-seg"><button type="button" class="${v === "book" ? "on" : ""}" onclick="kcState.view='book'; renderKonuCheck()">📗 Kitap Kontrolü</button><button type="button" class="${v === "topic" ? "on" : ""}" onclick="kcState.view='topic'; renderKonuCheck()">🗺️ Konu Haritası</button></div>${adminModeSeg()}</div>`);
+    }
+    function renderKonuMap(wrap) {
       const subs = kcSubjects();
       if (!subs.length) { wrap.innerHTML = `<div class="info-box">Size atanmış bir ders yok. Süper Admin, Ayarlar &gt; Branş Öğretmeni bölümünden ders/sınıf ataması yapmalı.</div>`; return; }
       if (!subs.includes(kcState.subject)) kcState.subject = subs[0];
@@ -3594,6 +3531,7 @@
       const m = document.createElement("div");
       m.id = "profileMenu"; m.className = "profile-menu"; m.setAttribute("role", "menu");
       m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small><small class="pm-sync">${escapeHtml(document.getElementById("dbStatusBadge")?.textContent || "")} • ${escapeHtml(document.getElementById("lastSyncBadge")?.textContent || "")}</small></div>
+        ${currentUser.superAdmin ? item(state.adminMode === "teacher" ? "🛡️" : "👤", state.adminMode === "teacher" ? "Yönetici görünümüne geç" : "Öğretmen görünümüne geç (derslerim)", "setAdminMode(state.adminMode === 'teacher' ? 'admin' : 'teacher')") : ""}
         ${item("🔔", linked ? "Bildirimler (açık)" : "Bildirimleri aç", "openHeaderTg()", !linked && authState.active ? `<i class="pm-dot"></i>` : "")}
         ${isT ? item("🔐", "Şifremi değiştir", "openOwnPasswordDialog()") : ""}
         ${isS ? item("🔐", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')") : ""}
@@ -3663,5 +3601,152 @@
       window.addEventListener("afterprint", done);
       try { window.print(); } catch (_) { showNotice("Bu ekranda yazdırma desteklenmiyor."); }
       setTimeout(done, 60000);
+    }
+
+    // =========================================================
+    // ⭐ BİREYSEL (KİŞİYE ÖZEL) ÖDEV
+    // =========================================================
+    const ihState = { students: new Set(), subject: "", bookId: "", topic: "", range: "", due: "", note: "", branch: "" };
+    function ihSubjectsFor(stu) {
+      const subs = getDailySubjectsForTrack(inferStudentTrack(stu));
+      return subs.filter(s => currentUser?.superAdmin || canTeachIn(s, stu.branch));
+    }
+    function ihOpenLoad(stu) {
+      const t = todayStr(0), t7 = todayStr(7);
+      return myHomeworks(stu).filter(h => !hwDone(h, stu.username) && !hwStatusRow(h, stu.username)?.teacher_status && (!h.due_date || (h.due_date >= todayStr(-2) && h.due_date <= t7))).length;
+    }
+    function ihTemplates() { return Array.isArray(state.indivTemplates) ? state.indivTemplates : []; }
+
+    function openIndividualHw(stuIds, preset = {}) {
+      if (currentUser?.role !== "teacher") return;
+      const list = (Array.isArray(stuIds) ? stuIds : [stuIds]).map(id => state.students.find(s => s.id === id || s.username === id)).filter(Boolean);
+      const first = list[0];
+      ihState.branch = preset.branch || first?.branch || "";
+      ihState.students = new Set(list.map(s => s.username));
+      const subs = first ? ihSubjectsFor(first) : mySubjectsList();
+      ihState.subject = preset.subject && subs.includes(preset.subject) ? preset.subject : (subs[0] || "");
+      ihState.bookId = preset.bookId || "";
+      ihState.topic = preset.topic || "";
+      ihState.range = preset.range || "";
+      ihState.note = preset.note || "";
+      ihState.due = preset.due || todayStr(3);
+      const dlg = hwDialog("⭐ Kişiye özel ödev", `<div id="ihBody"></div>`);
+      dlg.querySelector(".hw-dlg").style.maxWidth = "640px";
+      renderIndividualHw();
+    }
+    function ihReadForm() {
+      const v = id => document.getElementById(id)?.value;
+      if (document.getElementById("ihSubject")) {
+        ihState.subject = v("ihSubject") || ihState.subject; ihState.bookId = v("ihBook") || ""; ihState.topic = v("ihTopic") || "";
+        ihState.range = (v("ihRange") || "").trim(); ihState.due = v("ihDue") || ihState.due; ihState.note = (v("ihNote") || "").trim();
+      }
+    }
+    function renderIndividualHw() {
+      const box = document.getElementById("ihBody"); if (!box) return;
+      const branches = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).filter(b => currentUser.superAdmin || myTeachBranches().includes(b) || state.students.some(s => s.branch === b && lowerU(s.mentorUsername) === lowerU(currentUser.username))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      if (!ihState.branch) ihState.branch = branches[0] || "";
+      const classStuds = state.students.filter(s => s.branch === ihState.branch).sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
+      const sel = classStuds.filter(s => ihState.students.has(s.username));
+      const ref = sel[0] || classStuds[0];
+      const subs = ref ? ihSubjectsFor(ref) : [];
+      if (!subs.includes(ihState.subject)) ihState.subject = subs[0] || "";
+      const books = ref ? kcBooksFor(ref, ihState.subject).filter(b => !b.student_username || ihState.students.has(b.student_username)) : [];
+      if (!books.some(b => b.id === ihState.bookId)) ihState.bookId = books[0]?.id || "";
+      const g = ref ? studentGrade(ref) : 0;
+      const book = books.find(b => b.id === ihState.bookId);
+      const topics = Array.from(new Set([...(typeof kcYearTopics === "function" ? kcYearTopics(ihState.subject, g) : getTopicsForSubject(ihState.subject, g)), ...bookUnits(book).map(u => u.name)])).filter(Boolean);
+      const sugg = ref && sel.length === 1 ? ihSuggestions(ref) : [];
+      const tpls = ihTemplates().filter(t => !t.subject || t.subject === ihState.subject);
+      const opt = (v, l, cur) => `<option value="${escapeHtml(v)}" ${v === cur ? "selected" : ""}>${escapeHtml(l)}</option>`;
+      box.innerHTML = `
+        <div class="ih-grid">
+          <div><label>Sınıf</label><select onchange="ihReadForm(); ihState.branch=this.value; ihState.students=new Set(); renderIndividualHw()">${branches.map(b => opt(b, b, ihState.branch)).join("")}</select></div>
+          <div><label>Ders</label><select id="ihSubject" onchange="ihReadForm(); ihState.bookId=''; renderIndividualHw()">${subs.map(s => opt(s, s, ihState.subject)).join("") || `<option value="">Bu sınıfta dersiniz yok</option>`}</select></div>
+        </div>
+        <label style="margin-top:8px;">Öğrenciler <small class="muted">(birden fazla seçebilirsiniz)</small></label>
+        <div class="ih-studs">${classStuds.map(s => { const on = ihState.students.has(s.username); const load = ihOpenLoad(s); return `<button type="button" class="ih-stu ${on ? "on" : ""}" onclick="ihReadForm(); ihToggleStu('${escapeHtml(s.username)}')">${on ? "✓ " : ""}${escapeHtml(s.name)}${load ? ` <small class="${load >= 5 ? "ih-heavy" : ""}">${load} açık</small>` : ""}</button>`; }).join("") || `<small class="muted">Bu sınıfta öğrenci yok.</small>`}</div>
+        ${sel.some(s => ihOpenLoad(s) >= 5) ? `<div class="ih-warn">⚠️ ${sel.filter(s => ihOpenLoad(s) >= 5).map(s => escapeHtml(s.name)).join(", ")} — önümüzdeki 7 günde zaten 5+ açık ödevi var. Süreyi uzatmayı ya da ödevi küçültmeyi düşünün.</div>` : ""}
+        ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen konular</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="ihReadForm(); ihState.subject='${escapeHtml(x.subject)}'; ihState.topic='${escapeHtml(x.topic).replace(/'/g, "\\'")}'; ihState.note='${escapeHtml(x.note).replace(/'/g, "\\'")}'; renderIndividualHw()">${escapeHtml(x.label)}</button>`).join("")}</div>` : ""}
+        ${tpls.length ? `<div class="ih-sugg"><b>📌 Şablonlarım</b>${tpls.map((t, i) => `<span class="ih-tpl"><button type="button" class="chip-btn" onclick="ihApplyTpl(${ihTemplates().indexOf(t)})">${escapeHtml(t.name)}</button><button type="button" class="ih-x" title="Şablonu sil" onclick="ihDelTpl(${ihTemplates().indexOf(t)})">✕</button></span>`).join("")}</div>` : ""}
+        <div class="ih-grid" style="margin-top:8px;">
+          <div><label>Kitap</label><select id="ihBook" onchange="ihReadForm(); renderIndividualHw()">${books.map(b => opt(b.id, b.title + (b.student_username ? " (kişiye özel)" : ""), ihState.bookId)).join("") || `<option value="">Bu derste kitap yok</option>`}</select></div>
+          <div><label>Konu</label><select id="ihTopic"><option value="">— Konu seçin (isteğe bağlı) —</option>${topics.map(t => opt(t, t, ihState.topic)).join("")}</select></div>
+          <div><label>Test / sayfa</label><input id="ihRange" placeholder="Örn: Test 3–4 veya s. 40–45" value="${escapeHtml(ihState.range)}" /></div>
+          <div><label>Son gün</label><input id="ihDue" type="date" value="${escapeHtml(ihState.due)}" min="${todayStr(0)}" /></div>
+        </div>
+        <label style="margin-top:8px;">Öğrenciye not <small class="muted">(öğrenci ve veli görür)</small></label>
+        <textarea id="ihNote" rows="2" maxlength="300" placeholder="Örn: Bu konuda zorlandığını gördüm, şu 2 testi çöz.">${escapeHtml(ihState.note)}</textarea>
+        <div class="row-actions">
+          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()">⭐ ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
+          <button type="button" onclick="ihSaveTpl()">📌 Şablon olarak kaydet</button>
+        </div>
+        ${!books.length ? `<small class="muted">Bu derste bu sınıfa tanımlı kitap yok. Önce Ödev Planı › Kitaplar'dan kitap ekleyin.</small>` : ""}`;
+    }
+    function ihToggleStu(u) { ihState.students.has(u) ? ihState.students.delete(u) : ihState.students.add(u); renderIndividualHw(); }
+    function ihSuggestions(stu) {
+      const out = [], seen = new Set();
+      (state.bookHomeworks || []).filter(h => inAudience(stu, h) && ["partial", "missing"].includes(hwStatusRow(h, stu.username)?.teacher_status))
+        .sort((a, b) => String(b.due_date || "").localeCompare(String(a.due_date || ""))).forEach(h => {
+          const k = h.subject + "|" + (h.unit || h.title); if (seen.has(k) || out.length >= 4) return; seen.add(k);
+          out.push({ subject: h.subject, topic: h.unit || "", label: `🔁 ${h.subject} • ${h.unit || h.title}`, note: "Önceki ödevde eksik kaldı; bu konuyu tekrar çalışalım." });
+        });
+      try {
+        computeTopicWeakness(stu).slice(0, 3).forEach(w => {
+          const k = w.subject + "|" + w.topic; if (seen.has(k)) return; seen.add(k);
+          out.push({ subject: w.subject, topic: w.topic, label: `🎯 ${w.subject} • ${w.topic} (${w.wrong} yanlış)`, note: "Denemelerde bu konuda yanlışların var; konu tekrarı + test." });
+        });
+      } catch (_) {}
+      return out.filter(x => ihSubjectsFor(stu).includes(x.subject)).slice(0, 6);
+    }
+    function ihSaveTpl() {
+      ihReadForm();
+      const name = prompt("Şablon adı:", ihState.topic ? `${ihState.topic} tekrarı` : "Telafi ödevi");
+      if (!name) return;
+      state.indivTemplates = [...ihTemplates(), { name: name.slice(0, 40), subject: ihState.subject, topic: ihState.topic, range: ihState.range, note: ihState.note, days: Math.max(1, Math.round((new Date(ihState.due) - new Date(todayStr(0))) / 864e5) || 3) }];
+      saveState(); renderIndividualHw(); showNotice("📌 Şablon kaydedildi (bu cihazda).");
+    }
+    function ihApplyTpl(i) {
+      const t = ihTemplates()[i]; if (!t) return;
+      ihReadForm();
+      Object.assign(ihState, { subject: t.subject || ihState.subject, topic: t.topic || "", range: t.range || "", note: t.note || "", due: todayStr(t.days || 3) });
+      renderIndividualHw();
+    }
+    function ihDelTpl(i) { if (!confirm("Şablon silinsin mi?")) return; state.indivTemplates = ihTemplates().filter((_, j) => j !== i); saveState(); renderIndividualHw(); }
+    async function saveIndividualHw() {
+      ihReadForm();
+      const studs = state.students.filter(s => ihState.students.has(s.username));
+      const book = (state.books || []).find(b => b.id === ihState.bookId);
+      if (!studs.length) return alert("En az bir öğrenci seçin.");
+      if (!book) return alert("Kitap seçin.");
+      if (!ihState.topic && !ihState.range) return alert("Konu seçin ya da test/sayfa aralığı yazın.");
+      const notMine = studs.filter(s => !currentUser.superAdmin && !canTeachIn(ihState.subject, s.branch));
+      if (notMine.length) return alert(`${ihState.subject} dersine ${notMine[0].branch} sınıfında atanmadınız.`);
+      const title = ihState.topic ? (ihState.range ? `${ihState.topic} • ${ihState.range}` : ihState.topic) : ihState.range;
+      const rows = studs.map(s => ({ id: newUuid(), book_id: book.id, subject: ihState.subject, title, unit: ihState.topic || "", track: book.track || inferStudentTrack(s), branch: s.branch || "", student_username: s.username, due_date: ihState.due || null, note: ihState.note, assignment_id: null, created_by: currentUser.username || "" }));
+      if (usingCloudData()) {
+        if (navigator.onLine === false) return alert("İnternet yokken ödev verilemiyor.");
+        const { error } = await supaClient.from("book_homeworks").insert(rows);
+        if (error) return alert("Ödev verilemedi: " + error.message);
+      }
+      const now = new Date().toISOString();
+      state.bookHomeworks = [...rows.map(r => ({ ...r, created_at: now })), ...(state.bookHomeworks || [])];
+      saveState(); closeHwDialog();
+      try { renderTeacherHomework(); } catch (_) {}
+      if (state.activeTeacherTab === "konu") renderKonuCheck();
+      if (typeof detailTargetStudentId !== "undefined" && detailTargetStudentId) renderDetailIndivBox();
+      showNotice(`⭐ ${rows.length} öğrenciye kişiye özel ödev verildi${usingCloudData() ? "; öğrenciye ve veliye bildirim gidiyor" : ""}.`);
+    }
+    // Öğrenci detay penceresi: özel ödev + öneriler
+    function renderDetailIndivBox() {
+      const box = document.getElementById("detailIndivBox"); if (!box) return;
+      const stu = currentUser?.role === "teacher" && typeof detailTargetStudentId !== "undefined" ? state.students.find(s => s.id === detailTargetStudentId) : null;
+      if (!stu || !ihSubjectsFor(stu).length) { box.innerHTML = ""; return; }
+      const mine = myHomeworks(stu).filter(h => h.student_username === stu.username);
+      const done = mine.filter(h => hwStatusRow(h, stu.username)?.teacher_status === "complete" || (!hwStatusRow(h, stu.username)?.teacher_status && hwDone(h, stu.username))).length;
+      const sugg = ihSuggestions(stu);
+      box.innerHTML = `<div class="ih-detail">
+        <div class="ih-detail-head"><b>⭐ Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')">📋 Bu öğrenciye ödev ver</button></div>
+        ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="openIndividualHw('${escapeHtml(stu.id)}', { subject: '${escapeHtml(x.subject)}', topic: '${escapeHtml(x.topic).replace(/'/g, "\\'")}', note: '${escapeHtml(x.note).replace(/'/g, "\\'")}' })">${escapeHtml(x.label)}</button>`).join("")}</div>` : `<small class="muted">Eksik/yapılmadı işaretli ödev ya da deneme yanlışı olmadığı için öneri yok.</small>`}
+      </div>`;
     }
 
