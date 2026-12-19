@@ -901,8 +901,11 @@
         const keys = new Set(Object.keys(th));
         contacts = Object.entries(th).map(([k, ms]) => { const [su] = k.split("||"); const s = state.students.find(x => x.username === su); return { k, title: s?.name || su, sub: s ? `${s.branch} • ${s.studentNo || ""}` : "", last: ms[ms.length - 1], unread: ms.filter(msgUnread).length }; })
           .sort((a, b) => String(b.last.created_at).localeCompare(String(a.last.created_at)));
+        // Yeni başlatılan (henüz mesajı olmayan) yazışma: listede en üste geçici kişi olarak ekle
+        const draftStu = sel && !th[sel] ? studs.find(s => threadKey(s.username, currentUser.username) === sel) : null;
+        if (draftStu) { contacts.unshift({ k: sel, title: draftStu.name || draftStu.username, sub: `${draftStu.branch || ""} • ${draftStu.studentNo || ""}`, last: null, unread: 0 }); keys.add(sel); }
         const newOpts = studs.filter(s => !keys.has(threadKey(s.username, currentUser.username))).sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
-        contacts.newSelect = newOpts.length ? `<div style="display:flex; gap:6px; margin-bottom:8px;"><select id="msgNewStu" aria-label="Yeni mesaj için öğrenci">${newOpts.map(s => `<option value="${escapeHtml(s.username)}">${escapeHtml(s.name)} (${escapeHtml(s.branch)})</option>`).join("")}</select><button type="button" class="chip-btn" onclick="state.commThread = threadKey(document.getElementById('msgNewStu').value, currentUser.username); renderCommAll();">✉️ Yeni</button></div>` : "";
+        contacts.newSelect = newOpts.length ? `<div style="display:flex; gap:6px; margin-bottom:8px;"><select id="msgNewStu" aria-label="Yeni mesaj için öğrenci">${newOpts.map(s => `<option value="${escapeHtml(s.username)}">${escapeHtml(s.name)} (${escapeHtml(s.branch)})</option>`).join("")}</select><button type="button" class="chip-btn" onclick="startNewThread()">✉️ Yeni</button></div>` : "";
       } else {
         const stu = commStudent();
         contacts = familyTeachers(stu).map(t => { const k = threadKey(stu.username, t.username); const ms = th[k] || []; return { k, title: t.name, sub: t.roleTxt, last: ms[ms.length - 1], unread: ms.filter(msgUnread).length }; })
@@ -932,6 +935,13 @@
       return `<div class="comm-msg">${list}${conv}</div>`;
     }
 
+    function startNewThread() {
+      const u = document.getElementById("msgNewStu")?.value;
+      if (!u) return;
+      state.commThread = threadKey(u, currentUser.username);
+      renderCommAll();
+      setTimeout(() => { const t = document.getElementById("msgBody"); if (t) { t.focus(); t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
+    }
     async function openThread(k) {
       state.commThread = k;
       const c = commState(), isT = currentUser?.role === "teacher";
