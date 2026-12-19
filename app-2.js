@@ -3472,7 +3472,7 @@
       const m = document.createElement("div");
       m.id = "profileMenu"; m.className = "profile-menu"; m.setAttribute("role", "menu");
       m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small><small class="pm-sync">${escapeHtml(document.getElementById("dbStatusBadge")?.textContent || "")} • ${escapeHtml(document.getElementById("lastSyncBadge")?.textContent || "")}</small></div>
-        ${currentUser.superAdmin ? item(state.adminMode === "teacher" ? "🛡️" : "👤", state.adminMode === "teacher" ? "Yönetici görünümüne geç" : "Öğretmen görünümüne geç (derslerim)", "setAdminMode(state.adminMode === 'teacher' ? 'admin' : 'teacher')") : ""}
+        ${realSA() ? item(state.adminMode === "teacher" ? "🛡️" : "👤", state.adminMode === "teacher" ? "Yönetici görünümüne geç" : "Öğretmen görünümüne geç (derslerim)", "setAdminMode(state.adminMode === 'teacher' ? 'admin' : 'teacher')") : ""}
         ${item("🔔", linked ? "Bildirimler (açık)" : "Bildirimleri aç", "openHeaderTg()", !linked && authState.active ? `<i class="pm-dot"></i>` : "")}
         ${isT ? item("🔐", "Şifremi değiştir", "openOwnPasswordDialog()") : ""}
         ${isS ? item("🔐", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')") : ""}
@@ -3695,15 +3695,30 @@
     // 📗 KOLAY KİTAP KONTROLÜ (öğrenci × kitap•konu ızgarası)
     // =========================================================
     function saFull() { return Boolean(currentUser?.superAdmin) && state.adminMode !== "teacher"; }
-    function setAdminMode(m) {
+    function realSA() { return Boolean(currentUser?._realSA || currentUser?.superAdmin); }
+    function applyAdminModeFlag() {
+      if (currentUser?.role !== "teacher" || !realSA()) return;
+      if (!currentUser._realSA) currentUser = { ...currentUser, _realSA: true };
+      currentUser.superAdmin = state.adminMode !== "teacher";
+      document.body.classList.toggle("as-teacher", !currentUser.superAdmin);
+      let bar = document.getElementById("asTeacherBar");
+      if (!currentUser.superAdmin) {
+        if (!bar) { bar = document.createElement("div"); bar.id = "asTeacherBar"; bar.className = "as-teacher-bar"; document.body.appendChild(bar); }
+        bar.innerHTML = `<span>👤 <b>Öğretmen görünümündesiniz</b> — bir branş öğretmeninin gördüğü ekran</span><button type="button" onclick="setAdminMode('admin')">🛡️ Yöneticiye dön</button>`;
+      } else bar?.remove();
+    }
+    async function setAdminMode(m) {
+      if (!realSA()) return;
       state.adminMode = m; saveState();
-      showNotice(m === "teacher" ? "👤 Öğretmen görünümü: yalnızca kendi dersleriniz ve sınıflarınız." : "🛡️ Yönetici görünümü: tüm dersler ve sınıflar.");
+      applyAdminModeFlag();
+      if (m === "teacher" && !myClassPairs().length) showNotice("ℹ️ Size atanmış ders/şube yok. Öğretmen görünümünde ders görmek için Ayarlar › Branş Öğretmeni'nden kendinize ders atayın.");
+      try { await afterLogin(true); } catch (e) { console.error("mode", e); }
+      if (m === "teacher" && ["admin"].includes(state.activeTeacherTab) && document.getElementById("superAdminSettingsTab")?.classList.contains("hidden")) { try { switchSectionTab("dagilim"); } catch (_) {} }
       try { syncProfileHeader(); } catch (_) {}
-      try { renderTeacherHomework(); } catch (_) {}
-      try { renderKonuCheck(); } catch (_) {}
+      showNotice(m === "teacher" ? "👤 Öğretmen görünümü: bir branş öğretmeninin gördüğü özellikler açık; yönetim alanları gizlendi." : "🛡️ Yönetici görünümü: tüm alanlara erişim tekrar açıldı.");
     }
     function adminModeSeg() {
-      if (!currentUser?.superAdmin) return "";
+      if (!realSA()) return "";
       const t = state.adminMode === "teacher";
       return `<div class="kc-seg bc-mode" title="Süper admin görünümü"><button type="button" class="${t ? "on" : ""}" onclick="setAdminMode('teacher')">👤 Derslerim</button><button type="button" class="${!t ? "on" : ""}" onclick="setAdminMode('admin')">🛡️ Yönetici</button></div>`;
     }
@@ -3774,7 +3789,7 @@
         </th>`).join("")}</tr>`;
       const body = studs.map((s, ri) => `<tr><td class="bc-stu"><b>${escapeHtml(s.name || s.username)}</b><span class="bc-br">${escapeHtml(s.branch || "")}</span></td>${grid[ri].map(({ h, st }, ci) => {
           const [l, cls] = BC_LBL[st]; const row = h ? hwStatusRow(h, s.username) : null;
-          return `<td class="bc-c" data-ci="${ci}"><button type="button" class="bc-cell ${cls}" data-ri="${ri}" data-ci="${ci}" onclick="bcCycle(${ri}, ${ci})" title="${h ? (h.student_username ? "Kişiye özel ödev" : "Sınıf ödevi") + (h.due_date ? " • son gün " + ddmm(h.due_date) : "") : "Tıkla: bu öğrenciye ödev ver"}">${l}${h?.student_username ? `<i class="bc-star">⭐</i>` : ""}${row?.photo_path ? `<i class="bc-ico">📷</i>` : ""}${h && st === "assigned" && hwDone(h, s.username) ? `<i class="bc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</button></td>`;
+          return `<td class="bc-c" data-ci="${ci}"><button type="button" class="bc-cell ${cls}" data-ri="${ri}" data-ci="${ci}" onclick="bcCycle(${ri}, ${ci})" title="${h ? (h.student_username ? "Kişiye özel ödev" : "Sınıf ödevi") + (h.due_date ? " • son gün " + ddmm(h.due_date) : "") : "Tıkla: bu öğrenciye ödev ver"}">${l}${h?.student_username ? `<i class="bc-star">⭐</i>` : ""}${row?.photo_path ? `<i class="bc-ico">📷</i>` : ""}${h && hwLate(h, s.username) ? `<i class="bc-late" title="Öğrenci son giriş saatinden sonra işaretledi">⏱️</i>` : ""}${h && st === "assigned" && hwDone(h, s.username) ? `<i class="bc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</button></td>`;
         }).join("")}</tr>`).join("");
       wrap.innerHTML = toolbar + classPulseHtml(studs, cols) + `<div class="bc-scroll"><table class="bc-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
         <div class="bc-legend"><b>Hücre tıklama döngüsü:</b> Boş → <span class="bc-t-at">Atandı</span> → <span class="bc-t-ok">✓ Yaptı</span> → <span class="bc-t-eks">E Eksik</span> → <span class="bc-t-yok">X Yok</span> → Boş (kişiye özel ödev iptal) • Sınıf ödevinde Yok → Atandı. <b>↕️ İpucu:</b> ödevi olan bir hücreyi aşağı/yukarı sürükleyerek aynı ödevi o öğrencilere verin. <span class="muted">⭐ kişiye özel • 📷 fotoğraf var • <i class="bc-sdot" style="position:static; display:inline-block;"></i> öğrenci "yaptım" dedi</span></div>`;
@@ -4268,4 +4283,48 @@
       el.innerHTML = currentUser?.role === "parent" ? `<button type="button" id="voiceBtn" class="voice-btn" onclick="playWeeklyVoice()"><span class="vb-ic">🔊</span><span><b>Haftalık özeti dinle</b><small>30 saniyelik sesli özet</small></span><span class="vb-wave"><i></i><i></i><i></i><i></i></span></button>` : "";
     }
     function renderEngagementBoxes() { try { renderHeatBoxes(); renderCastleBoxes(); renderVoiceBox(); } catch (e) { console.error("engage", e); } }
+
+    // ---------- ⏰ Ödev son giriş saati ----------
+    function hwCutoff() { const c = state.hwCutoff || {}; return { time: /^\d{2}:\d{2}$/.test(c.time || "") ? c.time : "", mode: c.mode || "off" }; }
+    function hwDeadline(h) { const c = hwCutoff(); if (!h?.due_date || !c.time || c.mode === "off") return null; return new Date(`${String(h.due_date).slice(0, 10)}T${c.time}:00+03:00`); }
+    function hwLocked(h) { const d = hwDeadline(h); return Boolean(d && hwCutoff().mode === "lock" && Date.now() > d.getTime()); }
+    function hwLate(h, username) { const d = hwDeadline(h); if (!d) return false; const r = hwStatusRow(h, username); return Boolean(r?.done && r.done_at && new Date(r.done_at).getTime() > d.getTime()); }
+    function hwDeadlineText(h) { const d = hwDeadline(h); if (!d) return ""; return `${ddmm(String(h.due_date).slice(0, 10))} ${hwCutoff().time}`; }
+    function renderHwCutoffAdmin() {
+      const w = document.getElementById("hwCutoffWrap"); if (!w) return;
+      const c = hwCutoff();
+      w.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end;">
+          <div><label for="hcTime">Son giriş saati (teslim günü)</label><input id="hcTime" type="time" value="${escapeHtml(c.time || "21:00")}" /></div>
+          <div><label for="hcMode">Saat geçince</label><select id="hcMode">
+            <option value="off" ${c.mode === "off" ? "selected" : ""}>Kapalı (sınır yok)</option>
+            <option value="lock" ${c.mode === "lock" ? "selected" : ""}>🔒 Kilitle — öğrenci artık işaretleyemez</option>
+            <option value="late" ${c.mode === "late" ? "selected" : ""}>⏱️ Geç teslim olarak işaretle</option></select></div>
+          <div><button type="button" class="primary" onclick="saveHwCutoff()">Kaydet</button></div>
+        </div>
+        <small class="muted">Örn. 21:00 seçilirse, son günü 20.12 olan ödev en geç 20.12 saat 21:00'e kadar "yaptım" olarak işaretlenebilir. Öğrenci ödev kartında son giriş saatini görür; öğretmen geç girilenleri ⏱️ ile görür.</small>`;
+    }
+    async function saveHwCutoff() {
+      if (!realSA()) return;
+      const val = { time: document.getElementById("hcTime")?.value || "", mode: document.getElementById("hcMode")?.value || "off" };
+      if (val.mode !== "off" && !val.time) return alert("Saat seçin.");
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("app_settings").upsert({ key: "hw_cutoff", value: val, updated_by: currentUser.username || "", updated_at: new Date().toISOString() }, { onConflict: "key" });
+        if (error) return alert("Kaydedilemedi: " + error.message);
+      }
+      state.hwCutoff = val; saveState();
+      showNotice(val.mode === "off" ? "⏰ Ödev son giriş sınırı kapatıldı." : `⏰ Ödev son giriş saati ${val.time} (${val.mode === "lock" ? "kilitlenir" : "geç teslim işaretlenir"}).`);
+      renderHwCutoffAdmin();
+    }
+    function renderStudentTopicWeakness(stu) {
+      const box = document.getElementById("stuTopicWeaknessBox");
+      if (!box) return;
+      const list = computeTopicWeakness(stu);
+      if (!list.length) {
+        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
+        return;
+      }
+      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
+        ${topicWeaknessListHtml(list)}`;
+    }
 

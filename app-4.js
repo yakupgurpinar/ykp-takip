@@ -1,3 +1,13 @@
+    function buildParentWeeklyShareText(stu) {
+      const { lines, w } = buildParentWeeklyLines(stu);
+      return [
+        `📊 ${stu.name} — Haftalık Özet (${todayStr(-6)} / ${todayStr(0)})`,
+        ...lines.map(l => `${l.ico} ${l.text}`),
+        stu.actionTask ? `🧭 Öğretmen görevi: ${stu.actionTask} (${stu.actionCompleted ? "Tamamlandı" : "Devam ediyor"})` : "",
+        `— Ykp's Takip (${w.track})`
+      ].filter(Boolean).join("\n");
+    }
+
     function shareParentWeeklySummary(mode = "copy") {
       const stu = getLinkedStudentForParent();
       if (!stu) return;
@@ -623,6 +633,7 @@
     }
 
     async function afterLogin(alreadySynced = false) {
+      applyAdminModeFlag();
       rememberLogin();
       renderNetStatus();
       if (authState.active && supaClient) setupRealtimeSubscription();
@@ -644,7 +655,7 @@
           : "";
         const roleLabel = currentUser.role === "student"
           ? `Öğrenci${trackTag}`
-          : (currentUser.superAdmin ? "Süper Admin" : "Öğretmen");
+          : (currentUser.superAdmin ? "Süper Admin" : (currentUser._realSA ? "Öğretmen görünümü" : "Öğretmen"));
         badge.innerHTML = `${escapeHtml(currentUser.name)} (${escapeHtml(roleLabel)}) ${rewardInfo.symbolsHtml}`;
 
         document.getElementById("welcomeTitle").innerHTML = `${greetWord()}, ${escapeHtml(String(currentUser.name || "").split(" ")[0])}${currentUser.role === "teacher" ? " Hoca" : ""} ${rewardInfo.symbolsHtml} <small class="welcome-date">${escapeHtml(formatTurkishLongDate(todayStr(0)))}</small>`;
@@ -675,6 +686,8 @@
       document.getElementById("targetProgramPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("teacherActivityPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("termPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("hwCutoffPanel")?.classList.toggle("hidden", !isSuperAdmin);
+      if (isSuperAdmin) setTimeout(renderHwCutoffAdmin, 0);
       document.getElementById("linkStatusPanel")?.classList.toggle("hidden", !isTeacher);
       ["examDatesPanel", "studentAddPanel", "studentImportPanel", "studentListPanel"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", !isSuperAdmin));
       document.getElementById("srReportBtn")?.classList.toggle("hidden", !isSuperAdmin);

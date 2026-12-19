@@ -1884,6 +1884,7 @@
       if (!currentUser || currentUser.role !== "student") return;
       const stu = state.students.find(s => s.id === currentUser.id);
       if (!stu) return;
+      { const hh = (state.bookHomeworks || []).find(x => x.id === id); if (hh && hwLocked(hh)) { alert(`⏰ Bu ödevin son giriş süresi doldu (${hwDeadlineText(hh)}). Öğretmenine haber ver.`); return renderStudentHomework(); } }
       state.homeworkStatus = state.homeworkStatus || [];
       let st = state.homeworkStatus.find(x => x.homework_id === id && x.student_username === stu.username);
       const next = !(st && st.done);
@@ -2921,6 +2922,7 @@
 
     async function uploadHwPhoto(hid, file) {
       if (!currentUser || currentUser.role !== "student") return;
+      { const hh = (state.bookHomeworks || []).find(x => x.id === hid); if (hh && hwLocked(hh)) return alert(`⏰ Bu ödevin son giriş süresi doldu (${hwDeadlineText(hh)}).`); }
       const stu = state.students.find(s => s.id === currentUser.id);
       if (!stu) return;
       state.homeworkStatus = state.homeworkStatus || [];
@@ -3289,9 +3291,10 @@
             const t = st?.teacher_status;
             const hid = escapeHtml(h.id);
             return `<div class="asg-card ${ok ? "done" : (isLate || isToday ? "due-soon" : "")}" style="display:flex; gap:10px; align-items:flex-start;">
-              <input type="checkbox" ${ok ? "checked" : ""} onchange="toggleHomeworkDone('${hid}')" aria-label="Yaptım" style="margin-top:4px; width:20px; height:20px;" />
+              <input type="checkbox" ${ok ? "checked" : ""} ${hwLocked(h) ? "disabled title=\"Son giriş süresi doldu\"" : ""} onchange="toggleHomeworkDone('${hid}')" aria-label="Yaptım" style="margin-top:4px; width:20px; height:20px;" />
               <div style="flex:1; min-width:0;">
                 <div><strong>${escapeHtml(b?.title || "")}</strong> • ${escapeHtml(h.title)}${String(h.title).startsWith("Telafi:") ? ` <span class="pill pill-amber">Telafi</span>` : ""}${h.student_username && !String(h.title).startsWith("Telafi:") ? ` <span class="pill ih-pill">⭐ Sana özel</span>` : ""}</div>
+                ${hwDeadline(h) ? `<div class="hw-cut ${hwLocked(h) ? "locked" : ""}">${hwLocked(h) ? "🔒 Son giriş süresi doldu" : "⏰ Son giriş"}: ${escapeHtml(hwDeadlineText(h))}${hwLate(h, stu.username) ? ` <span class="pill pill-amber">⏱️ Geç girildi</span>` : ""}</div>` : ""}
                 <div style="font-size:0.78rem; color:${isLate ? "var(--danger)" : "var(--muted)"};">${h.due_date ? (isLate ? "⚠️ Gecikti — son gün " : (isToday ? "⏰ Bugün son gün — " : "Son gün ")) + escapeHtml(formatTurkishLongDate(h.due_date)) : "Süre yok"}${ok ? " • ✅ yapıldı" : ""}${st?.parent_checked ? " • 👪 veli kontrol etti" : ""}</div>
                 ${t ? `<div style="margin-top:4px;"><span class="pill ${TSTAT[t].cls}">Öğretmen kontrolü: ${TSTAT[t].icon} ${TSTAT[t].label}</span>${st.teacher_note ? ` <small>“${escapeHtml(st.teacher_note)}”</small>` : ""}</div>` : ""}
                 ${h.note ? `<div style="font-size:0.82rem; margin-top:2px;">📝 ${escapeHtml(h.note)}</div>` : ""}

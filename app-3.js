@@ -1,16 +1,3 @@
-    function renderStudentTopicWeakness(stu) {
-      const box = document.getElementById("stuTopicWeaknessBox");
-      if (!box) return;
-      const list = computeTopicWeakness(stu);
-      if (!list.length) {
-        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
-        return;
-      }
-      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
-        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
-        ${topicWeaknessListHtml(list)}`;
-    }
-
     function getDailyTargetForTrack(track) {
       if (track === "YKS") return Math.max(1, Number(state.yksDailyTarget) || 150);
       if (track === "LISE") return Math.max(1, Number(state.liseDailyTarget) || 100);
@@ -165,7 +152,7 @@
     async function loadExamDatesFromCloud() {
       if (!supaClient) return;
       try {
-        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams"]);
+        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams", "hw_cutoff"]);
         if (error || !data) return;
         data.forEach(row => {
           const v = row.value || {};
@@ -173,6 +160,8 @@
             state.examDates = { LGS: v.LGS || "", YKS: v.YKS || "", updatedBy: v.updatedBy || "", updatedAt: v.updatedAt || "" };
           } else if (row.key === "next_exams") {
             state.nextExams = normalizeNextExams(v);
+          } else if (row.key === "hw_cutoff") {
+            state.hwCutoff = { time: v.time || "", mode: v.mode || "off" };
           }
         });
         saveState();
@@ -2887,6 +2876,7 @@ notify pgrst, 'reload schema';`;
     }
 
     function logout() {
+      document.getElementById("asTeacherBar")?.remove(); document.body.classList.remove("as-teacher");
       if (document.getElementById("dailyEntryModal") && !document.getElementById("dailyEntryModal").classList.contains("hidden")) closeDailyEntryPrompt();
       if (loadOutbox().length && !confirm("Bu cihazda henüz buluta gönderilmemiş kayıtlar var. Çıkış yaparsanız bu kayıtlar kaybolur. Yine de çıkılsın mı?")) return;
       saveOutbox([]);
@@ -3330,15 +3320,5 @@ notify pgrst, 'reload schema';`;
         item(regular, "Düzenlilik", `${w.activeDays}/7 gün çalıştı`) +
         item(tempo, "Soru Temposu", `Haftalık hedefin %${w.pct}'i`) +
         item(examColor, "Deneme Gidişatı", examText);
-    }
-
-    function buildParentWeeklyShareText(stu) {
-      const { lines, w } = buildParentWeeklyLines(stu);
-      return [
-        `📊 ${stu.name} — Haftalık Özet (${todayStr(-6)} / ${todayStr(0)})`,
-        ...lines.map(l => `${l.ico} ${l.text}`),
-        stu.actionTask ? `🧭 Öğretmen görevi: ${stu.actionTask} (${stu.actionCompleted ? "Tamamlandı" : "Devam ediyor"})` : "",
-        `— Ykp's Takip (${w.track})`
-      ].filter(Boolean).join("\n");
     }
 
