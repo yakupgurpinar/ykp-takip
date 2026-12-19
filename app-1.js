@@ -3842,3 +3842,10 @@
       sieRefreshSummary(s.id);
     }
 
+    function sieReadForm() {
+      const v = k => (document.getElementById(k)?.value || "").trim();
+      const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
+      const track = TRACKS.includes(v("sieTrack")) ? v("sieTrack") : "LGS";
+      return { name: v("sieName"), no: v("sieNo"), branch: br, grade: Number(v("sieGrade")) || null, track, field: track === "YKS" ? (v("sieField") || "SAY") : "LGS", mentor: v("sieMentor") };
+    }
+

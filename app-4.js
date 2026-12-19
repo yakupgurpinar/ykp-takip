@@ -798,7 +798,7 @@
     // ÖĞRENCİ: GÜNLÜK GİRİŞ, HEDEF & TEKRAR
     // =========================================================
     function enforceStudentTodayLock() {
-      const todayTr = todayStr(0);
+      const todayTr = logActiveDate();
       try { renderLogCutInfo(); } catch (_) {}
       const dateInp = document.getElementById("stuLogDate");
       if (dateInp) {
@@ -1219,7 +1219,7 @@
       const todayTr = enforceStudentTodayLock();
       const submittedDate = document.getElementById("stuLogDate").value;
       if (submittedDate !== todayTr) {
-        return alert(`Öğrenciler Türkiye saati ile yalnızca mevcut gün (${todayTr}) için kayıt girebilir; geçmiş günlere güncelleme yapılamaz.`);
+        return alert(`Kayıt yalnızca ${ddmm(todayTr)} tarihi için girilebilir; geçmiş günlere güncelleme yapılamaz.`);
       }
       if (logLocked()) { renderLogCutInfo(); return alert(`🔒 Bugünkü soru kaydı için son giriş saati (${logCutoff().time}) geçti. Yarın tekrar girebilirsin.`); }
 

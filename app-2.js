@@ -1,10 +1,3 @@
-    function sieReadForm() {
-      const v = k => (document.getElementById(k)?.value || "").trim();
-      const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
-      const track = TRACKS.includes(v("sieTrack")) ? v("sieTrack") : "LGS";
-      return { name: v("sieName"), no: v("sieNo"), branch: br, grade: Number(v("sieGrade")) || null, track, field: track === "YKS" ? (v("sieField") || "SAY") : "LGS", mentor: v("sieMentor") };
-    }
-
     function sieChanges(s, f) {
       const ch = [];
       if (f.name !== s.name) ch.push(`Ad: ${s.name} → ${f.name}`);
@@ -2967,7 +2960,7 @@
     // =========================================================
     let dailyPromptHome = null;
     function studentHasTodayEntry(stu) {
-      const t = todayStr(0);
+      const t = logActiveDate();
       const log = state.logs.find(l => (l.studentId === stu.id || l.username === stu.username) && l.date === t);
       return Boolean(log && (sumCounts(log.counts) > 0));
     }
@@ -4291,9 +4284,17 @@
     function hwLocked(h) { const d = hwDeadline(h); return Boolean(d && hwCutoff().mode === "lock" && Date.now() > d.getTime()); }
     function hwLate(h, username) { const d = hwDeadline(h); if (!d) return false; const r = hwStatusRow(h, username); return Boolean(r?.done && r.done_at && new Date(r.done_at).getTime() > d.getTime()); }
     function hwDeadlineText(h) { const d = hwDeadline(h); if (!d) return ""; return `${ddmm(String(h.due_date).slice(0, 10))} ${hwCutoff().time}`; }
-    function logCutoff() { const c = state.logCutoff || {}; return { time: /^\d{2}:\d{2}$/.test(c.time || "") ? c.time : "", mode: c.mode || "off" }; }
-    function logDeadline() { const c = logCutoff(); if (!c.time || c.mode === "off") return null; return new Date(`${todayStr(0)}T${c.time}:00+03:00`); }
-    function logLocked() { const d = logDeadline(); return Boolean(d && Date.now() > d.getTime()); }
+    // Varsayılan: günün kaydı ertesi gün 02:00'ye kadar girilebilir. 00:00–11:59 arası bir saat "ertesi gün" demektir.
+    function logCutoff() { const c = state.logCutoff || { time: "02:00", mode: "lock" }; return { time: /^\d{2}:\d{2}$/.test(c.time || "") ? c.time : "", mode: c.mode || "off" }; }
+    function logNextDay() { const c = logCutoff(); return c.mode !== "off" && c.time && c.time < "12:00"; }
+    function trNowHM() { return new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hour12: false }); }
+    function logActiveDate() { return logNextDay() && trNowHM() < logCutoff().time ? todayStr(-1) : todayStr(0); }
+    function logDeadline() {
+      const c = logCutoff(); if (!c.time || c.mode === "off") return null;
+      const day = logNextDay() ? todayStrFrom(logActiveDate(), 1) : todayStr(0);
+      return new Date(`${day}T${c.time}:00+03:00`);
+    }
+    function logLocked() { if (logNextDay()) return false; const d = logDeadline(); return Boolean(d && Date.now() > d.getTime()); }
     function renderLogCutInfo() {
       const el = document.getElementById("logCutInfo");
       const btn = document.querySelector('button[onclick="saveStudentLogs()"]');
@@ -4301,6 +4302,13 @@
       if (btn) { btn.disabled = logLocked(); btn.title = logLocked() ? "Bugünkü giriş süresi doldu" : ""; }
       if (!el) return;
       if (!d) { el.textContent = ""; el.className = "log-cut"; return; }
+      if (logNextDay()) {
+        const m0 = Math.max(0, Math.round((d.getTime() - Date.now()) / 60000));
+        const grace = logActiveDate() !== todayStr(0);
+        el.className = "log-cut" + (grace ? " soon" : "");
+        el.textContent = grace ? `🌙 Dünün (${ddmm(logActiveDate())}) kaydını girebilirsin • son ${logCutoff().time} (${m0 >= 60 ? Math.floor(m0 / 60) + " sa " : ""}${m0 % 60} dk)` : `⏰ Bugünün kaydı yarın ${logCutoff().time}'ye kadar girilebilir`;
+        return;
+      }
       if (logLocked()) { el.className = "log-cut locked"; el.textContent = `🔒 Bugünkü giriş süresi doldu (son saat ${logCutoff().time})`; return; }
       const m = Math.max(0, Math.round((d.getTime() - Date.now()) / 60000));
       el.className = "log-cut" + (m <= 60 ? " soon" : "");
@@ -4315,7 +4323,7 @@
         if (error) return alert("Kaydedilemedi: " + error.message);
       }
       state.logCutoff = val; saveState();
-      showNotice(val.mode === "off" ? "📝 Günlük soru girişi için saat sınırı kapatıldı." : `📝 Günlük soru kaydı her gün en geç ${val.time}'e kadar girilebilir.`);
+      showNotice(val.mode === "off" ? "📝 Günlük soru kaydı yalnızca aynı gün girilebilir." : (val.time < "12:00" ? `📝 Günün soru kaydı ertesi gün ${val.time}'ye kadar girilebilir.` : `📝 Günlük soru kaydı her gün ${val.time}'de kapanır.`));
       renderHwCutoffAdmin();
     }
     function renderHwCutoffAdmin() {
@@ -4323,13 +4331,13 @@
       const c = hwCutoff(), lc = logCutoff();
       w.innerHTML = `<h4 class="cut-h">📝 Günlük soru kaydı</h4>
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end;">
-          <div><label for="lcTime">Her gün son giriş saati</label><input id="lcTime" type="time" value="${escapeHtml(lc.time || "23:30")}" /></div>
-          <div><label for="lcMode">Saat geçince</label><select id="lcMode">
-            <option value="off" ${lc.mode === "off" ? "selected" : ""}>Kapalı (gün sonuna kadar)</option>
-            <option value="lock" ${lc.mode === "lock" ? "selected" : ""}>🔒 Kilitle — o günün kaydı artık girilemez</option></select></div>
+          <div><label for="lcTime">Son giriş saati</label><input id="lcTime" type="time" value="${escapeHtml(lc.time || "02:00")}" /></div>
+          <div><label for="lcMode">Durum</label><select id="lcMode">
+            <option value="lock" ${lc.mode !== "off" ? "selected" : ""}>✅ Açık — saatte kayıt kapanır</option>
+            <option value="off" ${lc.mode === "off" ? "selected" : ""}>Kapalı (yalnız aynı gün, gece 00:00'a kadar)</option></select></div>
           <div><button type="button" class="primary" onclick="saveLogCutoff()">Kaydet</button></div>
         </div>
-        <small class="muted">Öğrenci kayıt ekranında kalan süreyi görür (son 1 saatte turuncu). Akşam Telegram hatırlatmaları 22:00 ve 23:00'te gider; son giriş saatini bunlardan sonraya koymanız önerilir.</small>
+        <small class="muted"><b>00:00–11:59</b> arası bir saat seçerseniz günün kaydı <b>ertesi gün o saate kadar</b> girilebilir (varsayılan: ertesi gün 02:00). Örn. 19.12'nin kaydı 20.12 saat 02:00'ye kadar girilir; 02:00'den sonra form 20.12'ye geçer. <b>12:00–23:59</b> arası seçerseniz kayıt aynı gün o saatte kapanır. Öğrenci kayıt ekranında kalan süreyi görür.</small>
         <h4 class="cut-h">📋 Ödev "yaptım" işareti</h4>
         ` + `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end;">
           <div><label for="hcTime">Son giriş saati (teslim günü)</label><input id="hcTime" type="time" value="${escapeHtml(c.time || "21:00")}" /></div>
