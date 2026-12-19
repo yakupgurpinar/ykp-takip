@@ -152,7 +152,7 @@
     async function loadExamDatesFromCloud() {
       if (!supaClient) return;
       try {
-        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams", "hw_cutoff"]);
+        const { data, error } = await supaClient.from("app_settings").select("key, value").in("key", ["exam_dates", "next_exams", "hw_cutoff", "log_cutoff"]);
         if (error || !data) return;
         data.forEach(row => {
           const v = row.value || {};
@@ -162,6 +162,8 @@
             state.nextExams = normalizeNextExams(v);
           } else if (row.key === "hw_cutoff") {
             state.hwCutoff = { time: v.time || "", mode: v.mode || "off" };
+          } else if (row.key === "log_cutoff") {
+            state.logCutoff = { time: v.time || "", mode: v.mode || "off" };
           }
         });
         saveState();

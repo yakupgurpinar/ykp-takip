@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=68" />
+  <link rel="stylesheet" href="app.css?v=69" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -721,6 +721,7 @@
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <label for="stuLogDate" style="margin:0;">Kayıt Tarihi (TSİ — Sadece Bugün):</label>
               <input id="stuLogDate" type="date" readonly style="max-width:185px; margin-top:0;" />
+              <span id="logCutInfo" class="log-cut"></span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="link-btn" onclick="copyYesterdayDistributionToToday()">📋 Dünkü Dağılımı Şablon Olarak Yükle</button>
@@ -1427,7 +1428,7 @@
           <div class="panel-body"><div id="branchTeacherBox"></div></div>
         </details>
         <details id="hwCutoffPanel" class="panel hidden">
-          <summary><span class="sum-emo">⏰</span><span class="sum-t">Ödev Son Giriş Saati</span> <small>Öğrenci "yaptım" ve fotoğrafı teslim günü saat kaça kadar girebilir</small></summary>
+          <summary><span class="sum-emo">⏰</span><span class="sum-t">Son Giriş Saatleri</span> <small>Günlük soru kaydı ve ödev "yaptım" işareti saat kaça kadar girilebilir</small></summary>
           <div class="panel-body"><div id="hwCutoffWrap"></div></div>
         </details>
         <details id="examDatesPanel" class="panel hidden">
@@ -1680,9 +1681,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=68"></script>
-  <script defer src="app-2.js?v=68"></script>
-  <script defer src="app-3.js?v=68"></script>
-  <script defer src="app-4.js?v=68"></script>
+  <script defer src="app-1.js?v=69"></script>
+  <script defer src="app-2.js?v=69"></script>
+  <script defer src="app-3.js?v=69"></script>
+  <script defer src="app-4.js?v=69"></script>
 </body>
 </html>

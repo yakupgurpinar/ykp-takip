@@ -688,6 +688,7 @@
       document.getElementById("termPanel")?.classList.toggle("hidden", !isSuperAdmin);
       document.getElementById("hwCutoffPanel")?.classList.toggle("hidden", !isSuperAdmin);
       if (isSuperAdmin) setTimeout(renderHwCutoffAdmin, 0);
+      if (currentUser.role === "student") { clearInterval(window._logCutT); window._logCutT = setInterval(() => { try { renderLogCutInfo(); } catch (_) {} }, 60000); }
       document.getElementById("linkStatusPanel")?.classList.toggle("hidden", !isTeacher);
       ["examDatesPanel", "studentAddPanel", "studentImportPanel", "studentListPanel"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", !isSuperAdmin));
       document.getElementById("srReportBtn")?.classList.toggle("hidden", !isSuperAdmin);
@@ -798,6 +799,7 @@
     // =========================================================
     function enforceStudentTodayLock() {
       const todayTr = todayStr(0);
+      try { renderLogCutInfo(); } catch (_) {}
       const dateInp = document.getElementById("stuLogDate");
       if (dateInp) {
         dateInp.value = todayTr;
@@ -1219,6 +1221,7 @@
       if (submittedDate !== todayTr) {
         return alert(`Öğrenciler Türkiye saati ile yalnızca mevcut gün (${todayTr}) için kayıt girebilir; geçmiş günlere güncelleme yapılamaz.`);
       }
+      if (logLocked()) { renderLogCutInfo(); return alert(`🔒 Bugünkü soru kaydı için son giriş saati (${logCutoff().time}) geçti. Yarın tekrar girebilirsin.`); }
 
       const counts = {};
       let total = 0;
