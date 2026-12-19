@@ -1688,13 +1688,21 @@
       return getDailySubjectsForTrack(track).filter(s => subs.includes(s));
     }
 
+    function bkTracks() {
+      if (saFull()) return TRACKS.slice();
+      const trackOfBr = br => inferStudentTrack(state.students.find(s => s.branch === br) || { branch: br });
+      return TRACKS.filter(t => myClassPairs().some(r => trackOfBr(r.branch) === t && getDailySubjectsForTrack(t).includes(r.subject)));
+    }
     function renderBookForm(force = false) {
       const wrap = document.getElementById("bookFormWrap");
       if (!wrap) return;
       const subs = mySubjectsList();
       wrap.closest("details")?.classList.toggle("hidden", !subs.length);
       if (!subs.length) return;
-      const track = document.getElementById("bkTrack")?.value || "LGS";
+      const myTracks = bkTracks();
+      if (!myTracks.length) { wrap.innerHTML = `<div class="info-box">Size atanmış ders/şube yok; kitap ekleyemezsiniz.</div>`; return; }
+      let track = document.getElementById("bkTrack")?.value || (myTracks.includes("LGS") ? "LGS" : myTracks[0]);
+      if (!myTracks.includes(track)) track = myTracks[0];
       if (!force && document.getElementById("bkTitle") && wrap.dataset.track === track) return;
       const keep = { title: document.getElementById("bkTitle")?.value || "", pub: document.getElementById("bkPub")?.value || "" };
       wrap.dataset.track = track;
@@ -1705,7 +1713,7 @@
         <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items:end;">
           <div><label for="bkTitle">Kitap adı</label><input id="bkTitle" placeholder="Örn: Matematik Soru Bankası" /></div>
           <div><label for="bkPub">Yayınevi</label><input id="bkPub" placeholder="Örn: Hız Yayınları" /></div>
-          <div><label for="bkTrack">Kademe</label><select id="bkTrack" onchange="renderBookForm(true)">${TRACKS.map(t => `<option value="${t}" ${t === track ? "selected" : ""}>${trackShort(t)}</option>`).join("")}</select></div>
+          <div><label for="bkTrack">Kademe</label><select id="bkTrack" onchange="renderBookForm(true)">${myTracks.map(t => `<option value="${t}" ${t === track ? "selected" : ""}>${trackShort(t)}</option>`).join("")}</select></div>
           ${track === "ORTA" || track === "LISE" ? `<div><label for="bkGrade">Sınıf düzeyi</label><select id="bkGrade">${(track === "ORTA" ? [5, 6, 7] : [9, 10, 11]).map(g => `<option value="${g}">${g}. sınıf</option>`).join("")}</select></div>` : ""}
           <div><label for="bkSubject">Ders</label><select id="bkSubject" onchange="bkRefreshAud()">${tsubs.map(s => `<option>${escapeHtml(s)}</option>`).join("") || `<option value="">Bu kademede dersiniz yok</option>`}</select></div>
           <div><label for="bkUnits">Toplam</label><input id="bkUnits" type="number" min="0" max="2000" value="40" inputmode="numeric" /></div>

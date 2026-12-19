@@ -1757,3 +1757,16 @@
     body.dark-theme .bk-sub{background:hsl(var(--h) 50% 20%);color:hsl(var(--h) 80% 80%)}body.dark-theme .bk-prog{background:#334155}
     @media (max-width:600px){.bk-prog{display:none}}
 
+
+    /* Standart form yüksekliği */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]), select { height: 44px; min-height: 44px; box-sizing: border-box; line-height: 1.25; }
+    select { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: 34px; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px; }
+    select[multiple] { height: auto; background-image: none; padding-right: 11px; }
+    input[type="date"], input[type="time"], input[type="month"] { -webkit-appearance: none; appearance: none; display: block; }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    .grid > div > label + input, .grid > div > label + select { margin-top: 4px; }
+    .hw-score-row input, .ct-table select, .bulk-bar input, .sim-in input, .sim-target input { height: 36px; min-height: 36px; }
+    .dg-filter select, .dg-date input { height: 44px; min-height: 44px; }
+    .kc-toolbar select, .bc-toolbar select, .dg-filter select { width: auto; }
