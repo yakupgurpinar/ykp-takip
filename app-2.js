@@ -2712,6 +2712,7 @@
 
     function kcSubjects() {
       const subs = mySubjectsList();
+      if (saFull()) return ALL_SUBJECTS.slice().sort((a, b) => a.localeCompare(b, "tr"));
       return subs.filter(s => saFull() ? (state.books || []).some(b => b.subject === s) || (state.bookHomeworks || []).some(h => h.subject === s) : true).sort((a, b) => a.localeCompare(b, "tr"));
     }
     function kcBranches(subject) {
@@ -2822,7 +2823,7 @@
     function renderKonuMap(wrap) {
       const subs = kcSubjects();
       if (!subs.length) { wrap.innerHTML = `<div class="info-box">Size atanmış bir ders yok. Süper Admin, Ayarlar &gt; Branş Öğretmeni bölümünden ders/sınıf ataması yapmalı.</div>`; return; }
-      if (!subs.includes(kcState.subject)) kcState.subject = subs[0];
+      if (!subs.includes(kcState.subject)) kcState.subject = subs.find(x => (state.bookHomeworks || []).some(h => h.subject === x)) || subs[0];
       const brs = kcBranches(kcState.subject), grs = kcGrades(kcState.subject);
       if (!brs.includes(kcState.branch)) kcState.branch = brs[0] || "";
       if (!grs.includes(Number(kcState.grade))) kcState.grade = grs[0] || 0;

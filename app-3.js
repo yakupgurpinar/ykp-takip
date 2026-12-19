@@ -49,7 +49,7 @@
     function renderBookCheck(wrap) {
       const subs = kcSubjects();
       if (!subs.length) { wrap.innerHTML = adminModeSeg() + `<div class="info-box">Size atanmış bir ders yok.${currentUser?.superAdmin ? " Yönetici görünümüne geçerek tüm dersleri görebilirsiniz." : ""}</div>`; return; }
-      if (!subs.includes(bcState.subject)) bcState.subject = subs.includes(kcState.subject) ? kcState.subject : subs[0];
+      if (!subs.includes(bcState.subject)) bcState.subject = subs.includes(kcState.subject) ? kcState.subject : (subs.find(x => (state.bookHomeworks || []).some(h => h.subject === x)) || subs.find(x => (state.books || []).some(b => b.subject === x)) || subs[0]);
       const subject = bcState.subject;
       const allStuds = bcStudents(subject);
       const brs = Array.from(new Set(allStuds.map(s => s.branch)));
@@ -120,7 +120,7 @@
     function bcNewRow(col, stu, branchOnly) {
       const book = (state.books || []).find(b => b.id === col.book_id);
       const sib = col.hws[0];
-      return { id: newUuid(), book_id: col.book_id, subject: bcState.subject, title: sib?.title || col.title, unit: col.unit || "", track: book?.track || inferStudentTrack(stu), branch: stu.branch || "", student_username: branchOnly ? null : stu.username, due_date: col.due || sib?.due_date || todayStr(3), note: "", assignment_id: null, created_by: currentUser.username || "" };
+      return { id: newUuid(), book_id: col.book_id, subject: bcState.subject, title: sib?.title || col.title, unit: col.unit || "", track: book?.track || inferStudentTrack(stu), branch: stu.branch || "", student_username: branchOnly ? "" : stu.username, due_date: col.due || sib?.due_date || todayStr(3), note: "", assignment_id: null, created_by: currentUser.username || "" };
     }
     async function bcCycle(ri, ci) {
       const d = window._bcLast; const s = d?.studs[ri]; const col = d?.cols[ci]; if (!s || !col) return;

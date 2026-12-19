@@ -1714,12 +1714,12 @@
     thead .bc-stu{z-index:3;color:var(--muted);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
     td.bc-stu b{display:block;font-size:.95rem}.bc-br{display:inline-block;margin-top:4px;background:#f1f5f9;color:#475569;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:700}
     .bc-table tbody tr:nth-child(even) td{background:rgba(148,163,184,.06)}.bc-table tbody tr:nth-child(even) td.bc-stu{background:#f8fafc}
-    .bc-table th.bc-col{padding:10px 8px;min-width:150px;max-width:190px;vertical-align:top;text-transform:none;letter-spacing:0;text-align:center;color:var(--text);font-size:inherit}
+    .bc-table th.bc-col{padding:10px 8px;min-width:190px;max-width:220px;vertical-align:top;text-transform:none;letter-spacing:0;text-align:center;color:var(--text);font-size:inherit}
     .bc-cell{max-width:230px;margin:0 auto;display:block}
     .bc-ct{font-size:.84rem;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
     .bc-due{display:block;color:var(--muted);font-size:.72rem;margin:2px 0 6px}
-    .bc-cbtns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-    .bc-cbtns button{border-radius:8px;padding:4px 8px;font-size:.74rem;font-weight:700;cursor:pointer;border:1.5px solid}
+    .bc-cbtns{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap}
+    .bc-cbtns button{border-radius:8px;padding:3px 6px;font-size:.7rem;font-weight:700;cursor:pointer;border:1.5px solid;min-height:28px!important;height:28px;white-space:nowrap;line-height:1}
     .bc-give{background:#2563eb;border-color:#2563eb;color:#fff}.bc-allok{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}.bc-clear{background:#fff;border-color:#fecaca;color:#dc2626}
     .bc-c{padding:8px 10px;text-align:center}
     .bc-cell{position:relative;width:100%;min-width:120px;border:1.5px solid;border-radius:12px;padding:9px 8px;font-weight:700;font-size:.86rem;cursor:pointer;transition:transform .08s,box-shadow .15s}
