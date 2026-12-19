@@ -1,3 +1,14 @@
+    function shareParentWeeklySummary(mode = "copy") {
+      const stu = getLinkedStudentForParent();
+      if (!stu) return;
+      const text = buildParentWeeklyShareText(stu);
+      if (mode === "whatsapp") {
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+        return;
+      }
+      copyTextWithFeedback(text, "Haftalık özet panoya kopyalandı");
+    }
+
     function selectParentDay(dateStr) {
       const inp = document.getElementById("parentBreakdownDate");
       if (!inp) return;

@@ -2762,6 +2762,33 @@
       showNotice(`📄 Ödev ${brs.join(", ")} şubelerine kopyalandı (son gün ${ddmm(due)}).`);
     }
 
+    const DLG_EMOJI_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|\p{Emoji_Modifier})*)\s*/u;
+    function dlgIconize(title) {
+      const t = String(title || "");
+      const m = t.match(DLG_EMOJI_RE);
+      return m ? `<span class="dlg-ico" aria-hidden="true">${m[1]}</span>${t.slice(m[0].length)}` : t;
+    }
+    const MODAL_ICONS = { studentDetailModal: "🎓", credentialsModal: "🔑", top3Modal: "🏆", studentLoginNoteModal: "📝", dailyEntryModal: "✍️" };
+    function animateModalIcon(modal) {
+      const h = modal.querySelector(".modal-card h2, .modal-card h3, .modal-card strong");
+      if (!h) return;
+      let ico = h.querySelector(".dlg-ico");
+      if (!ico) {
+        const fc = h.firstChild;
+        const txt = fc && fc.nodeType === 3 ? fc.nodeValue : "";
+        const m = txt.match(DLG_EMOJI_RE);
+        ico = document.createElement("span"); ico.className = "dlg-ico"; ico.setAttribute("aria-hidden", "true");
+        if (m) { ico.textContent = m[1]; fc.nodeValue = txt.slice(m[0].length); }
+        else if (MODAL_ICONS[modal.id]) ico.textContent = MODAL_ICONS[modal.id];
+        else return;
+        h.insertBefore(ico, h.firstChild);
+      }
+      ico.classList.remove("dlg-ico-in"); void ico.offsetWidth; ico.classList.add("dlg-ico-in");
+    }
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(list => list.forEach(m => { const el = m.target; if (el.classList?.contains("modal-backdrop") && !el.classList.contains("hidden") && String(m.oldValue || "").includes("hidden")) animateModalIcon(el); }))
+        .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+    }
     function hwDialog(title, inner) {
       closeHwDialog();
       const ov = document.createElement("div");
@@ -2769,7 +2796,7 @@
       ov.className = "hw-dlg-ov";
       ov.setAttribute("role", "dialog");
       ov.setAttribute("aria-label", title);
-      ov.innerHTML = `<div class="hw-dlg"><div class="hw-dlg-head"><strong>${title}</strong><button type="button" class="chip-btn" onclick="closeHwDialog()" aria-label="Kapat">✕</button></div>${inner}</div>`;
+      ov.innerHTML = `<div class="hw-dlg"><div class="hw-dlg-head"><strong>${dlgIconize(title)}</strong><button type="button" class="chip-btn" onclick="closeHwDialog()" aria-label="Kapat">✕</button></div>${inner}</div>`;
       ov.addEventListener("click", e => { if (e.target === ov) closeHwDialog(); });
       document.body.appendChild(ov);
       return ov;
