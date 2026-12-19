@@ -1,3 +1,277 @@
+    function selectParentDay(dateStr) {
+      const inp = document.getElementById("parentBreakdownDate");
+      if (!inp) return;
+      inp.value = dateStr;
+      renderParentDashboard();
+      document.getElementById("parentBreakdownCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /** Son 8 haftanın takvim ısı haritası (Pzt–Paz satırları) */
+    function renderParentHeatmap(stu, selectedDate) {
+      const box = document.getElementById("parentHeatmapBox");
+      if (!box) return;
+      const goal = getStudentDailyTarget(stu);
+      const mine = l => l.studentId === stu.id || l.username === stu.username;
+      const todayIso = todayStr(0);
+      const [ty, tm, td] = todayIso.split("-").map(Number);
+      const todayIdx = (new Date(Date.UTC(ty, tm - 1, td)).getUTCDay() + 6) % 7; // Pzt = 0
+      const weeks = 8;
+      const startOffset = todayIdx + (weeks - 1) * 7;
+      const monthNames = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+
+      let cells = "";
+      let total = 0, active = 0, met = 0, curStreak = 0, bestStreak = 0;
+      for (let w = 0; w < weeks; w++) {
+        const firstOff = startOffset - w * 7;
+        const firstDate = todayStr(-firstOff);
+        const prevFirst = w > 0 ? todayStr(-(firstOff + 7)) : "";
+        const showMonth = w === 0 || firstDate.slice(5, 7) !== prevFirst.slice(5, 7);
+        cells += `<span class="hm-month">${showMonth ? monthNames[Number(firstDate.slice(5, 7)) - 1] : ""}</span>`;
+        for (let dIdx = 0; dIdx < 7; dIdx++) {
+          const off = firstOff - dIdx;
+          if (off < 0) {
+            cells += `<span class="hm-cell future" aria-hidden="true"></span>`;
+            continue;
+          }
+          const ds = todayStr(-off);
+          const q = sumCounts(state.logs.find(l => mine(l) && l.date === ds)?.counts);
+          total += q;
+          if (q > 0) { active++; curStreak++; bestStreak = Math.max(bestStreak, curStreak); } else if (off !== 0) { curStreak = 0; }
+          if (q >= goal) met++;
+          const r = q / goal;
+          const lvl = q === 0 ? "" : (r < 0.5 ? "l1" : (r < 1 ? "l2" : (r < 1.25 ? "l3" : "l4")));
+          const tip = `${formatTurkishLongDate(ds)}: ${q} soru`;
+          cells += `<button type="button" class="hm-cell ${lvl} ${ds === todayIso ? "today" : ""} ${ds === selectedDate ? "selected" : ""}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}" onclick="selectParentDay('${ds}')"></button>`;
+        }
+      }
+
+      box.innerHTML = `
+        <div class="heatmap-wrap">
+          <div class="heatmap-days">${HABIT_DAY_LABELS.map(d => `<span>${d}</span>`).join("")}</div>
+          <div class="heatmap-grid">${cells}</div>
+        </div>
+        <div class="heatmap-legend">
+          <span>Az</span>
+          <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span>
+          <span>Çok</span>
+          <span style="margin-left:8px;">• En koyu yeşil = hedefin %125'i ve üstü (günlük hedef: ${goal})</span>
+        </div>
+        <div class="heatmap-stats">
+          <span>Aktif gün: <strong>${active}</strong></span>
+          <span>Hedefi tutturduğu gün: <strong>${met}</strong></span>
+          <span>En uzun seri: <strong>${bestStreak} gün</strong></span>
+          <span>Toplam: <strong>${total}</strong> soru</span>
+        </div>
+      `;
+    }
+
+    /** Son 7 günün ders bazlı yatay çubukları */
+    function renderParentSubjectBars(stu) {
+      const box = document.getElementById("parentSubjectBarsBox");
+      if (!box) return;
+      const track = inferStudentTrack(stu);
+      const subs = getDailySubjectsForTrack(track);
+      const weekLogs = getLogsInRange(6, 0).filter(l => l.studentId === stu.id || l.username === stu.username);
+      const totals = subs.map(sub => ({ sub, n: weekLogs.reduce((a, l) => a + (Number(l.counts?.[sub]) || 0), 0) }));
+      const sum = totals.reduce((a, b) => a + b.n, 0);
+      if (!sum) {
+        box.innerHTML = emptyStateHtml("📭", "Son 7 günde soru kaydı yok", "Öğrenciniz kayıt girdikçe ders dağılımı burada görünecek.");
+        return;
+      }
+      const max = Math.max(...totals.map(t => t.n), 1);
+      const low = [...totals].sort((a, b) => a.n - b.n)[0];
+      box.innerHTML = [...totals].sort((a, b) => b.n - a.n).map(t => `
+        <div class="subj-row">
+          <span class="subj-name" title="${escapeHtml(t.sub)}">${escapeHtml(t.sub)}</span>
+          <div class="subj-track"><div class="subj-fill ${t.sub === low.sub ? "low" : ""}" style="width:${Math.max(t.n ? 3 : 0, Math.round((t.n / max) * 100))}%;"></div></div>
+          <span class="subj-val">${t.n} • %${Math.round((t.n / sum) * 100)}</span>
+        </div>
+      `).join("") + `
+        <div class="ws-line warn" style="margin-top:10px;">
+          <span class="ws-ico">⚠️</span>
+          <span>Bu hafta en az çalışılan ders: <strong>${escapeHtml(low.sub)}</strong> (${low.n} soru). Bu derse biraz daha zaman ayırması dengeyi iyileştirir.</span>
+        </div>`;
+    }
+
+    /** Bir öğrencinin denemelerini grafik için hazırlar (YKS'de TYT öncelikli) */
+    function prepareNetTrendList(stu, stuExams) {
+      const track = inferStudentTrack(stu);
+      let list = [...stuExams].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      let typeLabel = track;
+      if (isYksFam(track)) {
+        const tyt = list.filter(e => (e.examType || "TYT") === "TYT");
+        const ayt = list.filter(e => e.examType === "AYT");
+        if (tyt.length || ayt.length) {
+          list = tyt.length ? tyt : ayt;
+          typeLabel = tyt.length ? "TYT" : "AYT";
+        } else {
+          typeLabel = list[list.length - 1]?.examType || track; // ör. sınıf atlamadan önceki LGS denemeleri
+        }
+      }
+      return { list: list.slice(-12), typeLabel, track };
+    }
+
+    /** Aynı denemeye (ad + tarih + tür) giren öğrencilerin ortalama neti */
+    function getExamCohortAvgNet(ex) {
+      const same = state.exams.filter(e => e.name === ex.name && e.date === ex.date && (e.examType || "LGS") === (ex.examType || "LGS"));
+      if (same.length < 2) return null;
+      return Number((same.reduce((a, e) => a + (Number(e.net) || 0), 0) / same.length).toFixed(2));
+    }
+
+    const trendArrow = d => d > 0 ? "▲" : (d < 0 ? "▼" : "■");
+
+    /**
+     * Deneme net trendi: çizgi grafik + hedef net + (öğretmende) sınıf ortalaması + ders eğilimleri.
+     * opts: { idSuffix, compare }
+     */
+    function buildNetTrendHtml(stu, stuExams, opts = {}) {
+      if (!stuExams.length) {
+        return emptyStateHtml("📝", "Henüz deneme sonucu yok", "Deneme sonucu girildiğinde net gelişimi burada çizgi grafikle görünecek.");
+      }
+      const sfx = opts.idSuffix || "p";
+      const { list, typeLabel, track } = prepareNetTrendList(stu, stuExams);
+      const target = Number(stu.targetNet) || 0;
+      const showTarget = target > 0 && typeLabel !== "AYT";
+      const nets = list.map(e => Number(e.net) || 0);
+      const cohort = opts.compare ? list.map(getExamCohortAvgNet) : list.map(() => null);
+      const cohortVals = cohort.filter(v => v !== null);
+
+      let minY = Math.min(...nets, ...cohortVals, showTarget ? target : Infinity);
+      let maxY = Math.max(...nets, ...cohortVals, showTarget ? target : -Infinity);
+      const pad = Math.max(3, (maxY - minY) * 0.15);
+      minY = Math.max(0, Math.floor(minY - pad));
+      maxY = Math.ceil(maxY + pad);
+
+      const W = 1000, H = 300, L = 46, R = 150, T = 30, B = 40;
+      const x = i => list.length === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (list.length - 1);
+      const y = v => T + (1 - (v - minY) / ((maxY - minY) || 1)) * (H - T - B);
+
+      let grid = "";
+      for (let k = 0; k <= 4; k++) {
+        const v = minY + (maxY - minY) * k / 4;
+        grid += `<line x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}" style="stroke:var(--border);" stroke-width="1"/>
+                 <text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" style="fill:var(--muted);">${Math.round(v)}</text>`;
+      }
+      const pts = list.map((e, i) => `${x(i).toFixed(1)},${y(nets[i]).toFixed(1)}`);
+      const area = `M${x(0).toFixed(1)},${y(minY).toFixed(1)} L${pts.join(" L")} L${x(list.length - 1).toFixed(1)},${y(minY).toFixed(1)} Z`;
+
+      // Sınıf ortalaması (yalnızca öğretmen görünümü)
+      let cohortSvg = "";
+      if (cohortVals.length) {
+        const cPts = cohort.map((v, i) => v === null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean);
+        cohortSvg = `<polyline points="${cPts.join(" ")}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>` +
+          cohort.map((v, i) => v === null ? "" : `<rect x="${(x(i) - 4).toFixed(1)}" y="${(y(v) - 4).toFixed(1)}" width="8" height="8" fill="#94a3b8"><title>Sınıf ortalaması: ${v}</title></rect>`).join("");
+      }
+
+      const dots = list.map((e, i) => {
+        const v = nets[i];
+        const prev = i > 0 ? nets[i - 1] : null;
+        const d = prev === null ? 0 : v - prev;
+        const color = prev === null ? "#2563eb" : (d >= 0 ? "#16a34a" : "#dc2626");
+        const arrow = prev === null ? "" : (d >= 0 ? "▲ " : "▼ ");
+        const tip = escapeHtml(`<strong>${escapeHtml(e.name)}</strong><br/>${escapeHtml(e.date)} • <strong>${v.toFixed(2)} net</strong>` +
+          (prev !== null ? `<br/>Önceki denemeye göre: ${d >= 0 ? "+" : ""}${d.toFixed(2)}` : "") +
+          (cohort[i] !== null ? `<br/>Sınıf ortalaması: ${cohort[i]}` : "") +
+          (e.institutionRank ? `<br/>Kurum sırası: ${escapeHtml(e.institutionRank)}` : ""));
+        return `<g class="net-pt" data-tip="${tip}" onclick="showTipForElement(this, this.dataset.tip)" onmouseenter="showChartTooltip(event, this.dataset.tip)" onmousemove="moveChartTooltip(event)" onmouseleave="if (!isTouchScreen()) hideChartTooltip()" style="cursor:pointer;">
+          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="16" fill="transparent"/>
+          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <text x="${x(i).toFixed(1)}" y="${(y(v) - 12).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--text);">${arrow}${v.toFixed(1)}</text>
+          <text x="${x(i).toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11" style="fill:var(--muted);">${escapeHtml(formatShortDate(e.date))}</text>
+        </g>`;
+      }).join("");
+
+      let targetSvg = "";
+      const last = nets[nets.length - 1];
+      if (showTarget) {
+        const ty2 = y(target).toFixed(1);
+        targetSvg = `<line x1="${L}" y1="${ty2}" x2="${W - R}" y2="${ty2}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5"/>
+          <text x="${L + 6}" y="${(Number(ty2) - 7).toFixed(1)}" font-size="12" font-weight="700" fill="#d97706">Hedef: ${target} net</text>`;
+        const xl = x(list.length - 1);
+        const gap = Number((target - last).toFixed(2));
+        if (Math.abs(gap) > 0.01) {
+          targetSvg += `<line x1="${(xl + 14).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${(xl + 14).toFixed(1)}" y2="${ty2}" stroke="${gap > 0 ? "#f59e0b" : "#16a34a"}" stroke-width="2" marker-end="url(#netArrow${sfx})"/>
+            <text x="${(xl + 20).toFixed(1)}" y="${((y(last) + Number(ty2)) / 2 + 4).toFixed(1)}" font-size="13" font-weight="800" fill="${gap > 0 ? "#d97706" : "#16a34a"}">${gap > 0 ? gap + " net kaldı" : "+" + Math.abs(gap) + " üstünde"}</text>`;
+        }
+      }
+
+      const st = computeLastNStatsForStudents([stu], 3)[0];
+      return `
+        <div class="net-trend-wrap">
+          <svg class="net-trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(typeLabel)} deneme net trendi">
+            <defs>
+              <linearGradient id="netAreaGrad${sfx}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3b82f6" stop-opacity="0.28"/>
+                <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+              </linearGradient>
+              <marker id="netArrow${sfx}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            ${grid}
+            <path d="${area}" fill="url(#netAreaGrad${sfx})"/>
+            ${cohortSvg}
+            <polyline points="${pts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            ${targetSvg}
+            ${dots}
+          </svg>
+          <div class="vchart-legend" style="margin-top:4px;">
+            <span><span class="legend-line" style="background:#2563eb;"></span>${escapeHtml(stu.name.split(" ")[0])}'in neti</span>
+            ${showTarget ? `<span><span class="legend-dash" style="border-top-color:#f59e0b;"></span>Hedef net</span>` : ""}
+            ${cohortVals.length ? `<span><span class="legend-dash" style="border-top-color:#94a3b8;"></span>Aynı denemenin sınıf ortalaması</span>` : ""}
+            <span>▲ yükseliş • ▼ düşüş (önceki denemeye göre)</span>
+          </div>
+        </div>
+        <div class="net-trend-meta">
+          <span class="pill pill-blue">${escapeHtml(typeLabel)} • ${list.length} deneme</span>
+          <span class="pill pill-blue">Son net: ${last.toFixed(2)}</span>
+          ${st.deltaNet !== null ? `<span class="pill ${st.deltaNet >= 0 ? "pill-green" : "pill-red"}">${trendArrow(st.deltaNet)} ΔNet: ${st.deltaNet >= 0 ? "+" : ""}${st.deltaNet.toFixed(2)}</span>` : ""}
+          ${st.avgNet !== null ? `<span class="pill pill-purple">Son 3 ort.: ${st.avgNet.toFixed(2)}</span>` : ""}
+          ${isYksFam(track) ? `<span class="pill pill-amber">Grafikte ${escapeHtml(typeLabel)} denemeleri gösteriliyor</span>` : ""}
+        </div>
+        ${buildSubjectSparklinesHtml(stu, list, typeLabel)}
+      `;
+    }
+
+    /** Ders bazlı küçük eğilim çizgileri (son 5 deneme) */
+    function buildSubjectSparklinesHtml(stu, list, typeLabel) {
+      const track = inferStudentTrack(stu);
+      const examType = isYksFam(track) ? (typeLabel === "AYT" ? "AYT" : "TYT") : "LGS";
+      const subDefs = getExamSubjectsForConfig(track, examType, inferStudentFieldType(stu));
+      const recent = list.slice(-5);
+      if (!recent.length) return "";
+      const cards = subDefs.map(sd => {
+        const vals = recent.map(e => e.subjects?.[sd.key]?.net).filter(v => typeof v === "number" && !Number.isNaN(v));
+        if (!vals.length) return "";
+        const lastV = vals[vals.length - 1];
+        const d = vals.length > 1 ? Number((lastV - vals[vals.length - 2]).toFixed(2)) : null;
+        const w = 110, h = 34, p = 4;
+        const minV = Math.min(...vals, 0), maxV = Math.max(...vals, sd.max * 0.5, 1);
+        const sx = i => vals.length === 1 ? w / 2 : p + i * (w - 2 * p) / (vals.length - 1);
+        const sy = v => h - p - ((v - minV) / ((maxV - minV) || 1)) * (h - 2 * p);
+        const color = d === null ? "#3b82f6" : (d >= 0 ? "#16a34a" : "#dc2626");
+        const line = vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+        const pctOfMax = Math.round((lastV / sd.max) * 100);
+        return `
+          <div class="spark-card" title="${escapeHtml(sd.key)}: son ${vals.length} deneme">
+            <div class="spark-head"><span>${escapeHtml(SUBJECT_SHORT[sd.key] || sd.key)}</span><small>/${sd.max}</small></div>
+            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+              <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="${sx(vals.length - 1).toFixed(1)}" cy="${sy(lastV).toFixed(1)}" r="3" fill="${color}"/>
+            </svg>
+            <div class="spark-foot">
+              <strong>${lastV.toFixed(1)}</strong>
+              ${d === null ? `<span class="muted">tek deneme</span>` : `<span style="color:${color}; font-weight:700;">${trendArrow(d)} ${d >= 0 ? "+" : ""}${d.toFixed(1)}</span>`}
+            </div>
+            <div class="spark-bar"><div style="width:${Math.min(100, Math.max(0, pctOfMax))}%;"></div></div>
+          </div>`;
+      }).join("");
+      if (!cards.trim()) return "";
+      return `
+        <h4 style="margin:16px 0 8px;">Ders Ders Net Eğilimi <small class="muted" style="font-weight:500;">(son ${recent.length} deneme • çubuk: dersin soru sayısına oranla son net)</small></h4>
+        <div class="spark-grid">${cards}</div>`;
+    }
+
     function renderParentNetTrend(stu, stuExams) {
       const box = document.getElementById("parentNetTrendBox");
       if (!box) return;
@@ -1998,7 +2272,7 @@
       const hwBox = document.getElementById("detailHomeworkBox");
       if (hwBox) hwBox.innerHTML = homeworkSummaryHtml(stu);
       renderScoreSimulator(stu, "detailScoreSim");
-      try { renderTargetBoxes(); renderDetailGoalBox(); renderDetailIndivBox(); } catch (e) { console.error("targets", e); }
+      try { renderTargetBoxes(); renderDetailGoalBox(); renderDetailIndivBox(); const pb = document.getElementById("detailPeerBox"); if (pb) { const st0 = state.students.find(x => x.id === detailTargetStudentId); pb.innerHTML = st0 ? `<div class="hm-detail">${weekHeatHtml(st0)}</div>` + peerBoxHtml(st0) : ""; } } catch (e) { console.error("targets", e); }
       if (reflBox) reflBox.innerHTML = `<strong>🧠 Deneme Sonrası Öz-Analiz</strong><div style="margin-top:6px;">${reflectionInsightHtml(stu, true)}</div>`;
       wpWeekOffset.det = 0;
       renderWeeklyPlan(stu, "detailWeeklyPlanBox", "det", true);
@@ -3450,6 +3724,7 @@
       try { renderPhase4Student(); } catch (e) { console.error("p4", e); }
       try { renderAttendanceViews(); } catch (e) { console.error("att", e); }
       try { renderTargetBoxes(); } catch (e) { console.error("targets", e); }
+      try { renderMorningBrief(); renderEngagementBoxes(); } catch (e) { console.error("brief", e); }
 
       if (currentUser.role === "parent") {
         applyParentTab();

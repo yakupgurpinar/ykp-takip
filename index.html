@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=65" />
+  <link rel="stylesheet" href="app.css?v=66" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -181,6 +181,7 @@
       <div id="detailMistakePhotosBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
       <div id="detailReflectionBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
       <div id="detailIndivBox"></div>
+      <div id="detailPeerBox"></div>
       <div id="detailHomeworkBox"></div>
       <div id="detailGoalBox"></div>
       <div id="detailTargetBox" class="tg-box"></div>
@@ -381,6 +382,7 @@
             <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir">🔄 Yenile</button>
           </div>
         </div>
+        <div id="morningBrief" class="morning-brief hidden"></div>
         <div id="studentExamCountdownBanner" class="exam-countdown-hero hidden"></div>
         <div id="studentNextExamStrip" class="next-exam-strip hidden"></div>
       </div>
@@ -397,6 +399,9 @@
         <!-- 1) Öğrenci kimlik kartı + ana göstergeler -->
         <div class="card" style="padding:22px;">
           <div id="parentHeroBanner" class="parent-hero-banner"></div>
+          <div id="parVoiceBox"></div>
+          <div id="parHeatBox" class="hm-box"></div>
+          <div id="parCastleBox"></div>
           <div class="info-box" style="margin-top:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong id="parentDailyGoalTitle">Bugünkü Günlük Soru Hedefi İlerlemesi</strong>
@@ -692,6 +697,7 @@
           </div>
         </div>
 
+        <div id="stuHeatBox" class="hm-box"></div>
         <div class="info-box" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div id="stuRing" class="stu-ring"></div>
@@ -811,6 +817,7 @@
           </div>
         </div>
         <div id="stuHomeworkBox"></div>
+        <div id="stuCastleBox"></div>
       </div>
 
       <!-- ===== YOKLAMA & ETÜT (öğretmen) ===== -->
@@ -1669,9 +1676,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=65"></script>
-  <script defer src="app-2.js?v=65"></script>
-  <script defer src="app-3.js?v=65"></script>
-  <script defer src="app-4.js?v=65"></script>
+  <script defer src="app-1.js?v=66"></script>
+  <script defer src="app-2.js?v=66"></script>
+  <script defer src="app-3.js?v=66"></script>
+  <script defer src="app-4.js?v=66"></script>
 </body>
 </html>
