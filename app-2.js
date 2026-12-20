@@ -3704,8 +3704,14 @@
       document.body.classList.toggle("as-teacher", !currentUser.superAdmin);
       let bar = document.getElementById("asTeacherBar");
       if (!currentUser.superAdmin) {
-        if (!bar) { bar = document.createElement("div"); bar.id = "asTeacherBar"; bar.className = "as-teacher-bar"; document.body.appendChild(bar); }
-        bar.innerHTML = `<span>👤 <b>Öğretmen görünümündesiniz</b> — bir branş öğretmeninin gördüğü ekran</span><button type="button" onclick="setAdminMode('admin')">🛡️ Yöneticiye dön</button>`;
+        if (!bar) {
+          bar = document.createElement("button"); bar.type = "button"; bar.id = "asTeacherBar"; bar.className = "as-teacher-btn";
+          bar.title = "Öğretmen görünümündesiniz — Yönetici görünümüne dön"; bar.setAttribute("aria-label", bar.title);
+          bar.onclick = () => setAdminMode("admin");
+          bar.innerHTML = `<img src="img/nv-rol.webp?v=3" alt="" /><i>👤</i><span class="atb-tip">Yöneticiye dön</span>`;
+          const anchor = document.getElementById("quickSearchBtn") || document.getElementById("profileBtn");
+          if (anchor?.parentNode) anchor.parentNode.insertBefore(bar, anchor); else document.body.appendChild(bar);
+        }
       } else bar?.remove();
     }
     async function setAdminMode(m) {

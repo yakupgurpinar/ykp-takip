@@ -1841,9 +1841,15 @@
     .hw-dlg-head strong{display:inline-flex;align-items:center}
     @media (prefers-reduced-motion:reduce){.dlg-ico,.dlg-ico.dlg-ico-in{animation:none}}
 
-    .as-teacher-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:#0f172a;color:#fff;box-shadow:0 10px 30px rgba(15,23,42,.35);font-size:.86rem;max-width:calc(100vw - 24px)}
-    .as-teacher-bar button{border:0;border-radius:999px;background:#fbbf24;color:#0f172a;font-weight:800;padding:8px 14px;min-height:36px;white-space:nowrap;cursor:pointer}
-    @media (max-width:760px){.as-teacher-bar{bottom:78px;font-size:.78rem}}
+    .as-teacher-btn{position:relative;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid #fbbf24;background:rgba(251,191,36,.22);cursor:pointer;flex:0 0 auto;animation:atbPulse 2.4s ease-in-out infinite}
+    .as-teacher-btn img{width:34px;height:34px;object-fit:contain;display:block;margin:auto}
+    .as-teacher-btn i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:.7rem;background:#fbbf24;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+    .as-teacher-btn .atb-tip{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#0f172a;color:#fff;font-size:.74rem;font-weight:700;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:50}
+    .as-teacher-btn:hover .atb-tip,.as-teacher-btn:focus-visible .atb-tip{opacity:1}
+    .as-teacher-btn:hover{background:rgba(251,191,36,.4)}
+    .hdr-icon-btn,.hdr-profile{flex:0 0 auto}
+    @keyframes atbPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}50%{box-shadow:0 0 0 6px rgba(251,191,36,0)}}
+    @media (prefers-reduced-motion:reduce){.as-teacher-btn{animation:none}}
     .hw-cut{font-size:.78rem;color:#0369a1;margin-top:2px}.hw-cut.locked{color:#b91c1c;font-weight:700}
     .bc-late{position:absolute;bottom:-7px;right:-4px;font-style:normal;font-size:.7rem}
     .sum-emo{font-size:1.4rem;width:30px;text-align:center;display:inline-block}
