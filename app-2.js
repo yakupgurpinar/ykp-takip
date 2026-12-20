@@ -4376,6 +4376,21 @@
       showNotice(val.mode === "off" ? "⏰ Ödev son giriş sınırı kapatıldı." : `⏰ Ödev son giriş saati ${val.time} (${val.mode === "lock" ? "kilitlenir" : "geç teslim işaretlenir"}).`);
       renderHwCutoffAdmin();
     }
+    // Mobil alt menü: aşağı kaydırınca gizle, yukarı kaydırınca göster
+    (function () {
+      let lastY = window.scrollY, ticking = false;
+      window.addEventListener("scroll", () => {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY, dy = y - lastY;
+          if (window.innerWidth <= 640) {
+            if (dy > 8 && y > 120 && !document.activeElement?.matches?.("input,textarea,select")) document.body.classList.add("nav-hide");
+            else if (dy < -6 || y < 80) document.body.classList.remove("nav-hide");
+          } else document.body.classList.remove("nav-hide");
+          lastY = y; ticking = false;
+        });
+      }, { passive: true });
+    })();
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
