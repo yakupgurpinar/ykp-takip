@@ -1,3 +1,10 @@
+    function sieReadForm() {
+      const v = k => (document.getElementById(k)?.value || "").trim();
+      const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
+      const track = TRACKS.includes(v("sieTrack")) ? v("sieTrack") : "LGS";
+      return { name: v("sieName"), no: v("sieNo"), branch: br, grade: Number(v("sieGrade")) || null, track, field: track === "YKS" ? (v("sieField") || "SAY") : "LGS", mentor: v("sieMentor") };
+    }
+
     function sieChanges(s, f) {
       const ch = [];
       if (f.name !== s.name) ch.push(`Ad: ${s.name} → ${f.name}`);
@@ -94,7 +101,7 @@
                   <td>${escapeHtml(teacherName(s.mentorUsername))}</td>
                   <td>${authState.active ? (s.hasAuth ? '<span class="pill pill-green">🔒 Hesap aktif</span>' : '<span class="pill pill-amber">Hesap yok</span>') : `<code>${escapeHtml(s.password || "123")}</code>`}</td>
                   <td style="white-space:nowrap;">
-                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')">✏️ Düzenle</button>` : ""}
+                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Düzenle</button>` : ""}
                     ${canEdit ? `<button type="button" class="link-btn" onclick="resetStudentPassword('${sid}')">${authState.active && !s.hasAuth ? "Hesap Aç" : "Şifre Sıfırla"}</button>` : ""}
                     ${isSA ? `<button type="button" class="link-btn" onclick="openStudentWeeklyReport('${sid}')">📄 Rapor</button> <button type="button" class="danger" style="padding:5px 9px; min-height:30px;" onclick="deleteStudentAccount('${sid}')">Sil</button>` : ""}
                   </td>
@@ -370,7 +377,7 @@
                 <td>${i.warn.length ? `<span class="ls-no" title="${escapeHtml(i.warn.join("; "))}">⚠️ düzeltildi</span>` : `<span class="ls-ok">✔</span>`}</td></tr>`
             : `<tr style="opacity:.6;"><td>${escapeHtml(i.nm || i.no)}</td><td colspan="4"></td><td><span class="ls-no">${lab[i.status]}</span></td></tr>`).join("")}
         </tbody></table></div>
-        <div class="row-actions"><button type="button" class="primary" onclick="commitExamImport()" ${ok.length ? "" : "disabled"}>✅ ${ok.length} denemeyi aktar</button><button type="button" onclick="closeHwDialog()">Vazgeç</button></div>`);
+        <div class="row-actions"><button type="button" class="primary" onclick="commitExamImport()" ${ok.length ? "" : "disabled"}><img class="si" src="img/si-onay.webp?v=2" alt="" /> ${ok.length} denemeyi aktar</button><button type="button" onclick="closeHwDialog()">Vazgeç</button></div>`);
       ov.querySelector(".hw-dlg").style.maxWidth = "980px";
     }
 
@@ -450,7 +457,7 @@
             ${topics.length ? `<table class="ls-table"><thead><tr><th>Konu</th><th>Öğrenci</th><th>Yanlış</th><th>En sık neden</th><th></th></tr></thead><tbody>
               ${topics.map(t => { const reason = Object.entries(t.reasons).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
                 return `<tr><td><b>${escapeHtml(t.topic)}</b><br><small style="color:var(--muted);">${escapeHtml(t.subject)}</small></td><td title="${escapeHtml([...t.students].join(", "))}">${t.students.size}/${studs.length}</td><td>${t.wrong}</td><td style="font-size:0.78rem;">${escapeHtml(reason)}</td>
-                  <td>${canTeachIn(t.subject, cls) ? `<button type="button" class="chip-btn" data-s="${escapeHtml(t.subject)}" data-t="${escapeHtml(t.topic)}" onclick="assignTopicToClass('${escapeHtml(cls)}', this.dataset.s, this.dataset.t)">📋 Ödev ver</button>` : ""}</td></tr>`; }).join("")}
+                  <td>${canTeachIn(t.subject, cls) ? `<button type="button" class="chip-btn" data-s="${escapeHtml(t.subject)}" data-t="${escapeHtml(t.topic)}" onclick="assignTopicToClass('${escapeHtml(cls)}', this.dataset.s, this.dataset.t)"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Ödev ver</button>` : ""}</td></tr>`; }).join("")}
             </tbody></table>` : `<div style="color:var(--muted); font-size:0.86rem;">Öğrenciler yanlış defterine konu ekledikçe burada sınıfın ortak eksikleri listelenir.</div>`}
           </div>
         </div>`;
@@ -851,7 +858,7 @@
               <div><label for="msDur">Süre (dk)</label><input id="msDur" type="number" min="5" max="120" value="20" /></div>
               <div><label for="msPlace">Yer</label><input id="msPlace" value="Okul" maxlength="80" placeholder="Okul / Online / Telefon" /></div>
             </div>
-            <div class="row-actions"><button type="button" class="primary" onclick="createMeetingSlots()">📅 Uygun saatleri aç</button></div>
+            <div class="row-actions"><button type="button" class="primary" onclick="createMeetingSlots()"><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Uygun saatleri aç</button></div>
             <small style="color:var(--muted);">Açtığınız saatleri mentörü ya da ders öğretmeni olduğunuz öğrencilerin velileri görür ve randevu alır; randevu alınınca size Telegram'dan haber gelir. Görüşme günü sabah 08:00'de iki tarafa hatırlatma gider.</small>
           </div>
           ${Object.entries(byDay).map(([day, ss]) => `<div class="comm-day"><div class="comm-day-t">${escapeHtml(day)}</div>${ss.map(s => { const st = state.students.find(x => x.username === s.student_username);
@@ -935,8 +942,8 @@
       const myBooked = isTeacher ? commState().slots.filter(s => lowerU(s.teacher_username) === lowerU(currentUser.username) && s.status === "booked" && new Date(s.starts_at) > new Date()).length : 0;
       box.innerHTML = `<div class="chip-row comm-tabs">
           <button type="button" class="chip-btn ${tab === "ann" ? "hw-tab-on" : ""}" onclick="state.commTab='ann'; renderCommAll();">📣 Duyurular ${ua ? `<span class="pill pill-red">${ua}</span>` : ""}</button>
-          <button type="button" class="chip-btn ${tab === "msg" ? "hw-tab-on" : ""}" onclick="state.commTab='msg'; renderCommAll();">💬 Mesajlar ${um ? `<span class="pill pill-red">${um}</span>` : ""}</button>
-          <button type="button" class="chip-btn ${tab === "meet" ? "hw-tab-on" : ""}" onclick="state.commTab='meet'; renderCommAll();">📅 Görüşmeler ${myBooked ? `<span class="pill pill-blue">${myBooked}</span>` : ""}</button>
+          <button type="button" class="chip-btn ${tab === "msg" ? "hw-tab-on" : ""}" onclick="state.commTab='msg'; renderCommAll();"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> Mesajlar ${um ? `<span class="pill pill-red">${um}</span>` : ""}</button>
+          <button type="button" class="chip-btn ${tab === "meet" ? "hw-tab-on" : ""}" onclick="state.commTab='meet'; renderCommAll();"><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Görüşmeler ${myBooked ? `<span class="pill pill-blue">${myBooked}</span>` : ""}</button>
         </div>
         <div class="comm-pane">${tab === "msg" ? renderMsgPane(isTeacher) : (tab === "meet" ? renderMeetPane(isTeacher) : renderAnnPane(isTeacher))}</div>`;
     }
@@ -1383,13 +1390,13 @@
       if (on) {
         return `<div class="push-box on">${head}
           <div class="ws-line good"><span class="ws-ico">✅</span><span>Bu cihazda açık. Telegram'a giden tüm hatırlatma, ödev ve mesaj bildirimleri buraya da gelir.${otherDevices > 1 ? ` <small class="muted">(${otherDevices} cihaz)</small>` : ""}</span></div>
-          <div class="row-actions"><button type="button" class="chip-btn" onclick="testPush()">🔔 Deneme gönder</button><button type="button" onclick="disablePush('${role}')">🔕 Bu cihazda kapat</button></div></div>`;
+          <div class="row-actions"><button type="button" class="chip-btn" onclick="testPush()"><img class="si" src="img/si-bildirim.webp?v=2" alt="" /> Deneme gönder</button><button type="button" onclick="disablePush('${role}')">🔕 Bu cihazda kapat</button></div></div>`;
       }
       const note = pushState.permission === "denied"
         ? `<small class="muted" style="display:block; margin-top:4px;">⚠️ Bu tarayıcıda bildirimler engellenmiş. Adres çubuğundaki kilit simgesinden "Bildirimler: İzin ver" seçip tekrar deneyin.</small>`
         : (env.ios && !env.standalone ? `<small class="muted" style="display:block; margin-top:4px;">iPhone'da önce "Ana Ekrana Ekle" gerekir; düğme adımları gösterir.</small>` : "");
       return `<div class="push-box">${head}
-        <button type="button" class="primary" onclick="enablePush('${role}')">🔔 Bu cihazda bildirimleri aç</button>${otherDevices ? ` <small class="muted">Başka ${otherDevices} cihazda açık.</small>` : ""}${note}</div>`;
+        <button type="button" class="primary" onclick="enablePush('${role}')"><img class="si" src="img/si-bildirim.webp?v=2" alt="" /> Bu cihazda bildirimleri aç</button>${otherDevices ? ` <small class="muted">Başka ${otherDevices} cihazda açık.</small>` : ""}${note}</div>`;
     }
     function renderPushBoxes() {
       const map = { parent: "parentPushBox", student: "studentPushBox", teacher: "teacherPushBox" };
@@ -2157,7 +2164,7 @@
         <div class="report-toolbar">
           <select style="max-width:170px; margin:0;" onchange="openMonthlyReport('${escapeHtml(stu.id)}', this.value)">${months.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>${escapeHtml(ymLabel(m))}</option>`).join("")}</select>
           <span style="color:#e2e8f0; font-size:12px; margin-right:auto; align-self:center;">PDF için yazdırma penceresinde “PDF olarak kaydet” seçin.</span>
-          <button type="button" class="primary" onclick="printParentMeetingReport()">🖨️ Yazdır / PDF</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page sr-page km-page">${buildMonthlyReportHtml(stu, ym)}</div>`;
@@ -2246,8 +2253,8 @@
         ${pending.map(b => `<div class="mr-card">
           <div><b>${escapeHtml(ymLabel(ymOf(b.month)))} karnesi</b> <span class="pill pill-amber">⏳ Onay bekliyor</span><div class="mr-meta">${b.recipients} öğrencinin velisine gidecek • hazırlandı: ${escapeHtml(fmtDT(b.prepared_at))}</div></div>
           <div class="row-actions" style="margin:0;">
-            <button type="button" class="chip-btn" onclick="loadMonthlyPreview('${escapeHtml(b.month)}')">👁️ Mesajları önizle</button>
-            <button type="button" class="primary" onclick="decideMonthly('${escapeHtml(b.month)}', true)">✅ Onayla ve gönder</button>
+            <button type="button" class="chip-btn" onclick="loadMonthlyPreview('${escapeHtml(b.month)}')"><img class="si" src="img/si-goster.webp?v=2" alt="" /> Mesajları önizle</button>
+            <button type="button" class="primary" onclick="decideMonthly('${escapeHtml(b.month)}', true)"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Onayla ve gönder</button>
             <button type="button" onclick="decideMonthly('${escapeHtml(b.month)}', false)">⏭️ Bu ay gönderme</button>
           </div>
         </div>`).join("") || `<div class="ws-line good"><span class="ws-ico">✅</span><span>Onay bekleyen karne yok.</span></div>`}
@@ -2469,7 +2476,7 @@
             <div><label>Yıl</label><input id="tpYear" type="number" value="${new Date().getFullYear() - 1}" /></div>
           </div>
           <div class="row-actions"><button type="button" class="primary" onclick="saveTargetProgram()">Ekle</button></div>
-          <details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700;">📋 Toplu ekle (Excel'den kopyala-yapıştır)</summary>
+          <details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700;"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Toplu ekle (Excel'den kopyala-yapıştır)</summary>
             <small style="color:var(--muted); display:block; margin:6px 0;">Her satıra bir ${tr === "LGS" ? "lise" : "bölüm"}: <code>${tr === "LGS" ? "Ad ; Şehir ; Taban puan ; Yüzdelik" : "Ad ; Şehir ; Puan türü (SAY/EA/SOZ/TYT) ; Taban puan ; Başarı sırası"}</code> — sekme ya da noktalı virgülle ayrılabilir.</small>
             <textarea id="tpBulk" rows="5" placeholder="${tr === "LGS" ? "Ankara Fen Lisesi;Ankara;485,5;0,35" : "Ankara Üniversitesi — Hukuk;Ankara;EA;455,2;12500"}"></textarea>
             <div class="row-actions"><button type="button" class="chip-btn" onclick="bulkAddTargetPrograms()">Toplu ekle</button></div>
@@ -2770,8 +2777,8 @@
         ${(() => { const st = kcStudents(); const titles = Array.from(new Set(st.flatMap(x => kcBooksFor(x, kcState.subject)).map(b => String(b.title || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")); const keys = titles.map(t => t.toLocaleLowerCase("tr-TR")); if (kcState.book && !keys.includes(kcState.book)) kcState.book = ""; return `<select id="kcBook" title="Kademedeki kitaplar" onchange="kcState.book=this.value; renderKonuCheck()"><option value="">📚 Tüm kitaplar (${titles.length})</option>${titles.map((t, i) => `<option value="${escapeHtml(keys[i])}" ${kcState.book === keys[i] ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`; })()}
         ${[["all", "Tüm konular"], ["assigned", "Yalnız ödev verilenler"], ["missing", "Yalnız eksikler"]].map(([k, l]) => `<button type="button" class="kc-chip ${kcState.filter === k ? "on" : ""}" onclick="kcState.filter='${k}'; renderKonuCheck()">${l}</button>`).join("")}
         <span class="kc-sum"><span class="kc-ok">✓ ${d.sum.complete}</span><span class="kc-at">At ${d.sum.assigned}</span><span class="kc-eks">Eks ${d.sum.partial}</span><span class="kc-yok">Yok ${d.sum.missing}</span></span>
-        <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)">➕ Konu ekle</button>
-        <button type="button" class="chip-btn kc-print" onclick="printSection('konu', 'Konu Bazlı Ödev Kontrolü')">🖨️ Yazdır</button>
+        <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Konu ekle</button>
+        <button type="button" class="chip-btn kc-print" onclick="printSection('konu', 'Konu Bazlı Ödev Kontrolü')"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır</button>
       </div>`;
       if (!d.students.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu seçimde öğrenci yok", "Sınıf ya da kademe seçimini değiştirin. Öğrenciler Ayarlar › Öğrenci Listesi'nden eklenir."); return; }
       if (!d.cols.length) { wrap.innerHTML = toolbar + (kcState.filter === "all" ? emptyStateHtml("📗", "Bu ders için konu yok", "➕ Konu ekle düğmesiyle konuları ekleyin ya da Ödev Planı › Kitaplar'dan kitap tanımlayın.", `<button type="button" class="chip-btn" onclick="switchSectionTab('homework'); switchHwSubTab('books')">📗 Kitaplara git</button>`) : emptyStateHtml("✅", "Bu filtreye uyan konu yok", "Eksik ya da verilmiş ödev bulunmuyor; \"Tüm konular\" ile hepsini görebilirsiniz.")); return; }
@@ -2853,9 +2860,9 @@
       el.innerHTML = `<b>${escapeHtml(kcClean(d.topics[ci]))}</b><small>${pend.length} kontrol bekleyen hücre</small>
         <div class="kc-pop-btns" style="grid-template-columns:1fr;">
           <button type="button" class="kc-b-ok" ${pend.length ? "" : "disabled"} onclick="kcColAll(${ci})">✓ Bekleyenlerin hepsi yaptı</button>
-          <button type="button" onclick="kcGive(${ci})">📋 Bu konudan ödev ver</button>
-          <button type="button" onclick="kcAddTopicPop(event, ${ci})">➕ Arkasına konu ekle</button>
-          ${kcIsExtra(kcState.subject, kcCurGrade(d.students), d.topics[ci]) && canTeachSubject(kcState.subject) ? `<button type="button" class="kc-b-yok" onclick="kcRemoveTopic(${ci})">🗑 Eklenen konuyu kaldır</button>` : ""}
+          <button type="button" onclick="kcGive(${ci})"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Bu konudan ödev ver</button>
+          <button type="button" onclick="kcAddTopicPop(event, ${ci})"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Arkasına konu ekle</button>
+          ${kcIsExtra(kcState.subject, kcCurGrade(d.students), d.topics[ci]) && canTeachSubject(kcState.subject) ? `<button type="button" class="kc-b-yok" onclick="kcRemoveTopic(${ci})"><img class="si" src="img/si-sil.webp?v=2" alt="" /> Eklenen konuyu kaldır</button>` : ""}
         </div>`;
       kcPop = el; kcPlace(el, ev);
     }
@@ -2885,7 +2892,7 @@
       const sel = afterIdx !== undefined && d ? d.topics[afterIdx] : topics[topics.length - 1];
       const el = document.createElement("div");
       el.className = "kc-pop";
-      el.innerHTML = `<b>➕ ${escapeHtml(kcState.subject)} • ${escapeHtml(gradeLabel(g))}</b>
+      el.innerHTML = `<b><img class="si" src="img/si-ekle.webp?v=2" alt="" /> ${escapeHtml(kcState.subject)} • ${escapeHtml(gradeLabel(g))}</b>
         <input id="kcNewTopic" maxlength="80" placeholder="Yeni konu adı" />
         <label style="margin:0; font-size:.8rem;">Yeri</label>
         <select id="kcAfter" style="margin:0;"><option value="^">En başa</option>${topics.map(t => `<option value="${escapeHtml(t)}" ${kcTopicKey(t) === kcTopicKey(sel) ? "selected" : ""}>${escapeHtml(kcClean(t))} — arkasına</option>`).join("")}</select>
@@ -2981,7 +2988,7 @@
           <div id="dailyPromptBody"></div>
           <div class="row-actions" style="justify-content:flex-end;">
             <button type="button" onclick="closeDailyEntryPrompt()">Daha sonra</button>
-            <button type="button" class="primary" onclick="saveDailyEntryPrompt()">💾 Kaydet</button>
+            <button type="button" class="primary" onclick="saveDailyEntryPrompt()"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
           </div></div>`;
         document.body.appendChild(modal);
       }
@@ -3021,7 +3028,7 @@
       el.innerHTML = `
         <div class="ta-card ta-miss"><h4>⏱️ Bugün giriş yapmayan ${badge(missingToday.length, "pill-amber")}</h4>
           <div class="ta-chips">${missingToday.length ? missingToday.slice(0, 6).map(s => chip(s, escapeHtml(s.branch || ""))).join("") : `<small class="muted">Herkes bugün kayıt girdi 🎉</small>`}</div>${more(missingToday.length, "MISSING")}</div>
-        <div class="ta-card ta-risk"><h4>⚠️ Risk skoru yüksek ${badge(risky.length, "pill-red")}</h4>
+        <div class="ta-card ta-risk"><h4><img class="si" src="img/si-uyari.webp?v=2" alt="" /> Risk skoru yüksek ${badge(risky.length, "pill-red")}</h4>
           <div class="ta-chips">${risky.length ? risky.slice(0, 6).map(p => chip(p.student, String(p.risk.score))).join("") : `<small class="muted">Kritik uyarı yok</small>`}</div>${more(risky.length, "RISK")}</div>
         <div class="ta-card ta-task"><h4>📌 Bekleyen not / adım ${badge(pending.length + helpN, "pill-blue")}</h4>
           <div class="ta-chips">${pending.length ? pending.slice(0, 6).map(s => chip(s, s.studentFeedback || s.parentNoteToTeacher ? "💬" : "🎯")).join("") : `<small class="muted">Bekleyen yok</small>`}</div>
@@ -3121,14 +3128,14 @@
       const shown = dgState.tab ? groups.filter(g => g.k === dgState.tab) : groups;
       box.innerHTML = `
         <div class="dg-head">
-          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-grafik.webp" alt="" width="30" height="30" />Ders Dağılımı</h3>
+          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=3" alt="" width="30" height="30" />Ders Dağılımı</h3>
             <small class="section-desc">Kademeye göre ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
             ${currentUser.superAdmin ? `<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
             <button type="button" class="dg-btn" onclick="exportDagilimExcel()">⤓ Excel İndir</button>
-            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')">🖨️ Yazdır</button>
+            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır</button>
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
           </div>
         </div>
@@ -3213,7 +3220,7 @@
       hwDialog(`✏️ ${escapeHtml(t.name)} — Güncelle`, `
         <label for="etName">Ad Soyad</label><input id="etName" value="${escapeHtml(t.name || "")}" maxlength="80" />
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')">💾 Kaydet</button>
+          <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
           ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : ""}
         </div>
         <small class="muted">Kullanıcı adı değiştirilemez (girişte kullanılır).</small>`);
@@ -3271,7 +3278,7 @@
       hwDialog(`🔐 Şifremi Değiştir — ${escapeHtml(currentUser.name || currentUser.username)}`, `
         <label for="dlgNewPw">Yeni Şifre</label><input id="dlgNewPw" type="password" autocomplete="new-password" />
         <label for="dlgNewPw2">Yeni Şifre (Tekrar)</label><input id="dlgNewPw2" type="password" autocomplete="new-password" />
-        <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword('dlgNewPw', 'dlgNewPw2')">💾 Şifremi Güncelle</button></div>
+        <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword('dlgNewPw', 'dlgNewPw2')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Şifremi Güncelle</button></div>
         <small class="muted">En az 6 karakter. Bir sonraki girişte yeni şifreyi kullanın.</small>`);
       setTimeout(() => document.getElementById("dlgNewPw")?.focus(), 30);
     }
@@ -3333,7 +3340,7 @@
             <td>${i === 0 ? `<b>${escapeHtml(ndWho(r))}</b>${list.length > 1 ? `<br/><button type="button" class="link-btn" style="color:var(--danger);" onclick="removeNotifyDevice(null, '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')">Tümünü kaldır (${list.length})</button>` : ""}` : ""}</td>
             <td>${ndDevice(r)}</td><td><small>${escapeHtml(r.linked_at ? fmtDateTimeTr(r.linked_at) : "—")}</small></td>
             <td>${r.active === false ? `<span class="pill pill-amber">kapalı</span>` : `<span class="pill pill-green">aktif</span>`}</td>
-            <td><button type="button" class="chip-btn" style="color:var(--danger);" onclick="removeNotifyDevice('${String(r.chat_id)}', '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')">🗑 Kaldır</button></td></tr>`).join("")).join("")}
+            <td><button type="button" class="chip-btn" style="color:var(--danger);" onclick="removeNotifyDevice('${String(r.chat_id)}', '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')"><img class="si" src="img/si-sil.webp?v=2" alt="" /> Kaldır</button></td></tr>`).join("")).join("")}
         </tbody></table></div>` : `<small class="muted">Bağlı cihaz yok.</small>`}`;
     }
     async function removeNotifyDevice(chatId, username, role) {
@@ -3462,7 +3469,7 @@
       const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
       const canInstall = !document.getElementById("installAppBtn")?.classList.contains("hidden");
       const who = currentUser.role === "parent" ? `Veli • ${escapeHtml(getLinkedStudentForParent()?.name || "")}` : escapeHtml(currentUser.name || "");
-      const item = (ic, t, fn, extra = "") => `<button type="button" role="menuitem" onclick="closeProfileMenu(); ${fn}"><span>${ic}</span>${t}${extra}</button>`;
+      const item = (ic, t, fn, extra = "") => `<button type="button" role="menuitem" onclick="closeProfileMenu(); ${fn}"><span>${siFor(ic) || ic}</span>${t}${extra}</button>`;
       const m = document.createElement("div");
       m.id = "profileMenu"; m.className = "profile-menu"; m.setAttribute("role", "menu");
       m.innerHTML = `<div class="pm-head"><b>${who}</b><small>${roleLabel()}${currentUser.branch ? " • " + escapeHtml(currentUser.branch) : ""}</small><small class="pm-sync">${escapeHtml(document.getElementById("dbStatusBadge")?.textContent || "")} • ${escapeHtml(document.getElementById("lastSyncBadge")?.textContent || "")}</small></div>
@@ -3486,7 +3493,7 @@
     }
 
     // ---------- Hızlı arama (öğretmen/admin) ----------
-    const QS_TABS = [["dagilim", "Ders Dağılımı", "grafik"], ["guidance", "Rehberlik & Risk", "rehberlik"], ["homework", "Ödev Planı", "odev"], ["konu", "Konu Kontrolü", "konu"], ["comm", "İletişim", "iletisim"], ["att", "Yoklama & Etüt", "yoklama"], ["entry", "Soru & Deneme Girişi", "soru"], ["reports", "Rapor & Excel", "rapor"], ["analytics", "Grafik & Deneme", "deneme"], ["admin", "Kullanıcı & Ayarlar", "ayarlar"]];
+    const QS_TABS = [["dagilim", "Ders Dağılımı", "grafik"], ["guidance", "Rehberlik & Risk", "rehberlik"], ["homework", "Ödev Merkezi (ver & kontrol)", "odev"], ["comm", "İletişim", "iletisim"], ["att", "Yoklama & Etüt", "yoklama"], ["entry", "Soru & Deneme Girişi", "soru"], ["reports", "Rapor & Excel", "rapor"], ["analytics", "Grafik & Deneme", "deneme"], ["admin", "Kullanıcı & Ayarlar", "ayarlar"]];
     function openQuickSearch() {
       if (currentUser?.role !== "teacher") return;
       hwDialog("🔍 Hızlı arama", `<input id="qsInput" placeholder="Öğrenci adı, numarası, şube ya da bölüm adı…" autocomplete="off" oninput="renderQuickSearch()" onkeydown="if(event.key==='Enter'){document.querySelector('#qsList .qs-item')?.click()}" /><div id="qsList" class="qs-list"></div>`);
@@ -3612,7 +3619,7 @@
         <label style="margin-top:8px;">Öğrenciye not <small class="muted">(öğrenci ve veli görür)</small></label>
         <textarea id="ihNote" rows="2" maxlength="300" placeholder="Örn: Bu konuda zorlandığını gördüm, şu 2 testi çöz.">${escapeHtml(ihState.note)}</textarea>
         <div class="row-actions">
-          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()">⭐ ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
+          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()"><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
           <button type="button" onclick="ihSaveTpl()">📌 Şablon olarak kaydet</button>
         </div>
         ${!books.length ? `<small class="muted">Bu derste bu sınıfa tanımlı kitap yok. Önce Ödev Planı › Kitaplar'dan kitap ekleyin.</small>` : ""}`;
@@ -3667,7 +3674,7 @@
       state.bookHomeworks = [...rows.map(r => ({ ...r, created_at: now })), ...(state.bookHomeworks || [])];
       saveState(); closeHwDialog();
       try { renderTeacherHomework(); } catch (_) {}
-      if (state.activeTeacherTab === "konu") renderKonuCheck();
+      if (konuVisible()) renderKonuCheck();
       if (typeof detailTargetStudentId !== "undefined" && detailTargetStudentId) renderDetailIndivBox();
       showNotice(`⭐ ${rows.length} öğrenciye kişiye özel ödev verildi${usingCloudData() ? "; öğrenciye ve veliye bildirim gidiyor" : ""}.`);
     }
@@ -3680,7 +3687,7 @@
       const done = mine.filter(h => hwStatusRow(h, stu.username)?.teacher_status === "complete" || (!hwStatusRow(h, stu.username)?.teacher_status && hwDone(h, stu.username))).length;
       const sugg = ihSuggestions(stu);
       box.innerHTML = `<div class="ih-detail">
-        <div class="ih-detail-head"><b>⭐ Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')">📋 Bu öğrenciye ödev ver</button></div>
+        <div class="ih-detail-head"><b><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Bu öğrenciye ödev ver</button></div>
         ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="openIndividualHw('${escapeHtml(stu.id)}', { subject: '${escapeHtml(x.subject)}', topic: '${escapeHtml(x.topic).replace(/'/g, "\\'")}', note: '${escapeHtml(x.note).replace(/'/g, "\\'")}' })">${escapeHtml(x.label)}</button>`).join("")}</div>` : `<small class="muted">Eksik/yapılmadı işaretli ödev ya da deneme yanlışı olmadığı için öneri yok.</small>`}
       </div>`;
     }
@@ -3763,18 +3770,18 @@
       window._bcLast = { studs, cols, grid, subject };
       const opt = (v, l, sel) => `<option value="${escapeHtml(v)}" ${v === sel ? "selected" : ""}>${escapeHtml(l)}</option>`;
       const toolbar = `<div class="bc-toolbar">
-          <select onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select>
+          ${subjOwl(subject, 40)}<select onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select>
           <div class="bc-chips"><span class="bc-lbl">Şube:</span><button type="button" class="bc-chip ${!bcState.branch ? "on" : ""}" onclick="bcState.branch=''; renderKonuCheck()">Tümü (${allStuds.length})</button>${brs.map(b => `<button type="button" class="bc-chip ${bcState.branch === b ? "on" : ""}" onclick="bcState.branch='${escapeHtml(b)}'; renderKonuCheck()">${escapeHtml(b)} (${allStuds.filter(s => s.branch === b).length})</button>`).join("")}</div>
           <div class="bc-chips"><span class="bc-lbl">Dönem:</span>${[["14", "Son 2 hafta"], ["30", "Son 1 ay"], ["all", "Tümü"]].map(([k, l]) => `<button type="button" class="bc-chip ${bcState.range === k ? "on" : ""}" onclick="bcState.range='${k}'; renderKonuCheck()">${l}</button>`).join("")}</div>
           ${(() => { const n = pendingPhotoChecks().length; return n ? `<button type="button" class="bc-photo" onclick="openPhotoCheck()">📷 Hızlı foto kontrol <b>${n}</b></button>` : ""; })()}
-          <button type="button" class="primary bc-add" onclick="bcAddColumn()">➕ Ödev sütunu</button>
+          <button type="button" class="primary bc-add" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Ödev sütunu</button>
         </div>
         <div class="bc-sumrow">
-          <span class="bc-sum bc-at">⏳ Atanan: <b>${sum.assigned}</b></span><span class="bc-sum bc-ok">✓ Yaptı: <b>${sum.complete}</b></span><span class="bc-sum bc-eks">E Eksik: <b>${sum.partial}</b></span><span class="bc-sum bc-yok">X Yok: <b>${sum.missing}</b></span>
+          <span class="bc-sum bc-at">${si("bekliyor")} Atanan: <b>${sum.assigned}</b></span><span class="bc-sum bc-ok">${si("onay")} Yaptı: <b>${sum.complete}</b></span><span class="bc-sum bc-eks">${si("dikkat")} Eksik: <b>${sum.partial}</b></span><span class="bc-sum bc-yok">${si("red")} Yok: <b>${sum.missing}</b></span>
           <button type="button" class="link-btn bc-undo" ${bcState.undo.length ? "" : "disabled"} onclick="bcUndo()">↩ Geri al (Ctrl+Z)</button>
         </div>`;
       if (!studs.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu derste öğrenciniz yok", "Ders/şube ataması Ayarlar › Branş Öğretmeni'nden yapılır."); return; }
-      if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()">➕ Ödev sütunu ekle</button>`); return; }
+      if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Ödev sütunu ekle</button>`); return; }
       const bookTitle = id => (state.books || []).find(b => b.id === id)?.title || "Kitap";
       const head = `<tr><th class="bc-stu">Öğrenci / Şube</th>${cols.map((c, ci) => `<th class="bc-col" data-ci="${ci}">
           <div class="bc-ct" title="${escapeHtml(bookTitle(c.book_id) + " • " + c.title)}"><b>${escapeHtml(bookTitle(c.book_id))}</b> • ${escapeHtml(kcClean(c.title))}</div>
@@ -3783,7 +3790,7 @@
         </th>`).join("")}</tr>`;
       const body = studs.map((s, ri) => `<tr><td class="bc-stu"><b>${escapeHtml(s.name || s.username)}</b><span class="bc-br">${escapeHtml(s.branch || "")}</span></td>${grid[ri].map(({ h, st }, ci) => {
           const [l, cls] = BC_LBL[st]; const row = h ? hwStatusRow(h, s.username) : null;
-          return `<td class="bc-c" data-ci="${ci}"><button type="button" class="bc-cell ${cls}" data-ri="${ri}" data-ci="${ci}" onclick="bcCycle(${ri}, ${ci})" title="${h ? (h.student_username ? "Kişiye özel ödev" : "Sınıf ödevi") + (h.due_date ? " • son gün " + ddmm(h.due_date) : "") : "Tıkla: bu öğrenciye ödev ver"}">${l}${h?.student_username ? `<i class="bc-star">⭐</i>` : ""}${row?.photo_path ? `<i class="bc-ico">📷</i>` : ""}${h && hwLate(h, s.username) ? `<i class="bc-late" title="Öğrenci son giriş saatinden sonra işaretledi">⏱️</i>` : ""}${h && st === "assigned" && hwDone(h, s.username) ? `<i class="bc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</button></td>`;
+          return `<td class="bc-c" data-ci="${ci}"><button type="button" class="bc-cell ${cls}" data-ri="${ri}" data-ci="${ci}" onclick="bcCycle(${ri}, ${ci})" title="${h ? (h.student_username ? "Kişiye özel ödev" : "Sınıf ödevi") + (h.due_date ? " • son gün " + ddmm(h.due_date) : "") : "Tıkla: bu öğrenciye ödev ver"}">${l}${h?.student_username ? `<i class="bc-star">${si("yildiz")}</i>` : ""}${row?.photo_path ? `<i class="bc-ico">${si("goster")}</i>` : ""}${h && hwLate(h, s.username) ? `<i class="bc-late" title="Öğrenci son giriş saatinden sonra işaretledi">${si("bekliyor")}</i>` : ""}${h && st === "assigned" && hwDone(h, s.username) ? `<i class="bc-sdot" title="Öğrenci yaptım dedi"></i>` : ""}</button></td>`;
         }).join("")}</tr>`).join("");
       wrap.innerHTML = toolbar + classPulseHtml(studs, cols) + `<div class="bc-scroll"><table class="bc-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
         <div class="bc-legend"><b>Hücre tıklama döngüsü:</b> Boş → <span class="bc-t-at">Atandı</span> → <span class="bc-t-ok">✓ Yaptı</span> → <span class="bc-t-eks">E Eksik</span> → <span class="bc-t-yok">X Yok</span> → Boş (kişiye özel ödev iptal) • Sınıf ödevinde Yok → Atandı. <b>↕️ İpucu:</b> ödevi olan bir hücreyi aşağı/yukarı sürükleyerek aynı ödevi o öğrencilere verin. <span class="muted">⭐ kişiye özel • 📷 fotoğraf var • <i class="bc-sdot" style="position:static; display:inline-block;"></i> öğrenci "yaptım" dedi</span></div>`;
@@ -3909,7 +3916,7 @@
       if (give) { const i = window._bcLast.cols.findIndex(c => c.k === col.k); if (i >= 0) await bcGiveAll(i); }
     }
     document.addEventListener("keydown", e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey && kcState.view !== "topic" && state.activeTeacherTab === "konu" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") && bcState.undo.length) { e.preventDefault(); bcUndo(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey && kcState.view !== "topic" && konuVisible() && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") && bcState.undo.length) { e.preventDefault(); bcUndo(); }
     });
 
     // ---------- Kitap listesi (kompakt, tıkla aç) ----------
@@ -3922,6 +3929,8 @@
       return myClassPairs().some(r => r.subject === b.subject && inferStudentTrack(state.students.find(s => s.branch === r.branch) || { branch: r.branch }) === b.track);
     }
     const BK_HUE = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+    const SUBJ_OWL = [[/fen|fizik/i, "fen"], [/kimya/i, "kimya"], [/biyoloji/i, "biyoloji"], [/geometri/i, "geometri"], [/mat/i, "matematik"], [/türkçe|paragraf|edebiyat/i, "turkce"], [/bilişim|kodlama|yazılım/i, "kodlama"], [/astronomi/i, "astronomi"]];
+    function subjOwl(sub, size = 22) { const m = SUBJ_OWL.find(([re]) => re.test(String(sub || ""))); return `<img class="sub-owl" src="img/sub-${m ? m[1] : "genel"}.webp?v=3" alt="" width="${size}" height="${size}" />`; }
     function renderBookList() {
       const box = document.getElementById("bookListWrap");
       if (!box) return;
@@ -3940,7 +3949,7 @@
           const id = escapeHtml(b.id);
           return `<details class="bk-row" style="--h:${BK_HUE(b.subject)}">
             <summary>
-              <span class="bk-sub">${escapeHtml(b.subject)}</span>
+              <span class="bk-sub">${subjOwl(b.subject)}${escapeHtml(b.subject)}</span>
               <span class="bk-title"><b>${escapeHtml(b.title)}</b><small>${b.publisher ? escapeHtml(b.publisher) + " • " : ""}${b.student_username ? "👤 " : "👥 "}${escapeHtml(audienceLabel(b))}${b.total_units ? ` • ${b.total_units} ${escapeHtml(b.unit_label || "Test")}` : ""}</small></span>
               <span class="bk-prog" title="${used.size}/${units.length} ünite ödevlendirildi • ${hws.length} ödev"><i style="width:${pct}%"></i></span>
               <span class="bk-cnt">${hws.length} ödev</span>
@@ -3949,10 +3958,10 @@
               <div class="bk-meta">${used.size}/${units.length} ünite ödevlendirildi • ${hws.length} ödev${b.created_by ? " • ekleyen: " + escapeHtml(teacherName(b.created_by)) : ""}</div>
               <div class="bk-units">${units.map(u => `<span class="pill ${used.has(u.name) ? "pill-green" : "bk-u"}">${escapeHtml(u.name)}</span>`).join("") || `<small class="muted">Ünite yok.</small>`}</div>
               <div class="row-actions">
-                <button type="button" class="primary" onclick="bkGiveFrom('${id}')">📋 Bu kitaptan ödev ver</button>
-                <button type="button" onclick="bkCheckFrom('${id}')">✅ Kontrol et</button>
-                <button type="button" class="chip-btn" onclick="this.closest('.bk-body').querySelector('.bk-edit').classList.toggle('hidden')">✏️ Üniteleri düzenle</button>
-                <button type="button" class="chip-btn bk-del" onclick="deleteBook('${id}')">🗑️ Kitabı sil</button>
+                <button type="button" class="primary" onclick="bkGiveFrom('${id}')"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Bu kitaptan ödev ver</button>
+                <button type="button" onclick="bkCheckFrom('${id}')"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Kontrol et</button>
+                <button type="button" class="chip-btn" onclick="this.closest('.bk-body').querySelector('.bk-edit').classList.toggle('hidden')"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Üniteleri düzenle</button>
+                <button type="button" class="chip-btn bk-del" onclick="deleteBook('${id}')"><img class="si" src="img/si-sil.webp?v=2" alt="" /> Kitabı sil</button>
               </div>
               <div class="bk-edit hidden">
                 <textarea id="bkUnits_${id}" rows="5">${escapeHtml(units.map(u => u.name).join("\n"))}</textarea>
@@ -4027,11 +4036,11 @@
       el.classList.remove("hidden");
       el.innerHTML = `<div class="mb-head"><b>☀️ Bugün</b><small>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}</small></div>
         <div class="mb-grid">
-          ${item("✅", pend.length, "kontrol bekleyen ödev kaydı", "kcState.view='book'; bcState.range='14'; switchSectionTab('konu')", "mb-blue")}
-          ${item("📷", photos.length, "fotoğraflı ödev onay bekliyor", "openPhotoCheck()", "mb-violet")}
-          ${item("⏰", due.length, "ödevin son günü yarın", "kcState.view='book'; switchSectionTab('konu')", "mb-amber")}
-          ${item("💬", unread, "okunmamış mesaj", "switchSectionTab('comm')", "mb-green")}
-          ${item("⚠️", risky.length, "riskli öğrenci", "switchSectionTab('guidance')", "mb-red")}
+          ${item(si("onay", "si-lg"), pend.length, "kontrol bekleyen ödev kaydı", "kcState.view='book'; bcState.range='14'; switchSectionTab('konu')", "mb-blue")}
+          ${item(si("goster", "si-lg"), photos.length, "fotoğraflı ödev onay bekliyor", "openPhotoCheck()", "mb-violet")}
+          ${item(si("bekliyor", "si-lg"), due.length, "ödevin son günü yarın", "kcState.view='book'; switchSectionTab('konu')", "mb-amber")}
+          ${item(si("mesaj", "si-lg"), unread, "okunmamış mesaj", "switchSectionTab('comm')", "mb-green")}
+          ${item(si("uyari", "si-lg"), risky.length, "riskli öğrenci", "switchSectionTab('guidance')", "mb-red")}
         </div>`;
     }
 
@@ -4079,7 +4088,7 @@
       await setHomeworkCheck(it.h.id, [it.s.username], st);
       pcState.done++; pcState.i++;
       renderPhotoCheck(); renderMorningBrief();
-      if (state.activeTeacherTab === "konu") renderKonuCheck();
+      if (konuVisible()) renderKonuCheck();
     }
     function pcNext() { pcState.i++; renderPhotoCheck(); }
 
@@ -4157,7 +4166,7 @@
       const me = currentUser?.role === "student" ? state.students.find(s => s.username === currentUser.username) : null;
       const a = document.getElementById("stuHeatBox"); if (a) a.innerHTML = me ? weekHeatHtml(me) : "";
       const par = currentUser?.role === "parent" ? getLinkedStudentForParent() : null;
-      const b = document.getElementById("parHeatBox"); if (b) b.innerHTML = par ? `<b class="hm-title">🗓️ Çalışma takvimi</b>${weekHeatHtml(par)}` : "";
+      const b = document.getElementById("parHeatBox"); if (b) b.innerHTML = par ? `<b class="hm-title"><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Çalışma takvimi</b>${weekHeatHtml(par)}` : "";
     }
 
     // ---------- 🏰 Konu kalesi ----------
@@ -4338,7 +4347,7 @@
           <div><button type="button" class="primary" onclick="saveLogCutoff()">Kaydet</button></div>
         </div>
         <small class="muted"><b>00:00–11:59</b> arası bir saat seçerseniz günün kaydı <b>ertesi gün o saate kadar</b> girilebilir (varsayılan: ertesi gün 02:00). Örn. 19.12'nin kaydı 20.12 saat 02:00'ye kadar girilir; 02:00'den sonra form 20.12'ye geçer. <b>12:00–23:59</b> arası seçerseniz kayıt aynı gün o saatte kapanır. Öğrenci kayıt ekranında kalan süreyi görür.</small>
-        <h4 class="cut-h">📋 Ödev "yaptım" işareti</h4>
+        <h4 class="cut-h"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Ödev "yaptım" işareti</h4>
         ` + `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end;">
           <div><label for="hcTime">Son giriş saati (teslim günü)</label><input id="hcTime" type="time" value="${escapeHtml(c.time || "21:00")}" /></div>
           <div><label for="hcMode">Saat geçince</label><select id="hcMode">

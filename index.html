@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=70" />
+  <link rel="stylesheet" href="app.css?v=72" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -90,14 +90,14 @@
     </div>
     <div class="header-status">
       <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleThemeMode()">🌙 Koyu Tema</button>
-      <button type="button" id="headerTgBtn" class="theme-toggle-btn hidden" onclick="openHeaderTg()">🔔 Bildirimler</button>
-      <button type="button" id="headerPwBtn" class="theme-toggle-btn hidden" onclick="openOwnPasswordDialog()">🔐 Şifrem</button>
+      <button type="button" id="headerTgBtn" class="theme-toggle-btn hidden" onclick="openHeaderTg()"><img class="si" src="img/si-bildirim.webp?v=2" alt="" /> Bildirimler</button>
+      <button type="button" id="headerPwBtn" class="theme-toggle-btn hidden" onclick="openOwnPasswordDialog()"><img class="si" src="img/si-kilit.webp?v=2" alt="" /> Şifrem</button>
       <span id="lastSyncBadge" class="badge" title="Verilerin en son kaydedildiği / eşitlendiği saat">Son Eşitleme: —</span>
       <span id="dbStatusBadge" class="badge" title="Bulut veritabanı bağlantı durumu">Bağlanıyor…</span>
       <span id="netStatusBadge" class="badge hidden" title="Bağlantı ve bekleyen gönderimler"></span>
       <button type="button" id="installAppBtn" class="theme-toggle-btn hidden install-only-browser" onclick="installApp()">📲 Uygulamayı Yükle</button>
       <span id="userBadge" class="badge hidden"></span>
-      <button type="button" id="quickSearchBtn" class="hdr-icon-btn hidden" title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama" onclick="openQuickSearch()">🔍</button>
+      <button type="button" id="quickSearchBtn" class="hdr-icon-btn hidden" title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama" onclick="openQuickSearch()"><img class="si" src="img/si-ara.webp?v=2" alt="" /> </button>
       <button type="button" id="profileBtn" class="hdr-profile hidden" aria-haspopup="menu" aria-label="Profil menüsü" onclick="toggleProfileMenu(event)"><span id="profileAvatar">?</span><i id="profileDot" class="hidden"></i></button>
     </div>
   </header>
@@ -116,7 +116,7 @@
         <input id="modalStudentFeedbackInput" placeholder="Örn: Paragrafta hızlandım ama 2 testte zorlandım" />
       </div>
       <div class="row-actions" style="justify-content:flex-end; margin-top:0;">
-        <button type="button" class="success" onclick="markStudentActionCompleted(true)">✅ Adımı Tamamladım &amp; Gönder</button>
+        <button type="button" class="success" onclick="markStudentActionCompleted(true)"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Adımı Tamamladım &amp; Gönder</button>
         <button type="button" class="primary" onclick="closeStudentLoginNoteModal(true)">Notu Okudum</button>
       </div>
     </div>
@@ -132,7 +132,7 @@
       </div>
       <div id="credentialsTableBox"></div>
       <div class="row-actions" style="justify-content:flex-end;">
-        <button type="button" onclick="copyCredentials()">📋 Kopyala</button>
+        <button type="button" onclick="copyCredentials()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Kopyala</button>
         <button type="button" class="link-btn" onclick="downloadCredentialsExcel()">Excel Olarak İndir</button>
         <button type="button" class="primary" onclick="closeCredentialsModal()">Kaydettim, Kapat</button>
       </div>
@@ -166,10 +166,10 @@
           <small id="detailStudentMeta" class="section-desc"></small>
         </div>
         <div class="row-actions" style="margin:0;">
-          <button type="button" id="sieOpenBtn" class="hidden" onclick="openStudentInfoEditor(detailTargetStudentId)">✏️ Bilgileri düzenle</button>
+          <button type="button" id="sieOpenBtn" class="hidden" onclick="openStudentInfoEditor(detailTargetStudentId)"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Bilgileri düzenle</button>
           <button type="button" id="srReportBtn" class="primary hidden" onclick="openStudentWeeklyReport(detailTargetStudentId)">📄 Haftalık Öğrenci Raporu</button>
           <button type="button" class="primary" onclick="openMonthlyReport(detailTargetStudentId)">📄 Aylık Karne</button>
-          <button type="button" class="primary" onclick="openParentMeetingReport(detailTargetStudentId)">🖨️ Veli Görüşme Raporu</button>
+          <button type="button" class="primary" onclick="openParentMeetingReport(detailTargetStudentId)"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Veli Görüşme Raporu</button>
           <button type="button" onclick="closeStudentDetailModal()" aria-label="Pencereyi kapat">✕ Kapat</button>
         </div>
       </div>
@@ -187,7 +187,7 @@
       <div id="detailTargetBox" class="tg-box"></div>
       <div id="detailScoreSim" style="margin-top:10px;"></div>
       <details class="panel" style="margin-top:10px;" open>
-        <summary>🗓️ Haftalık Çalışma Planı</summary>
+        <summary><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Haftalık Çalışma Planı</summary>
         <div class="panel-body"><div id="detailWeeklyPlanBox"></div></div>
       </details>
 
@@ -197,7 +197,7 @@
         <div class="row-actions" style="margin-top:4px; margin-bottom:10px;">
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('paragraf')">📖 Paragraf Hızlanma Planı</button>
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('yanlis')">🧪 Yanlış Defteri &amp; Analiz</button>
-          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('ritim')">⏰ Düzenli Günlük Ritim</button>
+          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('ritim')"><img class="si" src="img/si-bekliyor.webp?v=2" alt="" /> Düzenli Günlük Ritim</button>
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('deneme')">🎯 Deneme Süre &amp; Turlama</button>
         </div>
 
@@ -216,9 +216,9 @@
         </div>
 
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentSpecialNote()">💾 Kaydet</button>
-          <button type="button" onclick="copyParentInfoMessage()">📋 Veliye Özet Kopyala</button>
-          <button type="button" class="link-btn" onclick="copyWhatsappParentMessage()">💬 WhatsApp Veli Mesajı</button>
+          <button type="button" class="primary" onclick="saveStudentSpecialNote()"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
+          <button type="button" onclick="copyParentInfoMessage()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Veliye Özet Kopyala</button>
+          <button type="button" class="link-btn" onclick="copyWhatsappParentMessage()"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> WhatsApp Veli Mesajı</button>
           <button type="button" onclick="clearStudentSpecialNote()">Temizle</button>
         </div>
       </div>
@@ -337,7 +337,7 @@
       </div>
 
       <div class="login-remember">🔐 Çıkış yapana kadar bu cihazda oturumunuz açık kalır; uygulamayı her açtığınızda doğrudan panele girersiniz. Ortak kullanılan cihazlarda işiniz bitince <b>Çıkış Yap</b>'a basın.</div>
-      <div class="login-links"><button type="button" class="text-link" onclick="openHelpGuide('all')">❓ Nasıl kullanılır?</button> • <button type="button" class="text-link" onclick="openKvkkText()">🔒 KVKK Aydınlatma Metni</button></div>
+      <div class="login-links"><button type="button" class="text-link" onclick="openHelpGuide('all')"><img class="si" src="img/si-bilgi.webp?v=2" alt="" /> Nasıl kullanılır?</button> • <button type="button" class="text-link" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=2" alt="" /> KVKK Aydınlatma Metni</button></div>
 
       <div id="passwordRequestForm" class="hidden">
         <h3 style="margin-bottom:4px;">🔑 Yeni Şifre Talebi</h3>
@@ -378,8 +378,8 @@
             <div id="personalMilestonesStrip" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
           </div>
           <div class="row-actions welcome-actions" style="margin-top:0;">
-            <button type="button" onclick="openHelpGuide()">❓ Yardım</button>
-            <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir">🔄 Yenile</button>
+            <button type="button" onclick="openHelpGuide()"><img class="si" src="img/si-bilgi.webp?v=2" alt="" /> Yardım</button>
+            <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir"><img class="si" src="img/si-yenile.webp?v=2" alt="" /> Yenile</button>
           </div>
         </div>
         <div id="morningBrief" class="morning-brief hidden"></div>
@@ -391,9 +391,9 @@
       <div id="parentDashboardSection" class="hidden">
 
         <nav id="parentTabs" class="parent-tabs" role="tablist">
-          <button type="button" id="pTabBtn_ozet" class="active" onclick="switchParentTab('ozet')"><img src="img/nv-grafik.webp" alt="" width="26" height="26" /><span>Özet</span></button>
-          <button type="button" id="pTabBtn_odev" onclick="switchParentTab('odev')"><img src="img/nv-odev.webp" alt="" width="26" height="26" /><span>Ödevler</span></button>
-          <button type="button" id="pTabBtn_mesaj" onclick="switchParentTab('mesaj')"><img src="img/nv-iletisim.webp" alt="" width="26" height="26" /><span>Mesajlar</span><span id="pTabMsgBadge" class="more-badge hidden"></span></button>
+          <button type="button" id="pTabBtn_ozet" class="active" onclick="switchParentTab('ozet')"><img src="img/nv-grafik.webp?v=3" alt="" width="26" height="26" /><span>Özet</span></button>
+          <button type="button" id="pTabBtn_odev" onclick="switchParentTab('odev')"><img src="img/nv-odev.webp?v=3" alt="" width="26" height="26" /><span>Ödevler</span></button>
+          <button type="button" id="pTabBtn_mesaj" onclick="switchParentTab('mesaj')"><img src="img/nv-iletisim.webp?v=3" alt="" width="26" height="26" /><span>Mesajlar</span><span id="pTabMsgBadge" class="more-badge hidden"></span></button>
         </nav>
         <div id="pTab_ozet" class="ptab">
         <!-- 1) Öğrenci kimlik kartı + ana göstergeler -->
@@ -437,8 +437,8 @@
               <small class="section-desc">Son 7 gün: düzenlilik, soru temposu, deneme gidişatı.</small>
             </div>
             <div class="section-actions">
-              <button type="button" class="link-btn" onclick="shareParentWeeklySummary('whatsapp')">💬 WhatsApp'ta Paylaş</button>
-              <button type="button" onclick="shareParentWeeklySummary('copy')">📋 Kopyala</button>
+              <button type="button" class="link-btn" onclick="shareParentWeeklySummary('whatsapp')"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> WhatsApp'ta Paylaş</button>
+              <button type="button" onclick="shareParentWeeklySummary('copy')"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Kopyala</button>
             </div>
           </div>
           <div class="weekly-summary-grid">
@@ -508,7 +508,7 @@
         <div id="parentBreakdownCard" class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-grafik.webp" alt="" width="30" height="30" />Seçili Günün Ders Dağılımı</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-grafik.webp?v=3" alt="" width="30" height="30" />Seçili Günün Ders Dağılımı</h3>
               <small class="section-desc">Seçili günün ders ders soru sayıları ve okunan kitap.</small>
             </div>
             <div class="section-actions">
@@ -524,7 +524,7 @@
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödevler</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=3" alt="" width="30" height="30" />Ödevler</h3>
               <small class="section-desc">Ödev kontrolü, tüm derslerin ödev tablosu ve haftalık koçluk adımı.</small>
             </div>
           </div>
@@ -541,7 +541,7 @@
             <div class="panel-body"><div id="parentTaskActionBox"></div></div>
           </details>
           <details class="panel">
-            <summary>🗓️ Bu haftanın çalışma planı</summary>
+            <summary><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Bu haftanın çalışma planı</summary>
             <div class="panel-body"><div id="parentWeeklyPlanBox"></div></div>
           </details>
           <details class="panel">
@@ -553,14 +553,14 @@
         </div>
         <div id="pTab_mesaj" class="ptab hidden">
         <div class="card">
-          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
+          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=3" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
           <div id="parentCommBox"></div>
         </div>
         <!-- 6) Veli iletişim & not merkezi -->
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />Veli İletişim &amp; Not Merkezi</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-veli.webp?v=3" alt="" width="30" height="30" />Veli İletişim &amp; Not Merkezi</h3>
               <small class="section-desc">Çocuğunuza destek notu, öğretmene soru/gözlem notu bırakın.</small>
             </div>
             <span class="pill pill-green">İletişim Aktif • Diğer Alanlar İzleyici Modunda</span>
@@ -583,7 +583,7 @@
             <div class="parent-note-card-teacher">
               <h4 style="color:var(--success); margin-bottom:6px;">Öğretmenime Not Yaz</h4>
               <div class="row-actions" style="margin-top:0; margin-bottom:8px;">
-                <button type="button" class="chip-btn" onclick="applyParentQuickNote('teacher', 'Evdeki çalışma temposu ve uyku/dinlenme düzeni hakkında görüşmek isteriz.')">⏰ Tempo &amp; Düzen</button>
+                <button type="button" class="chip-btn" onclick="applyParentQuickNote('teacher', 'Evdeki çalışma temposu ve uyku/dinlenme düzeni hakkında görüşmek isteriz.')"><img class="si" src="img/si-bekliyor.webp?v=2" alt="" /> Tempo &amp; Düzen</button>
                 <button type="button" class="chip-btn" onclick="applyParentQuickNote('teacher', 'Son deneme sonuçlarını birlikte değerlendirmek için önerilerinizi bekliyoruz.')">📊 Deneme Görüşü</button>
               </div>
               <textarea id="parentNoteToTeacherInput" placeholder="Öğretmene iletmek istediğiniz gözlem, ev durumu veya soru notu..."></textarea>
@@ -609,34 +609,31 @@
           <div class="sidebar-title">Bölümler <button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
-              <span class="tab-ico"><img src="img/nv-grafik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
+              <span class="tab-ico"><img src="img/nv-dagilim.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
             </button>
             <button type="button" id="secTab_guidance" class="section-tab-btn more-item active" onclick="switchSectionTab('guidance')">
-              <span class="tab-ico"><img src="img/nv-rehberlik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
+              <span class="tab-ico"><img src="img/nv-rehberlik.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
             </button>
             <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
-              <span class="tab-ico"><img src="img/nv-odev.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planı<small class="tab-sub">Branş, kaynak kitap, ödev takibi</small></span>
-            </button>
-            <button type="button" id="secTab_konu" class="section-tab-btn" onclick="switchSectionTab('konu')">
-              <span class="tab-ico"><img src="img/nv-konu.webp" alt="" width="32" height="32" /></span><span class="tab-short">Konu</span><span class="tab-text">Konu Bazlı Ödev Kontrolü<small class="tab-sub">Öğrenci × kitap × konu tablosu</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Merkezi<small class="tab-sub">Ödev ver • kontrol et • kitaplar</small></span>
             </button>
             <button type="button" id="secTab_comm" class="section-tab-btn more-item" onclick="switchSectionTab('comm')">
-              <span class="tab-ico"><img src="img/nv-iletisim.webp" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
             </button>
             <button type="button" id="secTab_att" class="section-tab-btn more-item" onclick="switchSectionTab('att')">
-              <span class="tab-ico"><img src="img/nv-yoklama.webp" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
+              <span class="tab-ico"><img src="img/nv-yoklama.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
             </button>
             <button type="button" id="secTab_entry" class="section-tab-btn" onclick="switchSectionTab('entry')">
-              <span class="tab-ico"><img src="img/nv-soru.webp" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
+              <span class="tab-ico"><img src="img/nv-soru.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
             </button>
             <button type="button" id="secTab_reports" class="section-tab-btn more-item" onclick="switchSectionTab('reports')">
-              <span class="tab-ico"><img src="img/nv-rapor.webp" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
+              <span class="tab-ico"><img src="img/nv-rapor.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
             </button>
             <button type="button" id="secTab_analytics" class="section-tab-btn" onclick="switchSectionTab('analytics')">
-              <span class="tab-ico"><img src="img/nv-deneme.webp" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
             </button>
             <button type="button" id="secTab_admin" class="section-tab-btn more-item" onclick="switchSectionTab('admin')">
-              <span class="tab-ico"><img src="img/nv-ayarlar.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
+              <span class="tab-ico"><img src="img/nv-ayarlar.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
             </button>
             <button type="button" id="moreTabBtn" class="section-tab-btn" onclick="openMoreTabs()">
               <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span><span id="moreTabBadge" class="more-badge hidden"></span>
@@ -645,22 +642,22 @@
 
           <nav id="studentSectionTabs" class="section-tabs hidden">
             <button type="button" id="stuTab_entry" class="section-tab-btn active" onclick="switchSectionTab('stu_entry')">
-              <span class="tab-ico"><img src="img/nv-bugun.webp" alt="" width="32" height="32" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
+              <span class="tab-ico"><img src="img/nv-bugun.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
             </button>
             <button type="button" id="stuTab_coach" class="section-tab-btn" onclick="switchSectionTab('stu_coach')">
-              <span class="tab-ico"><img src="img/nv-hedef.webp" alt="" width="32" height="32" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
+              <span class="tab-ico"><img src="img/nv-hedef.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
             </button>
             <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
-              <span class="tab-ico"><img src="img/nv-odev.webp" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
             </button>
             <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
-              <span class="tab-ico"><img src="img/nv-iletisim.webp" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
             </button>
             <button type="button" id="stuTab_analytics" class="section-tab-btn" onclick="switchSectionTab('stu_analytics')">
-              <span class="tab-ico"><img src="img/nv-grafik.webp" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
+              <span class="tab-ico"><img src="img/nv-grafik.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
             </button>
             <button type="button" id="stuTab_exams" class="section-tab-btn" onclick="switchSectionTab('stu_exams')">
-              <span class="tab-ico"><img src="img/nv-deneme.webp" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=3" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
             </button>
           </nav>
           <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
@@ -724,7 +721,7 @@
               <span id="logCutInfo" class="log-cut"></span>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="link-btn" onclick="copyYesterdayDistributionToToday()">📋 Dünkü Dağılımı Şablon Olarak Yükle</button>
+              <button type="button" class="link-btn" onclick="copyYesterdayDistributionToToday()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Dünkü Dağılımı Şablon Olarak Yükle</button>
               <button type="button" class="chip-btn" onclick="loadStudentTodayForm()">↩️ Son Kayıtlı Hale Geri Al</button>
             </div>
           </div>
@@ -777,7 +774,7 @@
         <div class="stats" id="studentStats"></div>
 
         <details class="panel">
-          <summary>ℹ️ Bu ekranda neler yapabilirim?</summary>
+          <summary><img class="si" src="img/si-bilgi.webp?v=2" alt="" /> Bu ekranda neler yapabilirim?</summary>
           <div class="panel-body"><div id="studentCapabilitiesBox" class="info-box help-box" style="margin-bottom:0;"></div></div>
         </details>
 
@@ -790,7 +787,7 @@
         <div class="hidden"><div id="studentTelegramBox"></div><div id="studentPushBox"></div></div>
 
         <details class="panel">
-          <summary id="stuPwSummary">🔐 Hesap Şifremi Güncelle</summary>
+          <summary id="stuPwSummary"><img class="si" src="img/si-kilit.webp?v=2" alt="" /> Hesap Şifremi Güncelle</summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -813,7 +810,7 @@
       <div id="studentHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödev Planım</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=3" alt="" width="30" height="30" />Ödev Planım</h3>
             <small class="section-desc">Ödevlerin ders ders. Yaptığını işaretle; gecikenler kırmızı.</small>
           </div>
         </div>
@@ -825,7 +822,7 @@
       <div id="attCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp?v=3" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
             <small class="section-desc">Sınıfı seç, gelmeyenleri işaretle, kaydet. Veliye anında bildirim gider.</small>
           </div>
         </div>
@@ -836,7 +833,7 @@
       <div id="commCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-headset.webp" alt="" /><div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp" alt="" width="30" height="30" />İletişim</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=3" alt="" width="30" height="30" />İletişim</h3>
             <small class="section-desc">Duyurular, mesajlar ve görüşme randevuları.</small>
           </div></div>
         </div>
@@ -846,7 +843,7 @@
       <div id="studentCoachCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-astronaut.webp" alt="" /><div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-hedef.webp" alt="" width="30" height="30" />Hedef, Yanlış Tekrarı &amp; Check-in</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-hedef.webp?v=3" alt="" width="30" height="30" />Hedef, Yanlış Tekrarı &amp; Check-in</h3>
             <small class="section-desc">Hedefini belirle, haftanı değerlendir, yanlışlarını tekrar takvimine ekle.</small>
           </div></div>
         </div>
@@ -961,7 +958,7 @@
             <small class="section-desc">Önce bugünün öncelikleri, sonra risk listesi ve konu eksikleri. Öğrenci adına dokun → detay.</small>
           </div></div>
           <div class="section-actions">
-            <button type="button" class="primary" onclick="copyWeeklyMentorSummary()">📋 Haftalık Mentör Özeti Kopyala</button>
+            <button type="button" class="primary" onclick="copyWeeklyMentorSummary()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Haftalık Mentör Özeti Kopyala</button>
           </div>
         </div>
 
@@ -988,9 +985,9 @@
           <strong style="font-size:0.84rem; color:var(--muted);">Hızlı Durum Filtresi:</strong>
           <button type="button" id="qFilter_ALL" class="chip-btn active" onclick="setGuidanceQuickFilter('ALL')">Tümü</button>
           <button type="button" id="qFilter_MISSING" class="chip-btn" onclick="setGuidanceQuickFilter('MISSING')">⏱️ Bugün Eksik</button>
-          <button type="button" id="qFilter_RISK" class="chip-btn" onclick="setGuidanceQuickFilter('RISK')">⚠️ Riskli</button>
+          <button type="button" id="qFilter_RISK" class="chip-btn" onclick="setGuidanceQuickFilter('RISK')"><img class="si" src="img/si-uyari.webp?v=2" alt="" /> Riskli</button>
           <button type="button" id="qFilter_PENDING_TASK" class="chip-btn" onclick="setGuidanceQuickFilter('PENDING_TASK')">🎯 Koçluk Adımı Bekleyen</button>
-          <button type="button" id="qFilter_HAS_FEEDBACK" class="chip-btn" onclick="setGuidanceQuickFilter('HAS_FEEDBACK')">💬 Öğrenci/Veli Notu Olanlar</button>
+          <button type="button" id="qFilter_HAS_FEEDBACK" class="chip-btn" onclick="setGuidanceQuickFilter('HAS_FEEDBACK')"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> Öğrenci/Veli Notu Olanlar</button>
         </div>
 
         <div id="passwordRequestsAlert" class="alert-box hidden" style="margin-top:12px; margin-bottom:0;"></div>
@@ -1001,17 +998,17 @@
 
         <div class="grid" style="margin-top:12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
           <div class="risk-card">
-            <h4 style="color:var(--danger); margin-bottom:8px;">⚠️ Erken Uyarı &amp; Risk Skoru Listesi (0–100)</h4>
+            <h4 style="color:var(--danger); margin-bottom:8px;"><img class="si" src="img/si-uyari.webp?v=2" alt="" /> Erken Uyarı &amp; Risk Skoru Listesi (0–100)</h4>
             <div id="earlyWarningList" style="font-size:0.86rem;"></div>
           </div>
 
           <div class="focus-card">
-            <h4 style="color:var(--primary); margin-bottom:8px;">📉 Ders Bazlı Zayıf Halka &amp; Net Kaybı</h4>
+            <h4 style="color:var(--primary); margin-bottom:8px;"><img class="si" src="img/si-dusus.webp?v=2" alt="" /> Ders Bazlı Zayıf Halka &amp; Net Kaybı</h4>
             <div id="weakSubjectSummary" style="font-size:0.86rem;"></div>
           </div>
 
           <div class="mentor-card">
-            <h4 style="color:var(--success); margin-bottom:8px;">✅ Koçluk Adımları &amp; Geri Bildirim</h4>
+            <h4 style="color:var(--success); margin-bottom:8px;"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Koçluk Adımları &amp; Geri Bildirim</h4>
             <div id="activeCoachingList" style="font-size:0.86rem;"></div>
           </div>
         </div>
@@ -1023,35 +1020,25 @@
 
 
         <div class="info-box" style="margin-top:14px; margin-bottom:0;">
-          <h4 style="margin-bottom:6px;">🔥 Sınıfın En Çok Zorlandığı Konular</h4>
+          <h4 style="margin-bottom:6px;"><img class="si" src="img/si-seri.webp?v=2" alt="" /> Sınıfın En Çok Zorlandığı Konular</h4>
           <small style="color:var(--muted); display:block; margin-bottom:8px;">Öğrencilerin yanlış defterine eklediği konular; kaç öğrencide ve toplam kaç soruda görüldüğüne göre sıralanır. Üzerine gelince öğrenci adları görünür.</small>
           <div id="guidanceTopicHeatmap" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
-      </div>
-
-      <!-- ===== ÖĞRETMEN › KONU BAZLI ÖDEV KONTROLÜ ===== -->
-      <div id="konuCheckCard" class="card hidden">
-        <div class="section-head">
-          <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-konu.webp" alt="" width="30" height="30" />Konu Bazlı Ödev Kontrolü</h3>
-            <small class="section-desc">Hücreye dokun → durum • Konu başlığına dokun → toplu işlem</small>
-          </div>
-        </div>
-        <div id="konuCheckWrap"></div>
       </div>
 
       <!-- ===== ÖĞRETMEN › SORU & DENEME GİRİŞİ ===== -->
       <div id="teacherHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp" alt="" width="30" height="30" />Ödev Planı</h3>
-            <small class="section-desc">Ödev ver • Cevap anahtarlı test • Kitaplar • Müfredat • Soru havuzu</small>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=3" alt="" width="30" height="30" />Ödev Merkezi</h3>
+            <small class="section-desc">Tek yerden ödev ver, kontrol et ve kitaplarını yönet</small>
           </div>
-          <button type="button" class="primary ih-open" onclick="openIndividualHw([])">⭐ Kişiye özel ödev</button>
         </div>
         <div id="hwTeacherInfo" class="info-box" style="margin-top:0;"></div>
-        <div id="hwKonuLink" class="hint-link hidden">✅ Ödev kontrolü (✓ / Eks / Yok) artık <button type="button" class="link-btn" onclick="switchSectionTab('konu')">Konu Kontrolü</button> sekmesinde.</div>
+        <div id="hwHub" class="hw-hub"></div>
+        <div id="hwKonuLink" class="hint-link hidden" style="display:none">✅ Ödev kontrolü (✓ / Eks / Yok) artık <button type="button" class="link-btn" onclick="switchSectionTab('konu')">Konu Kontrolü</button> sekmesinde.</div>
         <div id="hwSubNav" class="chip-row hw-subnav"></div>
+        <div id="hwPane_kontrol" class="hidden"><div id="konuCheckWrap"></div></div>
         <div id="hwPane_check"><div id="hwCheckWrap"></div></div>
         <div id="hwPane_give" class="hidden"><div id="hwFormWrap"></div></div>
         <div id="hwPane_track" class="hidden"><div id="hwTrackWrap"></div></div>
@@ -1065,14 +1052,14 @@
       <div id="teacherEntryCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp?v=3" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
             <small class="section-desc">Geçmiş günü düzelt, deneme sonucu gir (tek tek veya Excel).</small>
           </div>
         </div>
         <div id="teacherEntryCapabilitiesBox" class="info-box help-box"></div>
 
         <details class="panel" open>
-          <summary>📅 Geçmiş Gün Kaydını Düzelt</summary>
+          <summary><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Geçmiş Gün Kaydını Düzelt</summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1154,13 +1141,13 @@
         </details>
 
         <details class="panel">
-          <summary>📥 Excel (.xlsx) ile Toplu Deneme Yükleme &amp; Şablon İndirme</summary>
+          <summary><img class="si" src="img/si-indir.webp?v=2" alt="" /> Excel (.xlsx) ile Toplu Deneme Yükleme &amp; Şablon İndirme</summary>
           <div class="panel-body">
             <small class="muted" style="display:block; margin-bottom:8px;">1) Deneme türünü ve sınıfı seçip öğrenci listesi hazır şablonu indirin ya da yayınevinin sonuç listesini (Excel/CSV) doğrudan kullanın. 2) Dosyayı seçin; aktarmadan önce önizleme gösterilir. Sütunlar "Türkçe D / Türkçe Y", "Mat Doğru / Mat Yanlış" gibi farklı biçimlerde olabilir; öğrenci numarası ya da ad soyad ile eşleştirilir. Yalnızca mentörü olduğunuz öğrencilerin satırları aktarılır.</small>
             <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items:end;">
               <div><label for="examTplKind">Deneme türü</label><select id="examTplKind"><option value="LGS">LGS (8. sınıf)</option><option value="ORTA">Ortaokul (5–7)</option><option value="TYT">TYT (Lise / YKS)</option><option value="AYT-SAY">AYT Sayısal</option><option value="AYT-EA">AYT Eşit Ağırlık</option><option value="AYT-SOZ">AYT Sözel</option></select></div>
               <div><label for="examTplBranch">Sınıf</label><select id="examTplBranch" onfocus="this.innerHTML = '<option value=&quot;&quot;>Tüm sınıflar</option>' + Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'tr', { numeric: true })).map(b => '<option>' + escapeHtml(b) + '</option>').join('')"><option value="">Tüm sınıflar</option></select></div>
-              <div><button type="button" onclick="downloadExamTemplate()">⬇️ Şablonu indir</button></div>
+              <div><button type="button" onclick="downloadExamTemplate()"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Şablonu indir</button></div>
             </div>
             <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items:end; margin-top:8px;">
               <div><label for="examImportName">Deneme adı <small style="color:var(--muted);">(dosyada yoksa)</small></label><input id="examImportName" placeholder="Örn: Özdebir LGS-3" /></div>
@@ -1189,8 +1176,8 @@
                 <option value="VISIBLE">Mevcut Görünümdeki Öğrenciler</option>
                 <option value="ALL_STUDENTS">Tüm Kurum Öğrencileri</option>
               </select>
-              <button type="button" class="link-btn" onclick="copyBatchParentWeeklyDigest()">💬 Toplu Veli Haftalık Özeti Kopyala</button>
-              <button type="button" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF</button>
+              <button type="button" class="link-btn" onclick="copyBatchParentWeeklyDigest()"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> Toplu Veli Haftalık Özeti Kopyala</button>
+              <button type="button" onclick="window.print()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Sayfayı Yazdır / PDF</button>
             </div>
           </div>
 
@@ -1200,7 +1187,7 @@
                 <div class="export-option-title"><span>1. Tam Paket (Soru + Deneme)</span><span class="pill pill-blue">Önerilen</span></div>
                 <div class="export-option-desc">Haftalık, Aylık ve Tüm Zamanlar soru toplamları + ders ders soru sayıları + dönem bazlı ve tüm denemeler (D/Y/Net) tek çalışma kitabında.</div>
               </div>
-              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL')">📥 Tam Excel Paketi İndir (.xlsx)</button>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Tam Excel Paketi İndir (.xlsx)</button>
             </div>
 
             <div class="export-option-box">
@@ -1208,7 +1195,7 @@
                 <div class="export-option-title"><span>2. Haftalık Soru &amp; Deneme</span><span class="pill pill-green">Son 7 Gün</span></div>
                 <div class="export-option-desc">Son 7 günün genel soru toplamı, tüm derslerin soru dağılımı, kitap sayfası ve son 7 gündeki denemelerin ders bazlı D/Y/Net dökümü.</div>
               </div>
-              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('WEEK')">📥 Haftalık Çıktı Al (.xlsx)</button>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('WEEK')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Haftalık Çıktı Al (.xlsx)</button>
             </div>
 
             <div class="export-option-box">
@@ -1216,7 +1203,7 @@
                 <div class="export-option-title"><span>3. Aylık Soru &amp; Deneme</span><span class="pill pill-amber">Son 30 Gün</span></div>
                 <div class="export-option-desc">Son 30 günün genel soru toplamı, ders bazlı soru sayıları, aktif gün ortalaması ve son 30 gündeki denemelerin ders ders D/Y/Net analizi.</div>
               </div>
-              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('MONTH')">📥 Aylık Çıktı Al (.xlsx)</button>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('MONTH')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Aylık Çıktı Al (.xlsx)</button>
             </div>
 
             <div class="export-option-box">
@@ -1224,7 +1211,7 @@
                 <div class="export-option-title"><span>4. Tüm Zamanlar Arşivi</span><span class="pill pill-blue">Kümülatif</span></div>
                 <div class="export-option-desc">Sisteme girilen ilk günden bugüne tüm soru toplamları, ders ders kümülatif soru sayıları ve tüm denemelerin ders bazlı ortalamaları.</div>
               </div>
-              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL_TIME')">📥 Tüm Zamanlar Çıktısı (.xlsx)</button>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL_TIME')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Tüm Zamanlar Çıktısı (.xlsx)</button>
             </div>
           </div>
         </div>
@@ -1243,7 +1230,7 @@
         <div id="teacherTelegramCard" class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp?v=3" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
               <small class="section-desc">Komut seç, metni kopyala, Telegram/WhatsApp'a yapıştır.</small>
             </div>
             <div class="section-actions">
@@ -1269,7 +1256,7 @@
           </div>
           <div id="telegramBotConsole" class="bot-console">Hazır. Hızlı özet almak için /eksikler, /rapor, /bugun veya /veli_ozeti butonlarına tıklayın.</div>
           <div class="row-actions">
-            <button type="button" onclick="copyTelegramBotOutput()">📋 Bot Çıktısını Kopyala</button>
+            <button type="button" onclick="copyTelegramBotOutput()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Bot Çıktısını Kopyala</button>
             <button type="button" class="primary" onclick="recordTelegramDigestDraft()">📌 Telegram Gönderim Kaydı Oluştur</button>
           </div>
           <div id="telegramDispatchLogBox" class="info-box" style="margin-top:10px; margin-bottom:0;">
@@ -1282,7 +1269,7 @@
       <div id="teacherAdminCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp" alt="" width="30" height="30" />Ayarlar</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp?v=3" alt="" width="30" height="30" />Ayarlar</h3>
             <small class="section-desc">Başlığa dokun → bölüm açılır.</small>
           </div>
         </div>
@@ -1309,24 +1296,24 @@
         <div id="setupChecklist" class="hidden"></div>
         <div class="settings-divider set-group">📌 Günlük İşler <small>talepler, onaylar, öğrenciler</small></div>
         <details id="passwordRequestsPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-sifre-tanim.webp" alt="" width="30" height="30" /><span class="sum-t">Şifre Talepleri</span> <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sifre-tanim.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Şifre Talepleri</span> <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
           <div class="panel-body">
             <small class="muted" style="display:block; margin-bottom:8px;">"Yeni Şifre Oluştur" eski şifreyi geçersiz kılar ve yeni geçici şifreyi bir kez gösterir. Şifreyi öğrenciye veya veliye okulda / telefonla iletin.</small>
             <div id="passwordRequestsList"></div>
           </div>
         </details>
         <details id="monthlyApprovalPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-karne.webp" alt="" width="30" height="30" /><span class="sum-t">Aylık Karne Onayı</span> <small>Velilere gitmeden önce önizle ve onayla</small></summary>
+          <summary><img class="sum-ico" src="img/sy-karne.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Aylık Karne Onayı</span> <small>Velilere gitmeden önce önizle ve onayla</small></summary>
           <div class="panel-body"><div id="monthlyApprovalBox"></div></div>
         </details>
         <details id="studentListPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-ogr-liste.webp" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Listesi</span> <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
+          <summary><img class="sum-ico" src="img/sy-ogr-liste.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Listesi</span> <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
           <div class="panel-body">
             <div id="superAdminStudentList"></div>
           </div>
         </details>
         <details id="studentAddPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Ekle / Güncelle &amp; Şube Yönetimi</span> </summary>
+          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Ekle / Güncelle &amp; Şube Yönetimi</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1384,7 +1371,7 @@
           </div>
         </details>
         <details id="studentImportPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-toplu.webp" alt="" width="30" height="30" /><span class="sum-t">Toplu Öğrenci Aktarımı</span> <small>Excel .xlsx veya hızlı satır listesi</small></summary>
+          <summary><img class="sum-ico" src="img/sy-toplu.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Toplu Öğrenci Aktarımı</span> <small>Excel .xlsx veya hızlı satır listesi</small></summary>
           <div class="panel-body">
             <small style="color:var(--muted); display:block; margin-bottom:8px;">
               Her satıra <code>Ad Soyad | No | Şube | Kademe (LGS/YKS) | Alan (SAY/EA/SOZ) | Mentör</code> yazın veya <code>Ad Soyad, Şube, YKS, SAY</code> şeklinde girin.
@@ -1401,7 +1388,7 @@
         </details>
         <div class="settings-divider set-group">🏫 Okul Yönetimi <small>öğretmenler, sınavlar, hedefler, dönem</small></div>
         <details id="superAdminControls" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-super.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
+          <summary><img class="sum-ico" src="img/sy-super.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1424,7 +1411,7 @@
           </div>
         </details>
         <details id="branchTeacherPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-sinif-ders.webp" alt="" width="30" height="30" /><span class="sum-t">Sınıf Ders Öğretmenleri</span> <small>Her sınıfın her dersine ayrı öğretmen</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sinif-ders.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Sınıf Ders Öğretmenleri</span> <small>Her sınıfın her dersine ayrı öğretmen</small></summary>
           <div class="panel-body"><div id="branchTeacherBox"></div></div>
         </details>
         <details id="hwCutoffPanel" class="panel hidden">
@@ -1432,7 +1419,7 @@
           <div class="panel-body"><div id="hwCutoffWrap"></div></div>
         </details>
         <details id="examDatesPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-sinav.webp" alt="" width="30" height="30" /><span class="sum-t">Sınav Tarihleri &amp; Geri Sayımlar</span> <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
+          <summary><img class="sum-ico" src="img/sy-sinav.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Sınav Tarihleri &amp; Geri Sayımlar</span> <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
           <div class="panel-body">
             <h4 style="margin:0 0 6px;">🎓 Asıl Sınav Tarihleri</h4>
             <div class="grid" style="align-items:end;">
@@ -1459,7 +1446,7 @@
           </div>
         </details>
         <details id="goalsPanel" class="panel">
-          <summary><img class="sum-ico" src="img/sy-kapsam.webp" alt="" width="30" height="30" /><span class="sum-t">Kapsam ve Günlük Soru Hedefleri</span> </summary>
+          <summary><img class="sum-ico" src="img/sy-kapsam.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Kapsam ve Günlük Soru Hedefleri</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1507,43 +1494,43 @@
           </div>
         </details>
         <details id="targetProgramPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-hedef-cal.webp" alt="" width="30" height="30" /><span class="sum-t">Hedef Okul &amp; Bölüm Listesi</span> <small>Liselerin / bölümlerin taban puanları</small></summary>
+          <summary><img class="sum-ico" src="img/sy-hedef-cal.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Hedef Okul &amp; Bölüm Listesi</span> <small>Liselerin / bölümlerin taban puanları</small></summary>
           <div class="panel-body"><div id="targetProgramBox"></div></div>
         </details>
         <details id="termPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-donem.webp" alt="" width="30" height="30" /><span class="sum-t">Dönem Sonu — Sınıf Atlatma</span> <small>Tüm öğrencileri bir üst sınıfa geçir (önce yedek alınır)</small></summary>
+          <summary><img class="sum-ico" src="img/sy-donem.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Dönem Sonu — Sınıf Atlatma</span> <small>Tüm öğrencileri bir üst sınıfa geçir (önce yedek alınır)</small></summary>
           <div class="panel-body"><div id="termBox"></div></div>
         </details>
         <div class="settings-divider set-group">📈 Raporlar &amp; Bildirimler <small>okul geneli, etkinlik, bağlantılar</small></div>
         <details id="schoolDashPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-okul.webp" alt="" width="30" height="30" /><span class="sum-t">Okul Geneli Pano</span> <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
+          <summary><img class="sum-ico" src="img/sy-okul.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Okul Geneli Pano</span> <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
           <div class="panel-body"><div id="schoolDashBox"></div></div>
         </details>
         <details id="teacherActivityPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-ogt-giris.webp" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Etkinlik Raporu</span> <small>Ödev, kontrol, iletişim, mentörlük</small></summary>
+          <summary><img class="sum-ico" src="img/sy-ogt-giris.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Etkinlik Raporu</span> <small>Ödev, kontrol, iletişim, mentörlük</small></summary>
           <div class="panel-body"><div id="teacherActivityBox"></div></div>
         </details>
         <details id="linkStatusPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-telegram.webp" alt="" width="30" height="30" /><span class="sum-t">Telegram &amp; KVKK Durumu</span> <small>Öğrenci ve veli bağlantıları, onaylar</small></summary>
+          <summary><img class="sum-ico" src="img/sy-telegram.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Telegram &amp; KVKK Durumu</span> <small>Öğrenci ve veli bağlantıları, onaylar</small></summary>
           <div class="panel-body"><div id="linkStatusBox"></div></div>
         </details>
         <details id="notifyDevicesPanel" class="panel hidden" ontoggle="if (this.open) { ndState.rows = null; renderNotifyDevices(); }">
-          <summary><img class="sum-ico" src="img/sy-bildirim.webp" alt="" width="30" height="30" /><span class="sum-t">Bildirim Cihazları</span> <small>Telegram ve telefon bildirimi bağlı tüm cihazlar • kaldır</small></summary>
+          <summary><img class="sum-ico" src="img/sy-bildirim.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Bildirim Cihazları</span> <small>Telegram ve telefon bildirimi bağlı tüm cihazlar • kaldır</small></summary>
           <div class="panel-body"><div id="notifyDevicesBox"></div></div>
         </details>
         <div id="sysSetupHeader" class="settings-divider hidden">🛠️ Süper Admin › Sistem &amp; Kurulum <small>Teknik ayarlar — günlük kullanımda gerekmez</small></div>
         <details id="systemStatusPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-saglik.webp" alt="" width="30" height="30" /><span class="sum-t">Sistem Durumu</span> <small>Gece işleri • Telegram • fotoğraf temizliği</small></summary>
+          <summary><img class="sum-ico" src="img/sy-saglik.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Sistem Durumu</span> <small>Gece işleri • Telegram • fotoğraf temizliği</small></summary>
           <div class="panel-body"><div id="systemStatusBox"></div></div>
         </details>
 
         <details id="superAdminBackupsPanel" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-otomatik.webp" alt="" width="30" height="30" /><span class="sum-t">Otomatik Haftalık Yedekler</span> <small>Her pazar 03:00 • son 8 yedek</small></summary>
+          <summary><img class="sum-ico" src="img/sy-otomatik.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Otomatik Haftalık Yedekler</span> <small>Her pazar 03:00 • son 8 yedek</small></summary>
           <div class="panel-body"><div id="backupsBox"></div></div>
         </details>
 
         <details id="superAdminSettingsTab" class="panel hidden">
-          <summary><img class="sum-ico" src="img/sy-baglanti.webp" alt="" width="30" height="30" /><span class="sum-t">Bağlantı, Güvenli Giriş &amp; Veri Eşitleme</span> </summary>
+          <summary><img class="sum-ico" src="img/sy-baglanti.webp?v=3" alt="" width="30" height="30" /><span class="sum-t">Bağlantı, Güvenli Giriş &amp; Veri Eşitleme</span> </summary>
           <div class="panel-body">
             <div class="grid">
               <div>
@@ -1565,7 +1552,7 @@
             </div>
 
             <div class="sub-panel">
-              <h4 class="step-title" style="margin-bottom:6px;">🔐 Güvenli Giriş (Supabase Auth) &amp; Veri Koruması</h4>
+              <h4 class="step-title" style="margin-bottom:6px;"><img class="si" src="img/si-kilit.webp?v=2" alt="" /> Güvenli Giriş (Supabase Auth) &amp; Veri Koruması</h4>
               <div id="securityStatusBox" style="font-size:0.85rem; margin-bottom:10px;"></div>
               <ol style="margin:0 0 10px; padding-left:20px; font-size:0.85rem; color:var(--muted);">
                 <li>✓ Veritabanı güvenlik kuralları ve <strong>admin-users</strong> fonksiyonu kurulu (yeni bir projeye kurulum için depodaki <code>supabase/</code> klasörüne bakın).</li>
@@ -1586,7 +1573,7 @@
                 <li>Bu tarayıcıda daha önce yazılmış notlar varsa "Yerel Notları Buluta Aktar" ile bir kez gönderin.</li>
               </ol>
               <div class="row-actions" style="margin-top:0;">
-                <button type="button" class="link-btn" onclick="copyCoachingMigrationSql()">📋 SQL'i Kopyala</button>
+                <button type="button" class="link-btn" onclick="copyCoachingMigrationSql()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> SQL'i Kopyala</button>
                 <button type="button" onclick="pushAllCoachingToCloud()">☁️ Yerel Notları Buluta Aktar</button>
               </div>
             </div>
@@ -1681,9 +1668,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=70"></script>
-  <script defer src="app-2.js?v=70"></script>
-  <script defer src="app-3.js?v=70"></script>
-  <script defer src="app-4.js?v=70"></script>
+  <script defer src="app-1.js?v=72"></script>
+  <script defer src="app-2.js?v=72"></script>
+  <script defer src="app-3.js?v=72"></script>
+  <script defer src="app-4.js?v=72"></script>
 </body>
 </html>

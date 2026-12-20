@@ -960,6 +960,7 @@
       }
 
       if (isTeacher) {
+        if (state.activeTeacherTab === "konu") { state.activeTeacherTab = "homework"; state.hwSubTab = "kontrol"; }
         const tTab = state.activeTeacherTab || "guidance";
         const tMap = {
           guidance: "secTab_guidance",
@@ -1032,6 +1033,7 @@
     const tabScrollMem = {};
     function switchSectionTab(tabKey, target) {
       if (!currentUser) return;
+      if (tabKey === "konu") { state.hwSubTab = "kontrol"; tabKey = "homework"; }
       const prevKey = currentUser.role === "teacher" ? state.activeTeacherTab : state.activeStudentTab;
       if (prevKey) tabScrollMem[prevKey] = window.scrollY;
       if (currentUser.role === "teacher") {
@@ -1047,7 +1049,6 @@
       if (tabKey === "stu_homework") renderStudentHomework();
       if (tabKey === "comm" || tabKey === "stu_comm") renderCommAll();
       if (tabKey === "att") renderAttendance();
-      if (tabKey === "konu") renderKonuCheck();
       if (tabKey === "dagilim") renderDagilim();
       if (target) return setTimeout(() => focusTarget(target), 60);
       if (tabScrollMem[tabKey] != null && prevKey !== tabKey) return setTimeout(() => window.scrollTo({ top: tabScrollMem[tabKey] }), 30);
@@ -1163,7 +1164,7 @@
         await loadExtrasFromCloud();
         await loadHomeworkFromCloud();
         scheduleLiveRender();
-        if (currentUser?.role === "teacher" && state.activeTeacherTab === "konu" && !kcPop) renderKonuCheck();
+        if (currentUser?.role === "teacher" && konuVisible() && !kcPop) renderKonuCheck();
       }, 1200);
     }
 
@@ -2680,7 +2681,7 @@ notify pgrst, 'reload schema';`;
           </div>
         </div>
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveTelegramSettings()">💾 Ayarları Kaydet</button>
+          <button type="button" class="primary" onclick="saveTelegramSettings()"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Ayarları Kaydet</button>
           <button type="button" onclick="telegramSetupBot()">${botReady ? "🔄 Botu Yeniden Kur" : "🤖 Botu Kur"}</button>
           <button type="button" class="link-btn" onclick="telegramSendTest()">📨 Şimdi test özeti gönder</button>
         </div>` : ""}
@@ -3211,7 +3212,7 @@ notify pgrst, 'reload schema';`;
 
     /** Boş durum kutusu (ikon + başlık + açıklama + isteğe bağlı aksiyon) */
     function emptyStateHtml(icon, title, text = "", actionHtml = "") {
-      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/mascot-flat.webp" alt="" onerror="this.remove()" /><span class="es-badge">${icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
+      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/owl-motivasyon.webp?v=3" alt="" onerror="this.remove()" /><span class="es-badge">${siFor(icon) || icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
     }
 
     /** Öğrencinin son 7 gününe ait özet metrikler */
