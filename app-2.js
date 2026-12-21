@@ -1,9 +1,3 @@
-    // =========================================================
-    // SÜPER ADMİN: ÖĞRENCİ BİLGİ GÜNCELLEME (tekli + toplu)
-    // =========================================================
-    let stuListSel = new Set();
-    const NEW_BRANCH = "__new__";
-
     function branchOptionsHtml(selected, withKeep = false) {
       const list = Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean)))
         .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
@@ -4063,15 +4057,54 @@
     // Kitap formu: toplu / kişisel
     function bkAudienceUI(track) {
       const subj = document.getElementById("bkSubject")?.value || "";
-      const studs = state.students.filter(s => inferStudentTrack(s) === track && (saFull() || canTeachIn(subj, s.branch))).sort((a, b) => String(a.branch).localeCompare(String(b.branch), "tr", { numeric: true }) || String(a.name).localeCompare(String(b.name), "tr"));
-      const brs = Array.from(new Set(studs.map(s => s.branch).filter(Boolean)));
+      const studs = state.students.filter(s => inferStudentTrack(s) === track && (saFull() || canTeachIn(subj, s.branch)))
+        .sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
       const mode = window._bkMode || "class";
-      const sel = window._bkSel || new Set();
-      return `<div class="bk-aud">
-        <div class="kc-seg"><button type="button" class="${mode === "class" ? "on" : ""}" onclick="window._bkMode='class'; bkRefreshAud()">👥 Toplu (sınıfa)</button><button type="button" class="${mode === "person" ? "on" : ""}" onclick="window._bkMode='person'; bkRefreshAud()">👤 Kişisel (öğrenciye)</button></div>
-        ${mode === "class" ? `<div class="bk-brs">${saFull() ? `<label class="bk-br"><input type="checkbox" value="" data-all="1" ${window._bkAll ? "checked" : ""} onchange="window._bkAll=this.checked"> Tüm ${trackShort(track)}</label>` : ""}${brs.map(b => `<label class="bk-br"><input type="checkbox" class="bkBrChk" value="${escapeHtml(b)}" ${brs.length === 1 ? "checked" : ""}> ${escapeHtml(b)}</label>`).join("") || `<small class="muted">Bu derste şubeniz yok.</small>`}</div><small class="muted">Seçtiğiniz her şube için kitap ayrı eklenir.</small>`
-          : `<div class="ih-studs">${studs.map(s => `<button type="button" class="ih-stu ${sel.has(s.username) ? "on" : ""}" onclick="bkToggleStu('${escapeHtml(s.username)}')">${sel.has(s.username) ? "✓ " : ""}${escapeHtml(s.name)} <small>${escapeHtml(s.branch)}</small></button>`).join("") || `<small class="muted">Öğrenci yok.</small>`}</div><small class="muted">Seçtiğiniz her öğrenciye kişisel kitap olarak eklenir.</small>`}
-      </div>`;
+      const selS = window._bkSel = window._bkSel || new Set();
+      const selB = window._bkSelBr = window._bkSelBr || new Set();
+      const grades = Array.from(new Set(studs.map(studentGrade).filter(Boolean))).sort((a, b) => a - b);
+      if (window._bkGrade && !grades.includes(Number(window._bkGrade))) window._bkGrade = "";
+      if (!window._bkGrade && grades.length === 1) window._bkGrade = grades[0];
+      const inGrade = studs.filter(s => !window._bkGrade || studentGrade(s) === Number(window._bkGrade));
+      const brs = Array.from(new Set(inGrade.map(s => s.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      if (window._bkBranch && !brs.includes(window._bkBranch)) window._bkBranch = "";
+      const inBr = inGrade.filter(s => !window._bkBranch || s.branch === window._bkBranch);
+      const opt = (v, l, cur) => `<option value="${escapeHtml(String(v))}" ${String(v) === String(cur ?? "") ? "selected" : ""}>${escapeHtml(l)}</option>`;
+      const gradeSel = `<select id="bkGradeSel" onchange="window._bkGrade=this.value; window._bkBranch=''; bkRefreshAud()"><option value="">Tüm kademeler</option>${grades.map(g => opt(g, gradeLabel(g), window._bkGrade)).join("")}</select>`;
+      const chips = (set, label) => set.size ? `<div class="bk-picked">${[...set].map(v => `<span class="bk-pick">${escapeHtml(label(v))}<button type="button" aria-label="Kaldır" onclick="window._bk${mode === "person" ? "Sel" : "SelBr"}.delete('${escapeHtml(v)}'); bkRefreshAud()">✕</button></span>`).join("")}<button type="button" class="link-btn" onclick="window._bk${mode === "person" ? "Sel" : "SelBr"}.clear(); bkRefreshAud()">Temizle</button></div>` : "";
+      const seg = `<div class="kc-seg"><button type="button" class="${mode === "class" ? "on" : ""}" onclick="window._bkMode='class'; bkRefreshAud()">👥 Toplu (sınıfa)</button><button type="button" class="${mode === "person" ? "on" : ""}" onclick="window._bkMode='person'; bkRefreshAud()">👤 Kişisel (öğrenciye)</button></div>`;
+      let picker, picked, hint;
+      if (mode === "class") {
+        picker = `${gradeSel}
+          <select id="bkBrSel"><option value="">— Sınıf seçin —</option>${brs.length > 1 ? `<option value="*">Bu kademedeki tüm sınıflar (${brs.length})</option>` : ""}${brs.map(b => opt(b, b + (selB.has(b) ? " ✓" : ""), "")).join("")}</select>
+          <button type="button" class="primary bk-add" onclick="bkAddBranch()">➕ Ekle</button>
+          ${saFull() ? `<label class="bk-all"><input type="checkbox" ${window._bkAll ? "checked" : ""} onchange="window._bkAll=this.checked; bkRefreshAud()" /> Tüm ${trackShort(track)}</label>` : ""}`;
+        picked = window._bkAll ? `<div class="bk-picked"><span class="bk-pick">Tüm ${escapeHtml(trackShort(track))}</span></div>` : chips(selB, v => v);
+        hint = window._bkAll ? "Kitap kademedeki herkese tek kayıt olarak eklenir." : (selB.size ? `${selB.size} sınıf seçildi; her sınıfa kitap ayrı eklenir.` : "Kademe ve sınıf seçip ➕ Ekle'ye basın.");
+      } else {
+        picker = `${gradeSel}
+          <select id="bkBrSel2" onchange="window._bkBranch=this.value; bkRefreshAud()"><option value="">Tüm sınıflar</option>${brs.map(b => opt(b, b, window._bkBranch)).join("")}</select>
+          <select id="bkStuSel"><option value="">— Öğrenci seçin (${inBr.length}) —</option>${inBr.length > 1 && window._bkBranch ? `<option value="*">${escapeHtml(window._bkBranch)} sınıfının tamamı</option>` : ""}${inBr.map(s => opt(s.username, s.name + (window._bkBranch ? "" : " • " + s.branch) + (selS.has(s.username) ? " ✓" : ""), "")).join("")}</select>
+          <button type="button" class="primary bk-add" onclick="bkAddStudent()">➕ Ekle</button>`;
+        const nameOf = u => { const s = state.students.find(x => x.username === u); return s ? `${s.name} (${s.branch})` : u; };
+        picked = chips(selS, nameOf);
+        hint = selS.size ? `${selS.size} öğrenci seçildi; her birine kişisel kitap olarak eklenir.` : "Kademe ve sınıf seçip listeden öğrenciyi ➕ Ekle ile ekleyin.";
+      }
+      return `<div class="bk-aud"><div class="bk-aud-row">${seg}<div class="bk-pickers">${picker}</div></div>${picked}<small class="muted">${hint}</small></div>`;
+    }
+    function bkAddBranch() {
+      const v = document.getElementById("bkBrSel")?.value; if (!v) return;
+      window._bkSelBr = window._bkSelBr || new Set();
+      if (v === "*") [...document.querySelectorAll("#bkBrSel option")].map(o => o.value).filter(x => x && x !== "*").forEach(b => window._bkSelBr.add(b));
+      else window._bkSelBr.add(v);
+      window._bkAll = false; bkRefreshAud();
+    }
+    function bkAddStudent() {
+      const v = document.getElementById("bkStuSel")?.value; if (!v) return;
+      window._bkSel = window._bkSel || new Set();
+      if (v === "*") [...document.querySelectorAll("#bkStuSel option")].map(o => o.value).filter(x => x && x !== "*").forEach(u => window._bkSel.add(u));
+      else window._bkSel.add(v);
+      bkRefreshAud();
     }
     function bkRefreshAud() { const w = document.getElementById("bkAudWrap"); if (w) w.innerHTML = bkAudienceUI(document.getElementById("bkTrack")?.value || "LGS"); }
     function bkToggleStu(u) { window._bkSel = window._bkSel || new Set(); window._bkSel.has(u) ? window._bkSel.delete(u) : window._bkSel.add(u); bkRefreshAud(); }

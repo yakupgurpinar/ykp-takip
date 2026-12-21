@@ -1761,7 +1761,7 @@
         if (!targets.length) return alert("Kişisel kitap için en az bir öğrenci seçin.");
       } else {
         if (window._bkAll && saFull()) targets = [{ branch: "", student_username: "" }];
-        else targets = [...document.querySelectorAll(".bkBrChk:checked")].map(c => ({ branch: c.value, student_username: "" }));
+        else targets = [...(window._bkSelBr || [])].map(b => ({ branch: b, student_username: "" }));
         if (!targets.length) return alert("En az bir şube seçin.");
       }
       const bad = targets.find(t => !saFull() && !canTeachIn(base.subject, t.branch));
@@ -1775,7 +1775,7 @@
       state.books = [...rows.map(r => ({ ...r, created_at: now })), ...(state.books || [])];
       saveState();
       ["bkTitle", "bkPub"].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
-      window._bkSel = new Set();
+      window._bkSel = new Set(); window._bkSelBr = new Set(); window._bkAll = false;
       renderBookList(); renderHomeworkForm(); bkRefreshAud();
       showNotice(`📗 "${base.title}" ${rows.length > 1 ? rows.length + " " + (mode === "person" ? "öğrenciye" : "şubeye") : audienceLabel(rows[0])} için eklendi; ${base.units.length} ünite/konu otomatik geldi.`);
     }
@@ -3891,4 +3891,10 @@
           <tbody>${(d.tables || []).map(t => `<tr><td>${escapeHtml(t.table)}</td><td>${t.backup ?? "—"}</td><td>${t.live ?? "—"}</td><td>${t.ok ? `<span class="ls-ok">✔</span>` : `<span class="ls-no" title="${escapeHtml(t.error || "")}">✘ ${escapeHtml(String(t.error || "").slice(0, 60))}</span>`}</td></tr>`).join("")}</tbody></table></div>`);
       ov.querySelector(".hw-dlg").style.maxWidth = "620px";
     }
+
+    // =========================================================
+    // SÜPER ADMİN: ÖĞRENCİ BİLGİ GÜNCELLEME (tekli + toplu)
+    // =========================================================
+    let stuListSel = new Set();
+    const NEW_BRANCH = "__new__";
 

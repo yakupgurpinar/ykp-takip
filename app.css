@@ -1934,3 +1934,12 @@
     .sr-days{display:flex;flex-wrap:wrap;gap:5px}
     .sr-tnote{margin-bottom:8px}.sr-tnote>b{display:block;color:#1d4ed8;margin-bottom:2px}.sr-tnote-row{padding:4px 0 4px 10px;border-left:3px solid #dbeafe;margin:3px 0;font-size:12.5px}
     @media (max-width:640px){.sr-kpis.sr-kpis6{grid-template-columns:repeat(2,1fr)}}
+    .bk-aud-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .bk-pickers{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:260px}
+    .bk-pickers select{width:auto !important;min-width:110px;flex:1 1 110px;margin:0 !important}
+    .bk-pickers .bk-add{flex:0 0 auto;margin:0}
+    .bk-all{display:inline-flex !important;gap:6px;align-items:center;font-weight:600;margin:0 !important;color:var(--text) !important}
+    .bk-picked{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;align-items:center}
+    .bk-pick{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:.84rem}
+    .bk-pick button{border:0;background:none;color:inherit;cursor:pointer;padding:0 4px;min-height:0;font-weight:800}
+    @media (max-width:640px){.bk-pickers select{flex-basis:100%}}
