@@ -1,33 +1,3 @@
-    function renderParentWeeklySummary(stu) {
-      const box = document.getElementById("parentWeeklySummaryBox");
-      const lightsBox = document.getElementById("parentTrafficLights");
-      if (!box || !lightsBox) return;
-      const { lines, w } = buildParentWeeklyLines(stu);
-      box.innerHTML = lines.map(l => `<div class="ws-line ${l.cls}"><span class="ws-ico">${l.ico}</span><span>${escapeHtml(l.text)}</span></div>`).join("");
-
-      const st = w.stat;
-      const regular = w.activeDays >= 6 ? "green" : (w.activeDays >= 4 ? "amber" : "red");
-      const tempo = w.pct >= 90 ? "green" : (w.pct >= 60 ? "amber" : "red");
-      let examColor = "gray", examText = "Henüz yeterli deneme yok";
-      if (st.deltaNet !== null) {
-        examColor = st.deltaNet >= 0 ? "green" : (st.deltaNet > -2 ? "amber" : "red");
-        examText = st.deltaNet >= 0 ? `Yükselişte (+${st.deltaNet.toFixed(2)} net)` : `Düşüşte (${st.deltaNet.toFixed(2)} net)`;
-      } else if (st.lastNet !== null) {
-        examColor = "gray";
-        examText = `Tek deneme: ${st.lastNet.toFixed(2)} net`;
-      }
-      const label = { green: "İyi", amber: "Takipte", red: "Destek gerekli", gray: "Veri yok" };
-      const item = (color, title, sub) => `
-        <div class="tl-item" title="${label[color]}">
-          <span class="tl-dot ${color}" aria-label="${label[color]}">${{ green: "✓", amber: "!", red: "✕", gray: "–" }[color]}</span>
-          <div><strong>${escapeHtml(title)} — ${label[color]}</strong><small>${escapeHtml(sub)}</small></div>
-        </div>`;
-      lightsBox.innerHTML =
-        item(regular, "Düzenlilik", `${w.activeDays}/7 gün çalıştı`) +
-        item(tempo, "Soru Temposu", `Haftalık hedefin %${w.pct}'i`) +
-        item(examColor, "Deneme Gidişatı", examText);
-    }
-
     function buildParentWeeklyShareText(stu) {
       const { lines, w } = buildParentWeeklyLines(stu);
       return [
@@ -1438,6 +1408,7 @@
     function sortStudentsByName() { if (Array.isArray(state.students)) state.students.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "tr", { sensitivity: "base" })); }
     function populateTeacherSelectors() {
       sortStudentsByName();
+      try { renderImportLog(); } catch (_) {}
       const bf = document.getElementById("branchFilter");
       if (bf) {
         const prev = bf.value || "ALL";
@@ -1616,9 +1587,9 @@
       if (!window.XLSX) return alert("Excel kütüphanesi yüklenemedi.");
       const rows = [
         ["Ad Soyad", "Öğrenci No", "Şube", "Sınıf", "Kademe", "Alan", "Mentör"],
-        ["Ece Aydın", "105", "8-A", "LGS", "LGS", "yakup"],
-        ["Kaan Kaya", "203", "YKS-12A", "YKS", "SAY", "yakup"],
-        ["Zehra Demir", "204", "YKS-Mezun", "YKS", "EA", "ayse"]
+        ["Ece Aydın", "105", "8-A", "8", "LGS", "LGS", "yakup"],
+        ["Kaan Kaya", "203", "YKS-12A", "12", "YKS", "SAY", "yakup"],
+        ["Zehra Demir", "204", "YKS-Mezun", "Mezun", "YKS", "EA", "ayse"]
       ];
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -1629,41 +1600,172 @@
       XLSX.writeFile(wb, "toplu_ogrenci_sablonu.xlsx");
     }
 
-    async function importStudentsFromText() {
-      if (!currentUser || currentUser.role !== "teacher") return;
-      const raw = (document.getElementById("bulkStudentTextInput")?.value || "").trim();
-      if (!raw) return alert("Lütfen en az bir öğrenci satırı girin.");
+    // =========================================================
+    // 📥 İÇE AKTARMA: ÖNİZLE → DENETLE → ONAYLA (öğrenci & deneme)
+    // =========================================================
+    let stuImportPending = null;
+    const IMP_ST = { new: ["Yeni", "pill-green"], update: ["Güncellenecek", "pill-amber"], same: ["Değişiklik yok", ""], error: ["Hatalı", "pill-red"] };
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const processed = [];
-      const newOnes = [];
-      let added = 0, updated = 0, skipped = 0;
-
-      lines.forEach(line => {
-        const parts = line.includes("|") ? line.split("|") : line.split(",");
-        const clean = parts.map(p => String(p || "").trim());
-        const name = clean[0] || "";
-        if (!name) return;
-        const stuNo = clean[1] || "";
-        const branch = clean[2] || "8-A";
-        const track = clean[3] ? clean[3].toUpperCase() : null;
-        const fieldType = clean[4] ? clean[4].toUpperCase() : null;
-        const mentorUsername = clean[5] || currentUser.username || "yakup";
-
-        const res = upsertStudentInternal({ name, stuNo, branch, track, fieldType, mentorUsername });
-        if (!res.ok) skipped++;
-        else {
-          processed.push(res.student);
-          if (res.isNew) { added++; newOnes.push(res.student); }
-          else updated++;
-        }
+    function impBackup(kind) {
+      const snap = { at: new Date().toISOString(), by: currentUser?.username || "", kind, students: state.students, exams: kind === "exam" ? state.exams : undefined };
+      try {
+        const key = STORAGE_KEY + "_aktarim_yedek";
+        const list = JSON.parse(localStorage.getItem(key) || "[]").slice(-2);
+        list.push(snap);
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (_) { /* depolama dolu olabilir: indirme düğmesi yine çalışır */ }
+      return snap;
+    }
+    function impDownloadBackup(kind) {
+      const snap = { at: new Date().toISOString(), kind, students: state.students, exams: kind === "exam" ? state.exams : undefined };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 1)], { type: "application/json" }));
+      a.download = `Aktarim_Oncesi_Yedek_${kind}_${todayStr(0)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function impErrorReport(rows, name) {
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [["Satır", "Öğrenci", "Durum", "Açıklama"], ...rows].map(r => r.map(esc).join(";")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = name + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function impLog(entry) {
+      state.importLog = [{ at: nowTrTimestamp(), by: currentUser?.name || currentUser?.username || "", ...entry }, ...(state.importLog || [])].slice(0, 40);
+      saveState();
+      renderImportLog();
+    }
+    function renderImportLog() {
+      document.querySelectorAll(".imp-log-box").forEach(box => {
+        const kind = box.dataset.kind;
+        const list = (state.importLog || []).filter(l => !kind || l.kind === kind).slice(0, 6);
+        box.innerHTML = list.length ? `<div class="imp-log"><b>🧾 Aktarım geçmişi</b>${list.map(l => `<div>${escapeHtml(l.at)} • ${escapeHtml(l.by)} • ${escapeHtml(l.src || "")}: <span class="ls-ok">${l.added || 0} yeni</span>, ${l.updated || 0} güncellendi${l.skipped ? `, <span class="ls-no">${l.skipped} atlandı</span>` : ""}</div>`).join("")}</div>` : "";
       });
+    }
+    function impToggleAll(on) { document.querySelectorAll("#hwDialog .imp-chk:not(:disabled)").forEach(c => { c.checked = on; }); impCount(); }
+    function impCount() {
+      const n = document.querySelectorAll("#hwDialog .imp-chk:checked").length;
+      const b = document.getElementById("impGoBtn"); if (b) { b.disabled = !n; b.querySelector("span").textContent = n; }
+    }
+    function impFilter(k) {
+      document.querySelectorAll("#hwDialog tr[data-st]").forEach(tr => { tr.style.display = !k || tr.dataset.st === k ? "" : "none"; });
+      document.querySelectorAll("#hwDialog .imp-f").forEach(b => b.classList.toggle("hw-tab-on", b.dataset.k === k));
+    }
 
+    // ---------- Öğrenci satırlarını denetle ----------
+    function checkStudentRows(rows, src) {
+      const tName = u => state.teachers.find(t => lowerU(t.username) === lowerU(u));
+      const seenNo = new Map(), seenName = new Map();
+      const items = rows.map((r, idx) => {
+        const errs = [], warns = [];
+        const name = String(r.name || "").replace(/\s+/g, " ").trim();
+        const stuNo = String(r.stuNo || "").trim();
+        let branch = String(r.branch || "").trim();
+        const trackRaw = String(r.track || "").trim().toLocaleUpperCase("tr-TR");
+        const track = !trackRaw ? null : (trackRaw.startsWith("ORTA") ? "ORTA" : (/^L[İI]SE/.test(trackRaw) ? "LISE" : trackRaw));
+        const fieldRaw = String(r.fieldType || "").trim().toLocaleUpperCase("tr-TR").replace("SÖZ", "SOZ");
+        const grade = r.grade ? (/mezun/i.test(String(r.grade)) ? 13 : parseInt(r.grade, 10) || null) : null;
+        let mentor = String(r.mentor || "").trim() || currentUser.username;
+        if (!name) errs.push("Ad soyad boş");
+        else if (name.length < 3 || /\d/.test(name)) warns.push("Ad soyad şüpheli");
+        if (stuNo && !/^\d{1,8}$/.test(stuNo)) errs.push(`Öğrenci no geçersiz (${stuNo})`);
+        if (track && !TRACKS.includes(track)) errs.push(`Kademe geçersiz (${trackRaw}); LGS, YKS, ORTA ya da LISE olmalı`);
+        if (grade && (grade < 5 || grade > 13)) errs.push(`Sınıf geçersiz (${r.grade})`);
+        if (!branch) { branch = "8-A"; warns.push("Şube boş → 8-A"); }
+        else if (!state.branches.includes(branch)) warns.push(`Yeni şube açılacak: ${branch}`);
+        const resTrack = track && TRACKS.includes(track) ? track : inferStudentTrack({ branch, grade });
+        if (resTrack === "YKS" && fieldRaw && !["SAY", "EA", "SOZ"].includes(fieldRaw)) warns.push(`Alan geçersiz (${fieldRaw}) → SAY`);
+        if (resTrack === "YKS" && !fieldRaw) warns.push("Alan boş → SAY");
+        if (!tName(mentor)) { warns.push(`Mentör bulunamadı (${mentor}) → ${currentUser.username}`); mentor = currentUser.username; }
+        const gB = gradeFromBranch(branch);
+        if (grade && gB && grade !== gB) warns.push(`Sınıf (${grade}) şube adıyla (${branch}) uyuşmuyor`);
+        if (stuNo) { if (seenNo.has(stuNo)) errs.push(`Dosyada tekrar eden no (${seenNo.get(stuNo) + 1}. satır)`); else seenNo.set(stuNo, idx); }
+        const nk = trLow(name);
+        if (name) { if (seenName.has(nk) && !stuNo) errs.push(`Dosyada tekrar eden ad (${seenName.get(nk) + 1}. satır)`); else seenName.set(nk, idx); }
+        const ex = state.students.find(s => (stuNo && String(s.studentNo).trim() === stuNo)) || (name ? state.students.find(s => trLow(s.name) === nk) : null);
+        if (ex && stuNo && ex.studentNo && String(ex.studentNo).trim() !== stuNo) warns.push(`Aynı adlı öğrencinin no'su farklı (${ex.studentNo}); no güncellenecek`);
+        if (ex && !canTeacherEditStudent(ex)) errs.push("Bu öğrenci sizin mentör ekibinizde değil");
+        const args = { name, stuNo, branch, track: track && TRACKS.includes(track) ? track : null, fieldType: fieldRaw || null, mentorUsername: mentor, grade };
+        let status = errs.length ? "error" : (ex ? "update" : "new");
+        const diff = [];
+        if (ex && !errs.length) {
+          const nf = resTrack === "YKS" ? (["SAY", "EA", "SOZ"].includes(fieldRaw) ? fieldRaw : "SAY") : "LGS";
+          const cmp = [["Ad", ex.name, name], ["No", ex.studentNo, stuNo || ex.studentNo], ["Şube", ex.branch, branch], ["Kademe", inferStudentTrack(ex), resTrack], ["Alan", inferStudentFieldType(ex), nf], ["Mentör", ex.mentorUsername, mentor]];
+          if (grade) cmp.push(["Sınıf", studentGrade(ex), grade]);
+          cmp.forEach(([k, a, b]) => { if (String(a ?? "") !== String(b ?? "")) diff.push(`${k}: ${a || "—"} → ${b || "—"}`); });
+          if (!diff.length) status = "same";
+        }
+        return { idx, row: idx + 1, name, stuNo, branch, track: resTrack, status, errs, warns, diff, args };
+      });
+      return items;
+    }
+
+    function showStudentImportPreview(items, src) {
+      stuImportPending = { items, src };
+      const c = k => items.filter(i => i.status === k).length;
+      const ov = hwDialog("📥 Öğrenci aktarımı — önizleme ve denetim", `
+        <div class="ls-kpis">
+          <button type="button" class="chip-btn imp-f hw-tab-on" data-k="" onclick="impFilter('')">Tümü ${items.length}</button>
+          ${["new", "update", "same", "error"].filter(c).map(k => `<button type="button" class="chip-btn imp-f" data-k="${k}" onclick="impFilter('${k}')">${IMP_ST[k][0]} ${c(k)}</button>`).join("")}
+          ${items.some(i => i.warns.length) ? `<span class="pill pill-amber">Uyarılı ${items.filter(i => i.warns.length).length}</span>` : ""}
+        </div>
+        <small style="color:var(--muted); display:block; margin:4px 0 6px;">Kaynak: ${escapeHtml(src)}. Hiçbir şey henüz kaydedilmedi. Eklenmesini istemediğiniz satırların işaretini kaldırın; hatalı satırlar aktarılmaz. Onayladığınızda önce bu cihaza yedek alınır.</small>
+        <div class="table-wrap" style="max-height:50vh; overflow:auto;"><table class="ls-table imp-table"><thead><tr><th><input type="checkbox" checked onchange="impToggleAll(this.checked)" aria-label="Tümünü seç" /></th><th>#</th><th>Öğrenci</th><th>No</th><th>Şube</th><th>Kademe</th><th>Durum</th><th>Denetim</th></tr></thead><tbody>
+          ${items.map(i => `<tr data-st="${i.status}" class="${i.status === "error" ? "imp-err" : ""}">
+            <td><input type="checkbox" class="imp-chk" data-i="${i.idx}" ${i.status === "new" || i.status === "update" ? "checked" : ""} ${i.status === "error" || i.status === "same" ? "disabled" : ""} onchange="impCount()" /></td>
+            <td>${i.row}</td><td><b>${escapeHtml(i.name || "—")}</b></td><td>${escapeHtml(i.stuNo || "otomatik")}</td><td>${escapeHtml(i.branch)}</td><td>${escapeHtml(trackShort(i.track))}</td>
+            <td><span class="pill ${IMP_ST[i.status][1]}">${IMP_ST[i.status][0]}</span></td>
+            <td class="imp-notes">${[...i.errs.map(e => `<div class="ls-no">✘ ${escapeHtml(e)}</div>`), ...i.diff.map(d => `<div>↻ ${escapeHtml(d)}</div>`), ...i.warns.map(w => `<div class="imp-warn">⚠️ ${escapeHtml(w)}</div>`)].join("") || `<span class="ls-ok">✔</span>`}</td></tr>`).join("")}
+        </tbody></table></div>
+        <div class="row-actions">
+          <button type="button" id="impGoBtn" class="primary" onclick="commitStudentImport()"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Onayla ve <span>0</span> öğrenciyi ekle/güncelle</button>
+          <button type="button" class="chip-btn" onclick="impDownloadBackup('student')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Mevcut listeyi yedekle (.json)</button>
+          ${c("error") || items.some(i => i.warns.length) ? `<button type="button" class="chip-btn" onclick="impStudentReport()">Hata/uyarı raporu (.csv)</button>` : ""}
+          <button type="button" onclick="closeHwDialog()">Vazgeç</button>
+        </div>`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "1000px";
+      impCount();
+    }
+    function impStudentReport() {
+      const items = stuImportPending?.items || [];
+      impErrorReport(items.filter(i => i.errs.length || i.warns.length).map(i => [i.row, i.name, IMP_ST[i.status][0], [...i.errs, ...i.warns].join(" | ")]), `Ogrenci_Aktarim_Denetim_${todayStr(0)}`);
+    }
+
+    async function commitStudentImport() {
+      const p = stuImportPending; if (!p) return;
+      const pick = new Set([...document.querySelectorAll("#hwDialog .imp-chk:checked")].map(c => Number(c.dataset.i)));
+      const sel = p.items.filter(i => pick.has(i.idx) && (i.status === "new" || i.status === "update"));
+      if (!sel.length) return;
+      impBackup("student");
+      const processed = [], newOnes = []; let added = 0, updated = 0, failed = 0;
+      sel.forEach(i => {
+        const res = upsertStudentInternal(i.args);
+        if (!res.ok) { failed++; return; }
+        processed.push(res.student);
+        if (res.isNew) { added++; newOnes.push(res.student); } else updated++;
+      });
+      closeHwDialog(true);
       saveState();
       await finalizeStudentAccounts(processed, newOnes);
       populateTeacherSelectors();
       renderDashboard();
-      showNotice(`Toplu aktarım tamamlandı: ${added} yeni eklendi, ${updated} güncellendi${skipped ? ", " + skipped + " yetki/eksik nedeniyle atlandı" : ""}.`);
+      const skipped = p.items.length - sel.length + failed;
+      impLog({ kind: "student", src: p.src, added, updated, skipped });
+      stuImportPending = null;
+      const ta = document.getElementById("bulkStudentTextInput"); if (ta && p.src === "Metin listesi") ta.value = "";
+      showNotice(`✅ Aktarım onaylandı: ${added} yeni, ${updated} güncellendi${skipped ? `, ${skipped} satır aktarılmadı` : ""}. Aktarım öncesi yedek bu cihazda saklandı.`);
+    }
+
+    async function importStudentsFromText() {
+      if (!currentUser || currentUser.role !== "teacher") return;
+      const raw = (document.getElementById("bulkStudentTextInput")?.value || "").trim();
+      if (!raw) return alert("Lütfen en az bir öğrenci satırı girin.");
+      const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const c = (line.includes("|") ? line.split("|") : line.split(/[,;\t]/)).map(x => String(x || "").trim());
+        if (c[1] && !/^\d+$/.test(c[1]) && !/\d|mezun/i.test(c[2] || "")) return { name: c[0], stuNo: "", branch: c[1], track: c[2], fieldType: c[3], mentor: c[4] };
+        return { name: c[0], stuNo: c[1], branch: c[2], track: c[3], fieldType: c[4], mentor: c[5] };
+      });
+      showStudentImportPreview(checkStudentRows(rows, "Metin listesi"), "Metin listesi");
     }
 
     function importStudentsFromExcel(...a) { return withXLSX(() => importStudentsFromExcel__x(...a)); }
@@ -1671,57 +1773,22 @@
       if (!currentUser || currentUser.role !== "teacher") return;
       const file = event.target.files?.[0];
       if (!file || !window.XLSX) return;
-
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = e => {
         try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
           if (!rows.length) return alert("Excel dosyasında satır bulunamadı.");
-
-          const processed = [];
-          const newOnes = [];
-          let added = 0, updated = 0, skipped = 0;
-
-          rows.forEach(r => {
-            const name = String(r["Ad Soyad"] || r["Ad"] || r["Öğrenci"] || r["name"] || "").trim();
-            if (!name) return;
-            const stuNo = String(r["Öğrenci No"] || r["No"] || r["studentNo"] || "").trim();
-            const branch = String(r["Şube"] || r["Sube"] || r["branch"] || "8-A").trim();
-            const trackRaw0 = String(r["Kademe"] || r["track"] || "").trim().toLocaleUpperCase("tr-TR");
-            const trackRaw = trackRaw0.startsWith("ORTA") ? "ORTA" : (trackRaw0.startsWith("LİSE") || trackRaw0.startsWith("LISE") ? "LISE" : trackRaw0);
-            const gradeRaw = String(r["Sınıf"] || r["Sinif"] || r["grade"] || "").trim();
-            const gradeNum = /mezun/i.test(gradeRaw) ? 13 : (parseInt(gradeRaw, 10) || null);
-            const fieldRaw = String(r["Alan"] || r["Alan Türü"] || r["fieldType"] || "").trim().toUpperCase();
-            const mentorRaw = String(r["Mentör"] || r["Mentor"] || r["mentorUsername"] || currentUser.username || "yakup").trim();
-
-            const res = upsertStudentInternal({
-              name,
-              stuNo,
-              branch,
-              track: trackRaw || null,
-              fieldType: fieldRaw || null,
-              mentorUsername: mentorRaw,
-              grade: gradeNum
-            });
-            if (!res.ok) skipped++;
-            else {
-              processed.push(res.student);
-              if (res.isNew) { added++; newOnes.push(res.student); }
-              else updated++;
-            }
-          });
-
-          saveState();
-          await finalizeStudentAccounts(processed, newOnes);
-          populateTeacherSelectors();
-          renderDashboard();
-          showNotice(`Excel öğrenci aktarımı tamamlandı: ${added} yeni eklendi, ${updated} güncellendi${skipped ? ", " + skipped + " atlandı" : ""}.`);
+          const g = (r, ks) => { for (const k of ks) if (String(r[k] ?? "").trim() !== "") return String(r[k]).trim(); return ""; };
+          const mapped = rows.map(r => ({
+            name: g(r, ["Ad Soyad", "Ad", "Öğrenci", "name"]), stuNo: g(r, ["Öğrenci No", "No", "studentNo"]),
+            branch: g(r, ["Şube", "Sube", "branch"]), grade: g(r, ["Sınıf", "Sinif", "grade"]), track: g(r, ["Kademe", "track"]),
+            fieldType: g(r, ["Alan", "Alan Türü", "fieldType"]), mentor: g(r, ["Mentör", "Mentor", "mentorUsername"])
+          })).filter(r => Object.values(r).some(Boolean));
+          showStudentImportPreview(checkStudentRows(mapped, file.name), file.name);
         } catch (err) {
           console.error(err);
-          alert("Öğrenci Excel dosyası okunurken hata oluştu.");
+          alert("Öğrenci Excel dosyası okunamadı. Dosyanın .xlsx ya da .csv olduğundan emin olun.");
         }
         event.target.value = "";
       };

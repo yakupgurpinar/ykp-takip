@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="app.css?v=78" />
+  <link rel="stylesheet" href="app.css?v=79" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -1154,6 +1154,7 @@
               <div><label for="examImportDate">Tarih <small style="color:var(--muted);">(dosyada yoksa)</small></label><input id="examImportDate" type="date" /></div>
               <div><label for="excelFileInput">Dosya</label><input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="importExamsFromExcel(event)" /></div>
             </div>
+            <div class="imp-log-box" data-kind="exam"></div>
           </div>
         </details>
       </div>
@@ -1382,8 +1383,10 @@
             </div>
             <textarea id="bulkStudentTextInput" placeholder="Örn:&#10;Ece Aydın | 105 | 8-A | LGS | LGS | yakup&#10;Kaan Kaya | 203 | YKS-12A | YKS | SAY | yakup&#10;Zehra Demir | 204 | YKS-Mezun | YKS | EA | ayse"></textarea>
             <div class="row-actions">
-              <button type="button" class="success" onclick="importStudentsFromText()">Listeden Toplu Öğrenci Aktar</button>
+              <button type="button" class="success" onclick="importStudentsFromText()">Önizle ve Denetle</button>
             </div>
+            <small style="color:var(--muted); display:block;">Excel ya da liste önce önizlemede denetlenir; yalnızca onayladığınız satırlar sisteme eklenir.</small>
+            <div class="imp-log-box" data-kind="student"></div>
           </div>
         </details>
         <div class="settings-divider set-group">🏫 Okul Yönetimi <small>öğretmenler, sınavlar, hedefler, dönem</small></div>
@@ -1668,9 +1671,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=78"></script>
-  <script defer src="app-2.js?v=78"></script>
-  <script defer src="app-3.js?v=78"></script>
-  <script defer src="app-4.js?v=78"></script>
+  <script defer src="app-1.js?v=79"></script>
+  <script defer src="app-2.js?v=79"></script>
+  <script defer src="app-3.js?v=79"></script>
+  <script defer src="app-4.js?v=79"></script>
 </body>
 </html>

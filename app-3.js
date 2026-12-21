@@ -3308,3 +3308,33 @@ notify pgrst, 'reload schema';`;
       return { lines, w };
     }
 
+    function renderParentWeeklySummary(stu) {
+      const box = document.getElementById("parentWeeklySummaryBox");
+      const lightsBox = document.getElementById("parentTrafficLights");
+      if (!box || !lightsBox) return;
+      const { lines, w } = buildParentWeeklyLines(stu);
+      box.innerHTML = lines.map(l => `<div class="ws-line ${l.cls}"><span class="ws-ico">${l.ico}</span><span>${escapeHtml(l.text)}</span></div>`).join("");
+
+      const st = w.stat;
+      const regular = w.activeDays >= 6 ? "green" : (w.activeDays >= 4 ? "amber" : "red");
+      const tempo = w.pct >= 90 ? "green" : (w.pct >= 60 ? "amber" : "red");
+      let examColor = "gray", examText = "Henüz yeterli deneme yok";
+      if (st.deltaNet !== null) {
+        examColor = st.deltaNet >= 0 ? "green" : (st.deltaNet > -2 ? "amber" : "red");
+        examText = st.deltaNet >= 0 ? `Yükselişte (+${st.deltaNet.toFixed(2)} net)` : `Düşüşte (${st.deltaNet.toFixed(2)} net)`;
+      } else if (st.lastNet !== null) {
+        examColor = "gray";
+        examText = `Tek deneme: ${st.lastNet.toFixed(2)} net`;
+      }
+      const label = { green: "İyi", amber: "Takipte", red: "Destek gerekli", gray: "Veri yok" };
+      const item = (color, title, sub) => `
+        <div class="tl-item" title="${label[color]}">
+          <span class="tl-dot ${color}" aria-label="${label[color]}">${{ green: "✓", amber: "!", red: "✕", gray: "–" }[color]}</span>
+          <div><strong>${escapeHtml(title)} — ${label[color]}</strong><small>${escapeHtml(sub)}</small></div>
+        </div>`;
+      lightsBox.innerHTML =
+        item(regular, "Düzenlilik", `${w.activeDays}/7 gün çalıştı`) +
+        item(tempo, "Soru Temposu", `Haftalık hedefin %${w.pct}'i`) +
+        item(examColor, "Deneme Gidişatı", examText);
+    }
+

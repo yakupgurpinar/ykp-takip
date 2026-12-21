@@ -1,42 +1,3 @@
-    function openStudentInfoEditor(id) {
-      if (!currentUser?.superAdmin) return alert("Öğrenci bilgilerini yalnızca Süper Admin güncelleyebilir.");
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById("studentInfoEditor")?.remove();
-      const box = document.createElement("div");
-      box.id = "studentInfoEditor";
-      box.className = "modal-backdrop";
-      box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Öğrenci bilgisi düzenle");
-      const trk = inferStudentTrack(s);
-      box.innerHTML = `<div class="modal-card" style="max-width:640px;">
-        <div class="section-head" style="margin-bottom:6px;"><h3 style="margin:0;">✏️ Öğrenci Bilgisi — ${escapeHtml(s.name)}</h3>
-          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()" aria-label="Kapat">✕</button></div>
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Kullanıcı adı: <b>${escapeHtml(s.username || "-")}</b>${authState.active ? ` • ${s.hasAuth ? "🔒 Hesap aktif" : "Hesap açılmamış"}` : ""}</div>
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
-          <div><label for="sieName">Ad Soyad</label><input id="sieName" value="${escapeHtml(s.name)}" maxlength="80" /></div>
-          <div><label for="sieNo">Öğrenci No</label><input id="sieNo" value="${escapeHtml(s.studentNo || "")}" inputmode="numeric" maxlength="12" /></div>
-          <div><label for="sieBranch">Sınıf / Şube</label><select id="sieBranch" onchange="document.getElementById('sieNewBranchWrap').classList.toggle('hidden', this.value !== '${NEW_BRANCH}'); sieRefreshSummary('${escapeHtml(s.id)}');">${branchOptionsHtml(s.branch)}</select></div>
-          <div id="sieNewBranchWrap" class="hidden"><label for="sieNewBranch">Yeni şube adı</label><input id="sieNewBranch" placeholder="Örn: 8-C" maxlength="30" oninput="sieRefreshSummary('${escapeHtml(s.id)}')" /></div>
-          <div><label for="sieGrade">Sınıf düzeyi</label><select id="sieGrade" onchange="const t = trackForGrade(this.value); const ts = document.getElementById('sieTrack'); if (t && ts) ts.value = t; document.getElementById('sieFieldWrap').classList.toggle('hidden', ts.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${gradeOptionsHtml(studentGrade(s))}</select></div>
-          <div><label for="sieTrack">Kademe</label><select id="sieTrack" onchange="document.getElementById('sieFieldWrap').classList.toggle('hidden', this.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${trackOptionsHtml(trk)}</select></div>
-          <div id="sieFieldWrap" class="${trk === "YKS" ? "" : "hidden"}"><label for="sieField">YKS Alanı</label><select id="sieField" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${[["SAY", "Sayısal"], ["EA", "Eşit Ağırlık"], ["SOZ", "Sözel"]].map(([f, l]) => `<option value="${f}" ${inferStudentFieldType(s) === f ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-          <div><label for="sieMentor">Mentör (rehber) öğretmen</label><select id="sieMentor" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${mentorOptionsHtml(s.mentorUsername)}</select></div>
-        </div>
-        <div id="sieSummary" class="sie-summary"></div>
-        <small style="color:var(--muted); display:block; margin-top:6px;">Sınıf değişince öğrenci yeni sınıfın ödevlerini görür ve yeni sınıfın ders öğretmenlerine bağlanır; eski ödev geçmişi ve tüm kayıtları korunur. Mentör değişince öğrenciyi yeni mentör takip eder. Öğrenci numarası değişirse öğrenci ve veli yeni numarayla giriş yapar; şifre değişmez.</small>
-        <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
-          ${canTeacherEditStudent(s) ? `<button type="button" class="chip-btn" onclick="resetStudentPassword('${escapeHtml(s.id)}')">🔑 ${authState.active && !s.hasAuth ? "Hesap aç" : "Şifre sıfırla"}</button>` : ""}
-          <button type="button" class="chip-btn" onclick="openStudentWeeklyReport('${escapeHtml(s.id)}')">📄 Rapor</button>
-          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()">Vazgeç</button>
-        </div>
-      </div>`;
-      box.addEventListener("click", e => { if (e.target === box) box.remove(); });
-      document.body.appendChild(box);
-      sieRefreshSummary(s.id);
-    }
-
     function sieReadForm() {
       const v = k => (document.getElementById(k)?.value || "").trim();
       const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
@@ -351,6 +312,7 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
           if (!rows.length) return alert("Dosyada satır bulunamadı.");
+          examImportSrc = file.name;
           prepareExamImport(rows);
         } catch (err) {
           console.error(err);
@@ -361,6 +323,7 @@
       reader.readAsArrayBuffer(file);
     }
 
+    let examImportSrc = "";
     function prepareExamImport(rows) {
       const headers = Array.from(new Set(rows.flatMap(r => Object.keys(r || {}))));
       const defName = (document.getElementById("examImportName")?.value || "").trim();
@@ -403,31 +366,62 @@
           String(pick(r, ["Hata Etiketi"]) || "Genel Değerlendirme"), String(pick(r, ["Konu Notu", "Not"]) || ""), examType, fieldType);
         return { ...base, status: "ok", payload, warn };
       }).filter(Boolean);
+      const seen = new Map();
+      items.forEach(i => {
+        i.notes = [];
+        if (i.status !== "ok") return;
+        const p = i.payload;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date) || isNaN(new Date(p.date + "T12:00:00"))) { i.status = "baddate"; return; }
+        if (p.date > todayStr(0)) i.warn.push(`Tarih ileri bir gün (${p.date})`);
+        if (p.date < todayStr(-400)) i.warn.push(`Tarih çok eski (${p.date})`);
+        const key = `${p.username}|${p.name}|${p.date}|${p.examType}`;
+        if (seen.has(key)) { i.status = "dupfile"; i.dupOf = seen.get(key) + 2; return; }
+        seen.set(key, i.idx);
+        if (!(p.correct + p.wrong)) i.warn.push("Tüm dersler boş (0 doğru 0 yanlış)");
+        const ex = state.exams.find(x => x.username === p.username && x.name === p.name && x.date === p.date && (x.examType || "LGS") === p.examType);
+        if (ex) { i.update = true; i.notes.push(`Mevcut kayıt güncellenecek (${Number(ex.net).toFixed(2)} → ${p.net.toFixed(2)} net)`); }
+      });
       examImportPending = items;
       const ok = items.filter(i => i.status === "ok");
-      const lab = { nomatch: "Öğrenci bulunamadı", noauth: "Yetkiniz yok (mentör değilsiniz)", nocols: "Ders sütunu bulunamadı" };
-      const ov = hwDialog("📥 Deneme aktarımı — önizleme", `
-        <div class="ls-kpis"><span class="pill pill-green">Aktarılacak: ${ok.length}</span>${items.length - ok.length ? `<span class="pill pill-amber">Atlanacak: ${items.length - ok.length}</span>` : ""}${ok.some(i => i.warn.length) ? `<span class="pill pill-amber">Uyarılı: ${ok.filter(i => i.warn.length).length}</span>` : ""}</div>
-        <small style="color:var(--muted); display:block; margin-bottom:6px;">Netler kademeye göre hesaplandı (LGS/Ortaokul: 3 yanlış 1 doğruyu, TYT/AYT: 4 yanlış 1 doğruyu götürür). Aynı öğrenci + deneme adı + tarih zaten varsa güncellenir.</small>
-        <div class="table-wrap" style="max-height:52vh; overflow:auto;"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Deneme</th><th>Tür</th><th>Toplam net</th><th>Ders netleri</th><th>Durum</th></tr></thead><tbody>
+      const lab = { nomatch: "Öğrenci bulunamadı", noauth: "Yetkiniz yok (mentör değilsiniz)", nocols: "Ders sütunu bulunamadı", baddate: "Tarih okunamadı", dupfile: "Dosyada tekrar eden satır" };
+      const kpi = [["", "Tümü", items.length], ["ok", "Yeni", ok.filter(i => !i.update).length], ["upd", "Güncellenecek", ok.filter(i => i.update).length], ["warn", "Uyarılı", ok.filter(i => i.warn.length).length], ["bad", "Aktarılmayacak", items.length - ok.length]].filter(k => k[2] || !k[0]);
+      const st = i => i.status !== "ok" ? "bad" : (i.warn.length ? "warn" : (i.update ? "upd" : "ok"));
+      const ov = hwDialog("📥 Deneme aktarımı — önizleme ve denetim", `
+        <div class="ls-kpis">${kpi.map(([k, l, n]) => `<button type="button" class="chip-btn imp-f ${!k ? "hw-tab-on" : ""}" data-k="${k}" onclick="impFilter('${k}')">${l} ${n}</button>`).join("")}</div>
+        <small style="color:var(--muted); display:block; margin:4px 0 6px;">Hiçbir şey henüz kaydedilmedi. Netler kademeye göre hesaplandı (LGS/Ortaokul: 3 yanlış 1 doğruyu, TYT/AYT: 4 yanlış 1 doğruyu götürür). İstemediğiniz satırların işaretini kaldırın; onayladığınızda önce bu cihaza yedek alınır.</small>
+        <div class="table-wrap" style="max-height:50vh; overflow:auto;"><table class="ls-table imp-table"><thead><tr><th><input type="checkbox" checked onchange="impToggleAll(this.checked)" aria-label="Tümünü seç" /></th><th>#</th><th>Öğrenci</th><th>Deneme</th><th>Tür</th><th>Net</th><th>Ders netleri</th><th>Denetim</th></tr></thead><tbody>
           ${items.map(i => i.status === "ok"
-            ? `<tr><td><b>${escapeHtml(i.stu.name)}</b> <small>${escapeHtml(i.stu.branch || "")}</small></td><td>${escapeHtml(i.payload.name)}<br><small>${escapeHtml(i.payload.date)}</small></td><td>${escapeHtml(i.payload.examType)}</td><td><b>${i.payload.net.toFixed(2)}</b></td>
+            ? `<tr data-st="${st(i)}"><td><input type="checkbox" class="imp-chk" data-i="${i.idx}" checked onchange="impCount()" /></td><td>${i.idx + 2}</td><td><b>${escapeHtml(i.stu.name)}</b> <small>${escapeHtml(i.stu.branch || "")}</small></td><td>${escapeHtml(i.payload.name)}<br><small>${escapeHtml(i.payload.date)}</small></td><td>${escapeHtml(i.payload.examType)}</td><td><b>${i.payload.net.toFixed(2)}</b></td>
                 <td style="font-size:0.74rem;">${Object.entries(i.payload.subjects).map(([k, v]) => `${escapeHtml(k.replace(/^(TYT|AYT) /, ""))} ${Number(v.net).toFixed(1)}`).join(" • ")}</td>
-                <td>${i.warn.length ? `<span class="ls-no" title="${escapeHtml(i.warn.join("; "))}">⚠️ düzeltildi</span>` : `<span class="ls-ok">✔</span>`}</td></tr>`
-            : `<tr style="opacity:.6;"><td>${escapeHtml(i.nm || i.no)}</td><td colspan="4"></td><td><span class="ls-no">${lab[i.status]}</span></td></tr>`).join("")}
+                <td class="imp-notes">${[...i.notes.map(n => `<div>↻ ${escapeHtml(n)}</div>`), ...i.warn.map(w => `<div class="imp-warn">⚠️ ${escapeHtml(w)}</div>`)].join("") || `<span class="ls-ok">✔</span>`}</td></tr>`
+            : `<tr data-st="bad" class="imp-err"><td><input type="checkbox" disabled /></td><td>${i.idx + 2}</td><td>${escapeHtml(i.nm || i.no)}</td><td colspan="4"></td><td><span class="ls-no">✘ ${lab[i.status]}${i.dupOf ? ` (${i.dupOf}. satır ile aynı)` : ""}</span></td></tr>`).join("")}
         </tbody></table></div>
-        <div class="row-actions"><button type="button" class="primary" onclick="commitExamImport()" ${ok.length ? "" : "disabled"}><img class="si" src="img/si-onay.webp?v=2" alt="" /> ${ok.length} denemeyi aktar</button><button type="button" onclick="closeHwDialog()">Vazgeç</button></div>`);
-      ov.querySelector(".hw-dlg").style.maxWidth = "980px";
+        <div class="row-actions">
+          <button type="button" id="impGoBtn" class="primary" onclick="commitExamImport()"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Onayla ve <span>0</span> denemeyi aktar</button>
+          <button type="button" class="chip-btn" onclick="impDownloadBackup('exam')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Mevcut kayıtları yedekle (.json)</button>
+          ${items.length - ok.length || ok.some(i => i.warn.length) ? `<button type="button" class="chip-btn" onclick="impExamReport()">Hata/uyarı raporu (.csv)</button>` : ""}
+          <button type="button" onclick="closeHwDialog()">Vazgeç</button>
+        </div>`);
+      ov.querySelector(".hw-dlg").style.maxWidth = "1040px";
+      examImportPending.src = examImportSrc || "Excel";
+      impCount();
+    }
+    function impExamReport() {
+      const lab = { nomatch: "Öğrenci bulunamadı", noauth: "Yetki yok", nocols: "Ders sütunu yok", baddate: "Tarih okunamadı", dupfile: "Tekrar eden satır" };
+      impErrorReport((examImportPending || []).filter(i => i.status !== "ok" || i.warn.length).map(i => [i.idx + 2, i.stu?.name || i.nm || i.no, i.status === "ok" ? "Uyarılı" : "Aktarılmadı", i.status === "ok" ? i.warn.join(" | ") : lab[i.status]]), `Deneme_Aktarim_Denetim_${todayStr(0)}`);
     }
 
     async function commitExamImport() {
-      const ok = (examImportPending || []).filter(i => i.status === "ok");
+      const pick = new Set([...document.querySelectorAll("#hwDialog .imp-chk:checked")].map(c => Number(c.dataset.i)));
+      const all = examImportPending || [];
+      const ok = all.filter(i => i.status === "ok" && pick.has(i.idx));
       if (!ok.length) return;
-      const touched = [];
+      impBackup("exam");
+      const touched = []; let upd = 0;
       ok.forEach((i, n) => {
         const exObj = { id: "ex_xl_" + Date.now() + "_" + n, ...i.payload };
         const dupIdx = state.exams.findIndex(x => x.username === exObj.username && x.name === exObj.name && x.date === exObj.date && (x.examType || "LGS") === exObj.examType);
-        if (dupIdx >= 0) { exObj.id = state.exams[dupIdx].id; state.exams[dupIdx] = exObj; } else state.exams.push(exObj);
+        if (dupIdx >= 0) { exObj.id = state.exams[dupIdx].id; state.exams[dupIdx] = exObj; upd++; } else state.exams.push(exObj);
         touched.push(exObj);
       });
       saveState();
@@ -435,6 +429,7 @@
       showNotice(`📥 ${touched.length} deneme aktarılıyor…`);
       let queued = 0;
       for (const ex of touched) { try { if (!(await upsertExamToCloud(ex))) queued++; } catch (e) { queued++; console.error("exam import", e); } }
+      impLog({ kind: "exam", src: all.src || "Excel", added: touched.length - upd, updated: upd, skipped: all.length - touched.length });
       examImportPending = null;
       renderDashboard();
       showNotice(queued ? `⚠️ ${touched.length - queued} deneme buluta yazıldı; ${queued} kayıt bağlantı sorunu nedeniyle sırada bekliyor (bağlantı gelince otomatik gönderilecek).` : `✅ ${touched.length} deneme kaydı aktarıldı.`);
