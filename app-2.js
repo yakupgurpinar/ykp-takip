@@ -1,3 +1,42 @@
+    function openStudentInfoEditor(id) {
+      if (!currentUser?.superAdmin) return alert("Öğrenci bilgilerini yalnızca Süper Admin güncelleyebilir.");
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("studentInfoEditor")?.remove();
+      const box = document.createElement("div");
+      box.id = "studentInfoEditor";
+      box.className = "modal-backdrop";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", "Öğrenci bilgisi düzenle");
+      const trk = inferStudentTrack(s);
+      box.innerHTML = `<div class="modal-card" style="max-width:640px;">
+        <div class="section-head" style="margin-bottom:6px;"><h3 style="margin:0;">✏️ Öğrenci Bilgisi — ${escapeHtml(s.name)}</h3>
+          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()" aria-label="Kapat">✕</button></div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Kullanıcı adı: <b>${escapeHtml(s.username || "-")}</b>${authState.active ? ` • ${s.hasAuth ? "🔒 Hesap aktif" : "Hesap açılmamış"}` : ""}</div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+          <div><label for="sieName">Ad Soyad</label><input id="sieName" value="${escapeHtml(s.name)}" maxlength="80" /></div>
+          <div><label for="sieNo">Öğrenci No</label><input id="sieNo" value="${escapeHtml(s.studentNo || "")}" inputmode="numeric" maxlength="12" /></div>
+          <div><label for="sieBranch">Sınıf / Şube</label><select id="sieBranch" onchange="document.getElementById('sieNewBranchWrap').classList.toggle('hidden', this.value !== '${NEW_BRANCH}'); sieRefreshSummary('${escapeHtml(s.id)}');">${branchOptionsHtml(s.branch)}</select></div>
+          <div id="sieNewBranchWrap" class="hidden"><label for="sieNewBranch">Yeni şube adı</label><input id="sieNewBranch" placeholder="Örn: 8-C" maxlength="30" oninput="sieRefreshSummary('${escapeHtml(s.id)}')" /></div>
+          <div><label for="sieGrade">Sınıf düzeyi</label><select id="sieGrade" onchange="const t = trackForGrade(this.value); const ts = document.getElementById('sieTrack'); if (t && ts) ts.value = t; document.getElementById('sieFieldWrap').classList.toggle('hidden', ts.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${gradeOptionsHtml(studentGrade(s))}</select></div>
+          <div><label for="sieTrack">Kademe</label><select id="sieTrack" onchange="document.getElementById('sieFieldWrap').classList.toggle('hidden', this.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${trackOptionsHtml(trk)}</select></div>
+          <div id="sieFieldWrap" class="${trk === "YKS" ? "" : "hidden"}"><label for="sieField">YKS Alanı</label><select id="sieField" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${[["SAY", "Sayısal"], ["EA", "Eşit Ağırlık"], ["SOZ", "Sözel"]].map(([f, l]) => `<option value="${f}" ${inferStudentFieldType(s) === f ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div><label for="sieMentor">Mentör (rehber) öğretmen</label><select id="sieMentor" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${mentorOptionsHtml(s.mentorUsername)}</select></div>
+        </div>
+        <div id="sieSummary" class="sie-summary"></div>
+        <small style="color:var(--muted); display:block; margin-top:6px;">Sınıf değişince öğrenci yeni sınıfın ödevlerini görür ve yeni sınıfın ders öğretmenlerine bağlanır; eski ödev geçmişi ve tüm kayıtları korunur. Mentör değişince öğrenciyi yeni mentör takip eder. Öğrenci numarası değişirse öğrenci ve veli yeni numarayla giriş yapar; şifre değişmez.</small>
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
+          ${canTeacherEditStudent(s) ? `<button type="button" class="chip-btn" onclick="resetStudentPassword('${escapeHtml(s.id)}')">🔑 ${authState.active && !s.hasAuth ? "Hesap aç" : "Şifre sıfırla"}</button>` : ""}
+          <button type="button" class="chip-btn" onclick="openStudentWeeklyReport('${escapeHtml(s.id)}')">📄 Rapor</button>
+          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()">Vazgeç</button>
+        </div>
+      </div>`;
+      box.addEventListener("click", e => { if (e.target === box) box.remove(); });
+      document.body.appendChild(box);
+      sieRefreshSummary(s.id);
+    }
+
     function sieReadForm() {
       const v = k => (document.getElementById(k)?.value || "").trim();
       const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
@@ -4030,7 +4069,16 @@
     function renderMorningBrief() {
       const el = document.getElementById("morningBrief");
       if (!el) return;
-      if (currentUser?.role !== "teacher") { el.classList.add("hidden"); el.innerHTML = ""; return; }
+      el.classList.add("hidden");
+      let btn = document.getElementById("briefBtn");
+      if (currentUser?.role !== "teacher") { el.innerHTML = ""; btn?.remove(); document.getElementById("briefPop")?.remove(); return; }
+      if (!btn) {
+        btn = document.createElement("button"); btn.type = "button"; btn.id = "briefBtn"; btn.className = "hdr-icon-btn brief-btn";
+        btn.title = "Bugün yapılacaklar"; btn.setAttribute("aria-label", "Bugün yapılacaklar"); btn.setAttribute("aria-haspopup", "dialog");
+        btn.onclick = ev => { ev.stopPropagation(); toggleBriefPop(); };
+        const anchor = document.getElementById("quickSearchBtn") || document.getElementById("profileBtn");
+        if (anchor?.parentNode) anchor.parentNode.insertBefore(btn, anchor);
+      }
       const tomorrow = todayStr(1);
       const pend = pendingChecks();
       const photos = pendingPhotoChecks();
@@ -4039,7 +4087,9 @@
       let risky = [];
       try { risky = state.students.filter(s => typeof computeStudentRiskProfile === "function" && (saFull() || lowerU(s.mentorUsername) === lowerU(currentUser.username) || myTeachBranches().includes(s.branch))).map(s => ({ s, r: computeStudentRiskProfile(s) })).filter(x => x.r.score >= 25).sort((a, b) => b.r.score - a.r.score); } catch (_) {}
       const item = (ic, n, t, fn, cls) => `<button type="button" class="mb-item ${n ? cls : "mb-ok"}" onclick="${fn}"><span class="mb-ic">${ic}</span><b>${n}</b><span>${t}</span></button>`;
-      el.classList.remove("hidden");
+      const badgeN = pend.length + photos.length + due.length + unread + risky.length;
+      btn.innerHTML = `<img src="img/si-bildirim.webp?v=2" alt="" />${badgeN ? `<i class="brief-badge">${badgeN > 99 ? "99+" : badgeN}</i>` : ""}`;
+      btn.classList.toggle("has", badgeN > 0);
       el.innerHTML = `<div class="mb-head"><b>☀️ Bugün</b><small>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}</small></div>
         <div class="mb-grid">
           ${item(si("onay", "si-lg"), pend.length, "kontrol bekleyen ödev kaydı", "kcState.view='book'; bcState.range='14'; switchSectionTab('konu')", "mb-blue")}
@@ -4048,6 +4098,21 @@
           ${item(si("mesaj", "si-lg"), unread, "okunmamış mesaj", "switchSectionTab('comm')", "mb-green")}
           ${item(si("uyari", "si-lg"), risky.length, "riskli öğrenci", "switchSectionTab('guidance')", "mb-red")}
         </div>`;
+      const pop = document.getElementById("briefPop"); if (pop) pop.innerHTML = el.innerHTML;
+    }
+    function toggleBriefPop() {
+      const old = document.getElementById("briefPop"); if (old) return old.remove();
+      closeProfileMenu?.();
+      renderMorningBrief();
+      const btn = document.getElementById("briefBtn"); if (!btn) return;
+      const pop = document.createElement("div"); pop.id = "briefPop"; pop.className = "brief-pop morning-brief"; pop.setAttribute("role", "dialog");
+      pop.innerHTML = document.getElementById("morningBrief").innerHTML;
+      document.body.appendChild(pop);
+      const r = btn.getBoundingClientRect();
+      pop.style.top = (r.bottom + window.scrollY + 10) + "px";
+      pop.style.right = Math.max(8, document.documentElement.clientWidth - r.right - 4) + "px";
+      pop.addEventListener("click", e => { if (e.target.closest(".mb-item")) setTimeout(() => pop.remove(), 0); });
+      setTimeout(() => document.addEventListener("click", function off(e) { if (!pop.contains(e.target) && e.target !== btn) { pop.remove(); document.removeEventListener("click", off); } }), 0);
     }
 
     // ---------- 📷 Hızlı fotoğraf kontrolü ----------

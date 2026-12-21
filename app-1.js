@@ -2464,25 +2464,44 @@
     }
 
     function buildStudentWeeklyReportHtml(stu) {
+      const N = Math.max(1, Math.min(180, Number(state.srDays) || 7));
+      const M = Math.max(1, Math.min(20, Number(state.srExams) || 3));
       const track = inferStudentTrack(stu);
       const goal = getStudentDailyTarget(stu);
-      const days = [...Array(7)].map((_, i) => todayStr(-6 + i));
+      const today = todayStr(0);
+      const days = [...Array(N)].map((_, i) => todayStr(-(N - 1) + i));
+      const start = days[0];
       const mine = l => l.studentId === stu.id || l.username === stu.username;
-      const logs = state.logs.filter(l => mine(l) && l.date >= days[0] && l.date <= days[6]);
+      const logs = state.logs.filter(l => mine(l) && l.date >= start && l.date <= today);
       const subjects = getDailySubjectsForTrack(track).slice();
       logs.forEach(l => Object.keys(l.counts || {}).forEach(k => { if (!subjects.includes(k) && Number(l.counts[k]) > 0) subjects.push(k); }));
-      const cell = (d, s) => logs.filter(l => l.date === d).reduce((a, l) => a + (Number(l.counts?.[s]) || 0), 0);
-      const grid = subjects.map(s => days.map(d => cell(d, s)));
-      const dayTot = days.map((_, i) => grid.reduce((a, r) => a + r[i], 0));
-      const total = dayTot.reduce((a, b) => a + b, 0);
-      const goalDays = dayTot.filter(x => x >= goal).length;
-      const activeDays = dayTot.filter(x => x > 0).length;
+      const dayVal = (d, s) => logs.filter(l => l.date === d).reduce((a, l) => a + (Number(l.counts?.[s]) || 0), 0);
+      const dayTotAll = days.map(d => subjects.reduce((a, s) => a + dayVal(d, s), 0));
+      const total = dayTotAll.reduce((a, b) => a + b, 0);
+      const goalDays = dayTotAll.filter(x => x >= goal).length;
+      const activeDays = dayTotAll.filter(x => x > 0).length;
+      const openDay = typeof logActiveDate === "function" ? logActiveDate() : today;
+      const missingDays = days.filter((d, i) => d < openDay && !dayTotAll[i]);
+      const fmt = d => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+      const fmtS = d => d ? `${String(d).slice(8, 10)}.${String(d).slice(5, 7)}` : "—";
+
+      // sütunlar: 14 güne kadar gün gün, sonrası haftalık
+      const cols = [];
+      if (N <= 14) days.forEach(d => cols.push({ from: d, to: d, label: (() => { const dt = new Date(d + "T12:00:00"); return `${SR_DAYS[dt.getDay()]}<br><small>${d.slice(8)}.${d.slice(5, 7)}</small>`; })(), n: 1 }));
+      else { for (let e = N - 1; e >= 0; e -= 7) { const s0 = Math.max(0, e - 6); cols.unshift({ from: days[s0], to: days[e], label: `${fmtS(days[s0])}<br><small>–${fmtS(days[e])}</small>`, n: e - s0 + 1 }); } }
+      const cellV = (c, s) => days.filter(d => d >= c.from && d <= c.to).reduce((a, d) => a + dayVal(d, s), 0);
+      const grid = subjects.map(s => cols.map(c => cellV(c, s)));
+      const colTot = cols.map((_, i) => grid.reduce((a, r) => a + r[i], 0));
       const maxCell = Math.max(1, ...grid.flat());
       const heat = v => v ? `background:rgba(37,99,235,${(0.12 + 0.6 * v / maxCell).toFixed(2)}); color:${v / maxCell > 0.55 ? "#fff" : "#0f172a"}; font-weight:700;` : "color:#cbd5e1;";
-      const dlabel = d => { const dt = new Date(d + "T12:00:00"); return `${SR_DAYS[dt.getDay()]}<br><small>${d.slice(8)}.${d.slice(5, 7)}</small>`; };
 
+      // ödevler
       const hw = srOpenHomeworks(stu);
       const lateN = hw.rows.filter(r => r.late > 0).length;
+      const inWin = h => (h.due_date && h.due_date >= start && h.due_date <= today) || (String(h.created_at || "").slice(0, 10) >= start);
+      const winHws = (state.bookHomeworks || []).filter(h => inAudience(stu, h) && inWin(h));
+      const doneN = winHws.filter(h => hwStatusRow(h, stu.username)?.teacher_status === "complete").length;
+      const declaredN = winHws.filter(h => { const r = hwStatusRow(h, stu.username); return r?.done && !r.teacher_status; }).length;
       const hwStatusChip = r => {
         if (r.t === "missing") return `<span class="sr-chip sr-red">✘ Yapmadı</span>`;
         if (r.t === "partial") return `<span class="sr-chip sr-amber">½ Eksik</span>`;
@@ -2493,98 +2512,130 @@
       };
       const hwRows = hw.rows.map((r, i) => `<tr class="${r.late || r.t === "missing" ? "sr-row-hot" : ""}">
           <td class="sr-num">${i + 1}</td>
-          <td><b>${escapeHtml(r.h.subject)}</b></td>
+          <td><b>${escapeHtml(r.h.subject)}</b>${r.h.student_username ? `<div class="sr-sub">⭐ kişiye özel</div>` : ""}</td>
           <td>${escapeHtml(r.book?.title || "—")}${r.h.unit ? `<div class="sr-sub">${escapeHtml(r.h.unit)}</div>` : ""}</td>
           <td>${escapeHtml(r.h.title || "")}${r.st?.teacher_note ? `<div class="sr-sub">“${escapeHtml(r.st.teacher_note)}”</div>` : ""}</td>
-          <td style="white-space:nowrap;">${r.h.due_date ? escapeHtml(r.h.due_date.slice(8) + "." + r.h.due_date.slice(5, 7) + "." + r.h.due_date.slice(0, 4)) : "—"}</td>
+          <td style="white-space:nowrap;">${r.h.created_at ? escapeHtml(fmt(String(r.h.created_at).slice(0, 10))) : "—"}</td>
+          <td style="white-space:nowrap;">${r.h.due_date ? escapeHtml(fmt(r.h.due_date)) : "—"}</td>
           <td>${hwStatusChip(r)}</td>
-          <td style="text-align:center;">${r.done ? "✔" : "—"}</td>
-          <td style="text-align:center;">${r.st?.parent_checked ? "✔" : "—"}</td>
         </tr>`).join("");
 
-      // günlük çubuk grafik
-      const maxD = Math.max(goal, ...dayTot, 1);
-      const W = 640, H = 150, bw = 54, gap = (W - 40 - 7 * bw) / 6;
-      const gy = 120 - Math.round(goal / maxD * 95);
-      const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Günlük soru sayısı">
-        ${dayTot.map((v, i) => { const h = Math.round(v / maxD * 95); const x = 20 + i * (bw + gap); const ok = v >= goal; return `<rect x="${x}" y="${120 - h}" width="${bw}" height="${Math.max(h, 1)}" rx="7" fill="${ok ? "#16a34a" : (v ? "#3b82f6" : "#e2e8f0")}"/><text x="${x + bw / 2}" y="${114 - h}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${v}</text><text x="${x + bw / 2}" y="138" text-anchor="middle" font-size="11" fill="#64748b">${SR_DAYS[new Date(days[i] + "T12:00:00").getDay()]} ${days[i].slice(8)}</text>`; }).join("")}
-        <line x1="12" x2="${W - 12}" y1="${gy}" y2="${gy}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
-        <text x="${W - 14}" y="${gy - 4}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">Hedef ${goal}</text>
-      </svg>`;
+      // ders öğretmeni notları
+      const notes = (state.homeworkStatus || []).filter(x => x.student_username === stu.username && String(x.teacher_note || "").trim() && (!x.checked_at || String(x.checked_at).slice(0, 10) >= start))
+        .map(x => ({ x, h: (state.bookHomeworks || []).find(h => h.id === x.homework_id) })).filter(o => o.h)
+        .sort((a, b) => String(b.x.checked_at || "").localeCompare(String(a.x.checked_at || "")));
+      const notesBySub = {};
+      notes.forEach(o => (notesBySub[o.h.subject] = notesBySub[o.h.subject] || []).push(o));
 
-      const exams = studentExamsSorted(stu).slice(0, 3);
-      const weak = computeTopicWeakness(stu).slice(0, 3);
+      // mentör
+      const mentor = stu.mentorUsername ? (typeof teacherName === "function" ? teacherName(stu.mentorUsername) : stu.mentorUsername) : "";
+      const exams = studentExamsSorted(stu).slice(0, M);
+      const weak = computeTopicWeakness(stu).slice(0, 5);
       const kpi = (v, l, cls = "") => `<div class="sr-kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
-      const fmt = d => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+
+      // grafik
+      const maxD = Math.max(goal * (cols[0]?.n || 1), ...colTot, 1);
+      const W = 640, H = 150, nC = cols.length, bw = Math.max(8, Math.min(54, (W - 40) / nC - 6)), gap = nC > 1 ? (W - 40 - nC * bw) / (nC - 1) : 0;
+      const gGoal = goal * (cols[cols.length - 1]?.n || 1), gy = 120 - Math.round(gGoal / maxD * 95);
+      const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Soru sayısı">
+        ${colTot.map((v, i) => { const h = Math.round(v / maxD * 95); const x = 20 + i * (bw + gap); const ok = v >= goal * cols[i].n; return `<rect x="${x}" y="${120 - h}" width="${bw}" height="${Math.max(h, 1)}" rx="${Math.min(7, bw / 3)}" fill="${ok ? "#16a34a" : (v ? "#3b82f6" : "#e2e8f0")}"/>${nC <= 16 ? `<text x="${x + bw / 2}" y="${115 - h}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${v || ""}</text><text x="${x + bw / 2}" y="138" text-anchor="middle" font-size="9" fill="#64748b">${N <= 14 ? fmtS(cols[i].from) : fmtS(cols[i].from)}</text>` : ""}`; }).join("")}
+        <line x1="12" x2="${W - 12}" y1="${gy}" y2="${gy}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="${W - 14}" y="${gy - 4}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">Hedef ${gGoal}</text>
+      </svg>`;
+      let n = 0; const sec = t => `<h2><span class="sr-badge">${++n}</span> ${t}</h2>`;
 
       return `
         <div class="sr-head">
           <div class="sr-head-l">
             <img class="sr-emblem" src="img/emblem-128.webp" width="46" height="46" alt="" />
             <div>
-              <div class="sr-eyebrow">Haftalık Öğrenci Raporu</div>
+              <div class="sr-eyebrow">Öğrenci Raporu • Son ${N} gün</div>
               <h1>${escapeHtml(stu.name)}</h1>
-              <div class="sr-meta">No: ${escapeHtml(stu.studentNo || "-")} • ${escapeHtml(stu.branch || "-")} • ${escapeHtml(track)}${track === "YKS" ? " / " + escapeHtml(inferStudentFieldType(stu)) : ""}</div>
+              <div class="sr-meta">No: ${escapeHtml(stu.studentNo || "-")} • ${escapeHtml(stu.branch || "-")} • ${escapeHtml(track)}${track === "YKS" ? " / " + escapeHtml(inferStudentFieldType(stu)) : ""}${mentor ? ` • Mentör: ${escapeHtml(mentor)}` : ""}</div>
             </div>
           </div>
           <div class="sr-head-r">
-            <div>${fmt(days[0])} – ${fmt(days[6])}</div>
+            <div>${fmt(start)} – ${fmt(today)}</div>
             <small>Hazırlayan: ${escapeHtml(currentUser?.name || "")}<br>${escapeHtml(nowTrTimestamp())}</small>
           </div>
         </div>
 
-        <div class="sr-kpis">
+        <section class="sr-section sr-mentor">
+          <h2>🧭 Mentör Öğretmen Notu${mentor ? ` <small>— ${escapeHtml(mentor)}</small>` : ""}</h2>
+          ${stu.specialNote ? `<div class="sr-mentor-note">${escapeHtml(stu.specialNote)}</div>` : `<div class="sr-sub">Mentör notu girilmemiş.</div>`}
+          ${stu.actionTask ? `<div class="sr-mentor-task"><b>Bu haftanın görevi:</b> ${escapeHtml(stu.actionTask)}${stu.actionDueDate ? ` <span class="sr-sub">(son: ${escapeHtml(fmt(String(stu.actionDueDate).slice(0, 10)))})</span>` : ""} ${stu.actionCompleted ? `<span class="sr-chip sr-blue">✔ tamamlandı</span>` : `<span class="sr-chip sr-amber">devam ediyor</span>`}</div>` : ""}
+        </section>
+
+        <div class="sr-kpis sr-kpis6">
+          ${kpi(doneN, `tamamlanan ödev (${N} gün)`, doneN ? "sr-kpi-green" : "")}
           ${kpi(hw.rows.length, "tamamlanmamış ödev", hw.rows.length ? "sr-kpi-red" : "sr-kpi-green")}
-          ${kpi(lateN, "teslim tarihi geçmiş", lateN ? "sr-kpi-red" : "")}
-          ${kpi(total, "toplam soru (7 gün)")}
-          ${kpi(Math.round(total / 7), "günlük ortalama")}
-          ${kpi(`${goalDays}/7`, `hedef (${goal}) tutan gün`, goalDays >= 5 ? "sr-kpi-green" : "")}
+          ${kpi(missingDays.length, "soru girilmeyen gün", missingDays.length ? "sr-kpi-red" : "sr-kpi-green")}
+          ${kpi(total, `toplam soru (${N} gün)`)}
+          ${kpi(Math.round(total / N), "günlük ortalama")}
+          ${kpi(`${goalDays}/${N}`, `hedef (${goal}) tutan gün`, goalDays >= N * 0.7 ? "sr-kpi-green" : "")}
         </div>
 
         <section class="sr-section sr-priority">
-          <h2><span class="sr-badge">1</span> Öncelikli: Tamamlanmamış Ödevler</h2>
+          ${sec("Tamamlanmamış Ödevler")}
           ${hw.rows.length ? `<table class="sr-table">
-            <thead><tr><th>#</th><th>Ders</th><th>Kitap / Ünite</th><th>Ödev</th><th>Teslim</th><th>Durum</th><th>Öğrenci<br>“yaptım”</th><th>Veli<br>kontrol</th></tr></thead>
+            <thead><tr><th>#</th><th>Ders</th><th>Kitap / Ünite</th><th>Ödev</th><th>Veriliş</th><th>Son gün</th><th>Durum</th></tr></thead>
             <tbody>${hwRows}</tbody></table>
-            <div class="sr-foot">Toplam ${hw.total} ödevden ${hw.total - hw.rows.length} tanesi tamamlandı ya da öğretmen kontrolünü bekliyor. Liste öncelik sırasına göredir: yapılmayan ve geciken ödevler üstte.</div>`
-          : `<div class="sr-ok">✔ Tamamlanmamış ödev yok${hw.total ? ` (${hw.total} ödevin tamamı yapıldı)` : ""}.</div>`}
+            <div class="sr-foot">${lateN ? `${lateN} ödevin teslim tarihi geçti. ` : ""}Son ${N} günde ${winHws.length} ödev verildi: <b>${doneN}</b> tamamlandı${declaredN ? `, ${declaredN} tanesi öğrenci "yaptım" dedi ve öğretmen kontrolünü bekliyor` : ""}.</div>`
+          : `<div class="sr-ok">✔ Tamamlanmamış ödev yok${winHws.length ? ` — son ${N} günde verilen ${winHws.length} ödevin ${doneN} tanesi öğretmen onaylı tamamlandı` : ""}.</div>`}
         </section>
 
         <section class="sr-section">
-          <h2><span class="sr-badge">2</span> Son 7 Günlük Soru Çizelgesi</h2>
+          ${sec(`Soru Girilmeyen Günler (${missingDays.length}/${N})`)}
+          ${missingDays.length ? `<div class="sr-days">${missingDays.map(d => { const dt = new Date(d + "T12:00:00"); return `<span class="sr-chip sr-red">${SR_DAYS[dt.getDay()]} ${fmtS(d)}</span>`; }).join(" ")}</div>` : `<div class="sr-ok">✔ Son ${N} günün tamamında soru kaydı girildi.</div>`}
+        </section>
+
+        <section class="sr-section">
+          ${sec(`Son ${N} Günlük Soru Çizelgesi${N > 14 ? " (haftalık)" : ""}`)}
           <table class="sr-table sr-grid">
-            <thead><tr><th>Ders</th>${days.map(d => `<th>${dlabel(d)}</th>`).join("")}<th>Toplam</th></tr></thead>
+            <thead><tr><th>Ders</th>${cols.map(c => `<th>${c.label}</th>`).join("")}<th>Toplam</th></tr></thead>
             <tbody>
               ${subjects.map((s, si) => `<tr><td><b>${escapeHtml(s)}</b></td>${grid[si].map(v => `<td style="${heat(v)}">${v || "·"}</td>`).join("")}<td class="sr-tot">${grid[si].reduce((a, b) => a + b, 0)}</td></tr>`).join("")}
             </tbody>
-            <tfoot><tr><td>Günlük toplam</td>${dayTot.map(v => `<td class="${v >= goal ? "sr-hit" : (v ? "" : "sr-zero")}">${v}${v >= goal ? " ✔" : ""}</td>`).join("")}<td class="sr-tot">${total}</td></tr></tfoot>
+            <tfoot><tr><td>Toplam</td>${colTot.map((v, i) => `<td class="${v >= goal * cols[i].n ? "sr-hit" : (v ? "" : "sr-zero")}">${v}</td>`).join("")}<td class="sr-tot">${total}</td></tr></tfoot>
           </table>
           <div class="sr-chart">${chart}</div>
-          <div class="sr-foot">${activeDays}/7 gün kayıt girildi. Yeşil sütunlar günlük hedefin (${goal} soru) tutturulduğu günlerdir.</div>
+          <div class="sr-foot">${activeDays}/${N} gün kayıt girildi. Yeşil sütunlar hedefin tutturulduğu ${N > 14 ? "haftalardır" : "günlerdir"}.</div>
         </section>
 
         <section class="sr-section">
-          <h2><span class="sr-badge">3</span> Ödev Karnesi</h2>
-          ${hwReportCardHtml(stu, { print: true, noTitle: true })}
+          ${sec("Ders Öğretmenlerinin Notları")}
+          ${notes.length ? Object.entries(notesBySub).map(([sub, list]) => `<div class="sr-tnote"><b>${escapeHtml(sub)}</b>${list.slice(0, 8).map(o => `<div class="sr-tnote-row"><span class="sr-sub">${o.x.checked_at ? fmtS(String(o.x.checked_at).slice(0, 10)) : ""} • ${escapeHtml(o.h.title || "")}${o.x.checked_by ? " • " + escapeHtml(o.x.checked_by) : ""}</span><div>“${escapeHtml(o.x.teacher_note)}”</div></div>`).join("")}</div>`).join("") : `<div class="sr-sub">Bu dönemde ders öğretmenlerinin ödev notu yok.</div>`}
         </section>
 
         <div class="sr-two">
           <section class="sr-section">
-            <h2><span class="sr-badge">4</span> Son Denemeler</h2>
-            ${exams.length ? `<table class="sr-table"><thead><tr><th>Tarih</th><th>Deneme</th><th>Net</th></tr></thead><tbody>${exams.map(e => `<tr><td>${escapeHtml(e.date || "")}</td><td>${escapeHtml(e.name || "")}</td><td><b>${Number(e.net || 0).toFixed(2)}</b></td></tr>`).join("")}</tbody></table>` : `<div class="sr-sub">Deneme kaydı yok.</div>`}
+            ${sec(`Son ${M} Deneme`)}
+            ${exams.length ? `<table class="sr-table"><thead><tr><th>Tarih</th><th>Deneme</th><th>Tür</th><th>Net</th><th>Değişim</th></tr></thead><tbody>${exams.map((e, i) => { const prev = exams.slice(i + 1).find(x => (x.examType || "") === (e.examType || "")); const d = prev ? Number(e.net) - Number(prev.net) : null; return `<tr><td>${escapeHtml(e.date || "")}</td><td>${escapeHtml(e.name || "")}</td><td>${escapeHtml(e.examType || track)}</td><td><b>${Number(e.net || 0).toFixed(2)}</b></td><td>${d === null ? "—" : `<span style="color:${d >= 0 ? "#15803d" : "#b91c1c"}; font-weight:700;">${d >= 0 ? "+" : ""}${d.toFixed(2)}</span>`}</td></tr>`; }).join("")}</tbody></table>` : `<div class="sr-sub">Kayıtlı deneme yok.</div>`}
           </section>
           <section class="sr-section">
-            <h2><span class="sr-badge">5</span> Öncelikli Konu Eksikleri</h2>
+            ${sec("Öncelikli Konu Eksikleri")}
             ${weak.length ? `<ol class="sr-list">${weak.map(w => `<li><b>${escapeHtml(w.topic)}</b> <span class="sr-sub">(${escapeHtml(w.subject)}) — ${w.wrong} yanlış</span></li>`).join("")}</ol>` : `<div class="sr-sub">Yanlış defterine konu eklenmemiş.</div>`}
           </section>
         </div>
 
         <section class="sr-section">
-          <h2>Notlar</h2>
-          ${stu.specialNote ? `<div style="margin-bottom:6px;">${escapeHtml(stu.specialNote)}</div>` : ""}
+          ${sec("Ödev Karnesi")}
+          ${hwReportCardHtml(stu, { print: true, noTitle: true })}
+        </section>
+
+        <section class="sr-section">
+          <h2>Görüşme Notları</h2>
           <div class="sr-notes"></div>
         </section>
-        <div class="report-sign"><div>Öğretmen / Yönetici</div><div>Veli</div></div>`;
+        <div class="report-sign"><div>Mentör / Öğretmen</div><div>Veli</div></div>`;
+    }
+    function srRerender() {
+      const n = document.getElementById("srDaysSel"), m = document.getElementById("srExamsSel");
+      if (n) state.srDays = Math.max(1, Math.min(180, Number(n.value) || 7));
+      if (m) state.srExams = Math.max(1, Math.min(20, Number(m.value) || 3));
+      saveState();
+      const ov = document.getElementById("reportOverlay"); const stu = state.students.find(s => s.id === window._srStuId);
+      const p = ov?.querySelector(".sr-page"); if (p && stu) p.innerHTML = buildStudentWeeklyReportHtml(stu);
     }
 
     function openStudentWeeklyReport(studentId) {
@@ -2596,10 +2647,16 @@
       ov.id = "reportOverlay";
       ov.className = "report-overlay";
       ov.setAttribute("role", "dialog");
-      ov.setAttribute("aria-label", "Haftalık öğrenci raporu");
+      ov.setAttribute("aria-label", "Öğrenci raporu");
+      window._srStuId = studentId;
+      const nd = Number(state.srDays) || 7, ne = Number(state.srExams) || 3;
       ov.innerHTML = `
-        <div class="report-toolbar">
-          <span style="color:#e2e8f0; font-size:12px; margin-right:auto; align-self:center;">PDF için yazdırma penceresinde “PDF olarak kaydet” seçin.</span>
+        <div class="report-toolbar sr-toolbar">
+          <div class="sr-ctl">
+            <label>Son <input id="srDaysSel" type="number" min="1" max="180" value="${nd}" onchange="srRerender()" /> gün</label>
+            <span class="sr-quick">${[7, 14, 30, 60, 90].map(d => `<button type="button" onclick="document.getElementById('srDaysSel').value=${d}; srRerender(); this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on')); this.classList.add('on')" class="${d === nd ? "on" : ""}">${d}</button>`).join("")}</span>
+            <label>Son <select id="srExamsSel" onchange="srRerender()">${[1, 3, 5, 10].map(d => `<option value="${d}" ${d === ne ? "selected" : ""}>${d}</option>`).join("")}</select> deneme</label>
+          </div>
           <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
@@ -3824,44 +3881,5 @@
         const { error } = await supaClient.from("branches").upsert({ name }, { onConflict: "name" });
         if (error) throw new Error("Şube eklenemedi: " + error.message);
       }
-    }
-
-    function openStudentInfoEditor(id) {
-      if (!currentUser?.superAdmin) return alert("Öğrenci bilgilerini yalnızca Süper Admin güncelleyebilir.");
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById("studentInfoEditor")?.remove();
-      const box = document.createElement("div");
-      box.id = "studentInfoEditor";
-      box.className = "modal-backdrop";
-      box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Öğrenci bilgisi düzenle");
-      const trk = inferStudentTrack(s);
-      box.innerHTML = `<div class="modal-card" style="max-width:640px;">
-        <div class="section-head" style="margin-bottom:6px;"><h3 style="margin:0;">✏️ Öğrenci Bilgisi — ${escapeHtml(s.name)}</h3>
-          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()" aria-label="Kapat">✕</button></div>
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Kullanıcı adı: <b>${escapeHtml(s.username || "-")}</b>${authState.active ? ` • ${s.hasAuth ? "🔒 Hesap aktif" : "Hesap açılmamış"}` : ""}</div>
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
-          <div><label for="sieName">Ad Soyad</label><input id="sieName" value="${escapeHtml(s.name)}" maxlength="80" /></div>
-          <div><label for="sieNo">Öğrenci No</label><input id="sieNo" value="${escapeHtml(s.studentNo || "")}" inputmode="numeric" maxlength="12" /></div>
-          <div><label for="sieBranch">Sınıf / Şube</label><select id="sieBranch" onchange="document.getElementById('sieNewBranchWrap').classList.toggle('hidden', this.value !== '${NEW_BRANCH}'); sieRefreshSummary('${escapeHtml(s.id)}');">${branchOptionsHtml(s.branch)}</select></div>
-          <div id="sieNewBranchWrap" class="hidden"><label for="sieNewBranch">Yeni şube adı</label><input id="sieNewBranch" placeholder="Örn: 8-C" maxlength="30" oninput="sieRefreshSummary('${escapeHtml(s.id)}')" /></div>
-          <div><label for="sieGrade">Sınıf düzeyi</label><select id="sieGrade" onchange="const t = trackForGrade(this.value); const ts = document.getElementById('sieTrack'); if (t && ts) ts.value = t; document.getElementById('sieFieldWrap').classList.toggle('hidden', ts.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${gradeOptionsHtml(studentGrade(s))}</select></div>
-          <div><label for="sieTrack">Kademe</label><select id="sieTrack" onchange="document.getElementById('sieFieldWrap').classList.toggle('hidden', this.value !== 'YKS'); sieRefreshSummary('${escapeHtml(s.id)}');">${trackOptionsHtml(trk)}</select></div>
-          <div id="sieFieldWrap" class="${trk === "YKS" ? "" : "hidden"}"><label for="sieField">YKS Alanı</label><select id="sieField" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${[["SAY", "Sayısal"], ["EA", "Eşit Ağırlık"], ["SOZ", "Sözel"]].map(([f, l]) => `<option value="${f}" ${inferStudentFieldType(s) === f ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-          <div><label for="sieMentor">Mentör (rehber) öğretmen</label><select id="sieMentor" onchange="sieRefreshSummary('${escapeHtml(s.id)}')">${mentorOptionsHtml(s.mentorUsername)}</select></div>
-        </div>
-        <div id="sieSummary" class="sie-summary"></div>
-        <small style="color:var(--muted); display:block; margin-top:6px;">Sınıf değişince öğrenci yeni sınıfın ödevlerini görür ve yeni sınıfın ders öğretmenlerine bağlanır; eski ödev geçmişi ve tüm kayıtları korunur. Mentör değişince öğrenciyi yeni mentör takip eder. Öğrenci numarası değişirse öğrenci ve veli yeni numarayla giriş yapar; şifre değişmez.</small>
-        <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
-          ${canTeacherEditStudent(s) ? `<button type="button" class="chip-btn" onclick="resetStudentPassword('${escapeHtml(s.id)}')">🔑 ${authState.active && !s.hasAuth ? "Hesap aç" : "Şifre sıfırla"}</button>` : ""}
-          <button type="button" class="chip-btn" onclick="openStudentWeeklyReport('${escapeHtml(s.id)}')">📄 Rapor</button>
-          <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()">Vazgeç</button>
-        </div>
-      </div>`;
-      box.addEventListener("click", e => { if (e.target === box) box.remove(); });
-      document.body.appendChild(box);
-      sieRefreshSummary(s.id);
     }
 
