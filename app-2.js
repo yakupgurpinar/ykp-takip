@@ -1,3 +1,29 @@
+    // =========================================================
+    // SÜPER ADMİN: ÖĞRENCİ BİLGİ GÜNCELLEME (tekli + toplu)
+    // =========================================================
+    let stuListSel = new Set();
+    const NEW_BRANCH = "__new__";
+
+    function branchOptionsHtml(selected, withKeep = false) {
+      const list = Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${list.map(b => `<option value="${escapeHtml(b)}" ${b === selected ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}<option value="${NEW_BRANCH}">➕ Yeni şube…</option>`;
+    }
+    function mentorOptionsHtml(selected, withKeep = false) {
+      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"))
+        .map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(selected) ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.username)})</option>`).join("")}`;
+    }
+    function teacherName(u) { return (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u || "—"; }
+
+    async function ensureBranchExists(name) {
+      if (!name) return;
+      if (!state.branches.includes(name)) state.branches.push(name);
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("branches").upsert({ name }, { onConflict: "name" });
+        if (error) throw new Error("Şube eklenemedi: " + error.message);
+      }
+    }
+
     function openStudentInfoEditor(id) {
       if (!currentUser?.superAdmin) return alert("Öğrenci bilgilerini yalnızca Süper Admin güncelleyebilir.");
       const s = state.students.find(x => x.id === id);
@@ -433,10 +459,11 @@
       saveState();
       closeHwDialog();
       showNotice(`📥 ${touched.length} deneme aktarılıyor…`);
-      for (const ex of touched) await upsertExamToCloud(ex);
+      let queued = 0;
+      for (const ex of touched) { try { if (!(await upsertExamToCloud(ex))) queued++; } catch (e) { queued++; console.error("exam import", e); } }
       examImportPending = null;
       renderDashboard();
-      showNotice(`✅ ${touched.length} deneme kaydı aktarıldı.`);
+      showNotice(queued ? `⚠️ ${touched.length - queued} deneme buluta yazıldı; ${queued} kayıt bağlantı sorunu nedeniyle sırada bekliyor (bağlantı gelince otomatik gönderilecek).` : `✅ ${touched.length} deneme kaydı aktarıldı.`);
     }
 
     // ---------- (5) Sınıf geneli konu & ders analizi ----------
@@ -636,12 +663,13 @@
           supaClient.from("meeting_slots").select("*").gte("starts_at", since).order("starts_at").limit(1000)
         ]);
         const c = commState();
+        cloudResultsFail("mesajlar", a, r, m, s);
         if (!a.error) c.ann = a.data || [];
         if (!r.error) c.reads = r.data || [];
         if (!m.error) c.msgs = m.data || [];
         if (!s.error) c.slots = s.data || [];
         saveState();
-      } catch (err) { console.error("comm", err); }
+      } catch (err) { cloudLoadFail("mesajlar", err); }
     }
 
     function ensureLocalComm() {
@@ -759,13 +787,16 @@
       renderCommAll();
       showNotice(`📣 Duyuru yayınlandı: ${annTargetLabel(row)}.`);
     }
+    function canEditAnn(a) { return Boolean(a && currentUser?.role === "teacher" && (currentUser.superAdmin || lowerU(a.created_by) === lowerU(currentUser.username))); }
     async function deleteAnnouncement(id) {
+      if (!canEditAnn(commState().ann.find(x => x.id === id))) return alert("Bu duyuruyu yalnızca yazan öğretmen ya da yönetici silebilir.");
       if (!confirm("Duyuru silinsin mi?")) return;
       if (usingCloudData()) { const { error } = await supaClient.from("announcements").delete().eq("id", id); if (error) return alert(error.message); }
       const c = commState(); c.ann = c.ann.filter(a => a.id !== id); saveState(); renderCommAll();
     }
     async function toggleAnnPin(id) {
       const a = commState().ann.find(x => x.id === id); if (!a) return;
+      if (!canEditAnn(a)) return alert("Sabitleme yalnızca duyuruyu yazan öğretmen ya da yönetici içindir.");
       if (usingCloudData()) { const { error } = await supaClient.from("announcements").update({ pinned: !a.pinned }).eq("id", id); if (error) return alert(error.message); }
       a.pinned = !a.pinned; saveState(); renderCommAll();
     }
@@ -1464,7 +1495,7 @@
         if (!i.error) state.practiceItems = i.data || [];
         if (!a.error) state.practiceAttempts = a.data || [];
         saveState();
-      } catch (err) { console.error("phase4", err); }
+      } catch (err) { cloudLoadFail("hedefler", err); }
     }
     function ensureLocalPhase4() {
       if (!p4LocalDemo() || state.p4Seeded) return;
@@ -1840,7 +1871,7 @@
           state.attMarks = (m.data || []).filter(x => ids.has(x.session_id));
         }
         saveState();
-      } catch (err) { console.error("attendance", err); }
+      } catch (err) { cloudLoadFail("yoklama", err); }
     }
     function ensureLocalAttendance() {
       if (!p4LocalDemo() || state.attSeeded) return;
@@ -2333,7 +2364,7 @@
         if (!p.error) state.targetPrograms = p.data || [];
         if (!t.error) state.studentTargets = t.data || [];
         saveState();
-      } catch (err) { console.error("targets", err); }
+      } catch (err) { cloudLoadFail("hedef netler", err); }
     }
     function ensureLocalTargets() {
       if (!p4LocalDemo() || state.tgtSeeded) return;
@@ -3927,9 +3958,9 @@
       const ids = Object.keys(groups);
       if (!ids.length) return showNotice(status === "complete" ? "İşaretlenecek (Atandı durumunda) öğrenci yok." : "Temizlenecek işaret yok.");
       if (status === "" && !confirm("Bu sütundaki ✓/Eksik/Yok işaretleri temizlensin mi? (Ödevler silinmez, Atandı'ya döner.)")) return;
-      const undos = [];
-      for (const hid of ids) undos.push(await bcSetStatus(hid, groups[hid], status));
-      bcPushUndo(async () => { for (const u of undos) await u(); }, status ? "Hepsi yaptı" : "Temizle");
+      const prev = []; ids.forEach(hid => groups[hid].forEach(u => prev.push([hid, u, state.homeworkStatus?.find(x => x.homework_id === hid && x.student_username === u)?.teacher_status || ""])));
+      if (!(await setHomeworkChecksBulk(prev.map(([h, u]) => [h, u]), status))) return;
+      bcPushUndo(async () => { const by = {}; prev.forEach(([h, u, st]) => (by[st] = by[st] || []).push([h, u])); for (const [st, pairs] of Object.entries(by)) await setHomeworkChecksBulk(pairs, st); }, status ? "Hepsi yaptı" : "Temizle");
       renderKonuCheck();
     }
     function bcAddColumn() {

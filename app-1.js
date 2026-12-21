@@ -248,6 +248,16 @@
       return best || String(raw).trim();
     }
 
+    let _cloudFailT = 0, _cloudFailSet = new Set();
+    /** Buluttan yükleme hatası: konsola yaz + kullanıcıya (en fazla dakikada bir) görünür uyarı. */
+    function cloudLoadFail(label, err) {
+      console.error(label, err);
+      _cloudFailSet.add(label);
+      if (Date.now() - _cloudFailT < 60000) return;
+      _cloudFailT = Date.now();
+      setTimeout(() => { showNotice(`⚠️ Bazı veriler yüklenemedi (${[..._cloudFailSet].join(", ")}). İnternet bağlantınızı kontrol edip 🔄 Yenile'ye basın.`); _cloudFailSet = new Set(); }, 400);
+    }
+    function cloudResultsFail(label, ...results) { const e = results.find(r => r && r.error && r.error.code !== "42P01"); if (e) cloudLoadFail(label, e.error); }
     function daysBetween(dateA, dateB) {
       const a = new Date(dateA + "T00:00:00"), b = new Date(dateB + "T00:00:00");
       if (isNaN(a) || isNaN(b)) return 999;
@@ -339,6 +349,7 @@
     const MISTAKE_PHOTO_BUCKET = "mistake-photos";
     const REVIEW_STAGES = [["d1", 1, "1. gün"], ["d7", 7, "7. gün"], ["d21", 21, "21. gün"]];
     const photoUrlCache = {};
+    function capCache(obj, max = 150) { const k = Object.keys(obj); const now = Date.now(); k.forEach(x => { if (obj[x]?.exp && obj[x].exp < now) delete obj[x]; }); const k2 = Object.keys(obj); for (let i = 0; i < k2.length - max; i++) delete obj[k2[i]]; }
 
     function useCloudPhotos() {
       return Boolean(authState.active && supaClient && supaClient.storage);
@@ -348,6 +359,7 @@
     function compressImageFile(file, maxDim, quality) {
       return new Promise((resolve, reject) => {
         if (!file || !/^image\//.test(file.type || "")) return reject(new Error("Lütfen bir fotoğraf seçin."));
+        if (file.size > 25 * 1024 * 1024) return reject(new Error("Fotoğraf çok büyük (en fazla 25 MB). Daha küçük bir fotoğraf seçin."));
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
@@ -402,7 +414,7 @@
       if (cached && cached.exp > Date.now()) return cached.url;
       const { data, error } = await supaClient.storage.from(MISTAKE_PHOTO_BUCKET).createSignedUrl(item.photoPath, 3600);
       if (error || !data?.signedUrl) return "";
-      photoUrlCache[item.photoPath] = { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 };
+      photoUrlCache[item.photoPath] = { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 }; capCache(photoUrlCache);
       return data.signedUrl;
     }
 
@@ -1117,7 +1129,7 @@
         if (!a.error) state.assignments = (a.data || []).map(x => ({ ...x, answer_key: (state.assignments || []).find(o => o.id === x.id)?.answer_key || "" }));
         if (!s.error) state.submissions = s.data || [];
         saveState();
-      } catch (err) { console.error("extras", err); }
+      } catch (err) { cloudLoadFail("ek veriler", err); }
     }
 
     // =========================================================
@@ -1217,6 +1229,7 @@
     async function closeHelpRequest(id) {
       const h = (state.helpRequests || []).find(x => x.id === id);
       if (!h) return;
+      if (currentUser?.role !== "teacher" && h.student_username !== currentUser?.username) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("help_requests").update({ status: "closed" }).eq("id", id);
         if (error) return alert(error.message);
@@ -1595,6 +1608,7 @@
     }
 
     async function restoreStudentFromBackup() {
+      if (!currentUser?.superAdmin) return alert("Yedekten geri yüklemeyi yalnızca Süper Admin yapabilir.");
       const id = Number(document.getElementById("restoreBackupSel")?.value);
       const username = document.getElementById("restoreStudentSel")?.value;
       if (!id || !username) return;
@@ -1930,8 +1944,6 @@
         const mains = okTabs.filter(([k]) => HW_MAIN[k]), rest = okTabs.filter(([k]) => !HW_MAIN[k]);
         nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=3" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
           + (rest.length ? `<div class="hw-more"><span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}</div>` : "");
-        if (false) nav.innerHTML = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test")) && (k !== "students" || (canGive && !currentUser.superAdmin)))
-          .map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("");
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
       renderHwHub(canGive);
@@ -2217,7 +2229,7 @@
         && !hwStatusRow(h, username)?.teacher_status && (!h.due_date || h.due_date <= todayStr(0)));
       if (!hws.length) return showNotice(`${stu.name}: kontrol bekleyen (son günü gelmiş) ödev yok.`);
       if (!confirm(`${stu.name}: son günü gelmiş ${hws.length} ödevin hepsi "${GRID_LOOK[status].label}" olarak işaretlensin mi?`)) return;
-      for (const h of hws) await setHomeworkCheck(h.id, [username], status);
+      if (await setHomeworkChecksBulk(hws.map(h => [h.id, username]), status)) showNotice(`${stu.name}: ${hws.length} ödev "${GRID_LOOK[status].label}" olarak işaretlendi.`);
     }
 
     function bulkHomeworkCheck(status, mode) {
@@ -2233,6 +2245,29 @@
       setHomeworkCheck(h.id, users, status);
     }
 
+    /** Birden çok (ödev, öğrenci) çiftini tek seferde aynı duruma getirir: tek upsert, tek çizim. */
+    async function setHomeworkChecksBulk(pairs, status) {
+      if (!currentUser || currentUser.role !== "teacher" || !pairs.length) return true;
+      const now = new Date().toISOString();
+      state.homeworkStatus = state.homeworkStatus || [];
+      const rows = pairs.map(([hid, u]) => {
+        const st = state.homeworkStatus.find(x => x.homework_id === hid && x.student_username === u);
+        return { homework_id: hid, student_username: u, done: Boolean(st?.done), done_at: st?.done_at || now, parent_checked: Boolean(st?.parent_checked), parent_checked_at: st?.parent_checked_at || null,
+          teacher_status: status === "" ? null : status, teacher_note: st?.teacher_note || "", checked_by: currentUser.name || currentUser.username, checked_at: now };
+      });
+      if (usingCloudData()) {
+        if (navigator.onLine === false) { alert("İnternet yokken kontrol kaydedilemiyor."); return false; }
+        const { error } = await supaClient.from("homework_status").upsert(rows, { onConflict: "homework_id,student_username" });
+        if (error) { alert("Kaydedilemedi: " + error.message); return false; }
+      }
+      rows.forEach(r => {
+        const st = state.homeworkStatus.find(x => x.homework_id === r.homework_id && x.student_username === r.student_username);
+        if (st) Object.assign(st, { teacher_status: r.teacher_status, checked_by: r.checked_by, checked_at: r.checked_at }); else state.homeworkStatus.push(r);
+      });
+      saveState();
+      try { renderHomeworkCheck(); renderHwHeader(); } catch (_) {}
+      return true;
+    }
     async function setHomeworkCheck(hid, usernames, status, note) {
       if (!currentUser || currentUser.role !== "teacher") return;
       const now = new Date().toISOString();
@@ -2453,8 +2488,9 @@
         const done = Boolean(st?.done);
         if (t === "complete") return null;                 // öğretmen onayladı → tamam
         if (done && !t) return null;                       // öğrenci yaptı, kontrol bekliyor → açık sayılmaz
-        const late = h.due_date && h.due_date < today ? Math.round((new Date(today) - new Date(h.due_date)) / 864e5) : 0;
-        const left = h.due_date && h.due_date >= today ? Math.round((new Date(h.due_date) - new Date(today)) / 864e5) : null;
+        const due = String(h.due_date || "").slice(0, 10);
+        const late = due && due < today ? daysBetween(due, today) : 0;
+        const left = due && due >= today ? daysBetween(today, due) : null;
         return { h, st, t, done, late, left, book: bookOf(h) };
       }).filter(Boolean);
       // öncelik: öğretmen "yapmadı" > gecikme gün sayısı > "eksik" > teslim tarihi yakın
@@ -2696,6 +2732,7 @@
           isT ? supaClient.from("hw_templates").select("*").order("created_at", { ascending: false }).limit(500) : Promise.resolve({ data: null, error: null }),
           supaClient.from("class_teachers").select("*").limit(3000)
         ]);
+        cloudResultsFail("ödevler", b, h, s, ct);
         if (!b.error) state.books = b.data || [];
         if (!h.error) state.bookHomeworks = h.data || [];
         if (!s.error) state.homeworkStatus = s.data || [];
@@ -2703,7 +2740,7 @@
         await loadTopicExtras();
         if (!ct.error && ct.data) { state.classTeachers = ct.data; syncLocalTeacherSummary(); if (currentUser?.superAdmin) renderBranchTeacherAdmin(); }
         saveState();
-      } catch (err) { console.error("homework", err); }
+      } catch (err) { cloudLoadFail("ödevler", err); }
     }
 
     // ---------- 1) Haftalık şablon ----------
@@ -2870,19 +2907,26 @@
       new MutationObserver(list => list.forEach(m => { const el = m.target; if (el.classList?.contains("modal-backdrop") && !el.classList.contains("hidden") && String(m.oldValue || "").includes("hidden")) animateModalIcon(el); }))
         .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
     }
-    function hwDialog(title, inner) {
-      closeHwDialog();
+    function hwDialog(title, inner, opts = {}) {
+      closeHwDialog(true);
       const ov = document.createElement("div");
       ov.id = "hwDialog";
       ov.className = "hw-dlg-ov";
       ov.setAttribute("role", "dialog");
       ov.setAttribute("aria-label", title);
       ov.innerHTML = `<div class="hw-dlg"><div class="hw-dlg-head"><strong>${dlgIconize(title)}</strong><button type="button" class="chip-btn" onclick="closeHwDialog()" aria-label="Kapat">✕</button></div>${inner}</div>`;
-      ov.addEventListener("click", e => { if (e.target === ov) closeHwDialog(); });
+      if (opts.locked) { ov.dataset.locked = "1"; ov.querySelector(".hw-dlg-head button")?.remove(); }
+      else ov.addEventListener("click", e => { if (e.target === ov) closeHwDialog(); });
       document.body.appendChild(ov);
       return ov;
     }
-    function closeHwDialog() { document.getElementById("hwDialog")?.remove(); }
+    function closeHwDialog(force = false) {
+      const d = document.getElementById("hwDialog");
+      if (!d) return;
+      if (d.dataset.locked && !force) return;
+      d.remove();
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.getElementById("hwDialog"); if (d && !d.dataset.locked) closeHwDialog(); } });
 
     // ---------- 3) Teslim günü yük takvimi ----------
     function hwDayLoad(d, classes) {
@@ -2966,7 +3010,7 @@
       if (c && c.exp > Date.now()) return c.url;
       const { data, error } = await supaClient.storage.from(HW_PHOTO_BUCKET).createSignedUrl(path, 3600);
       if (error || !data?.signedUrl) return "";
-      hwPhotoCache[path] = { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 };
+      hwPhotoCache[path] = { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 }; capCache(hwPhotoCache);
       return data.signedUrl;
     }
 
@@ -3526,10 +3570,6 @@
     function allClassBranches() {
       return Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
     }
-    function branchTrack(br) {
-      const s = state.students.find(x => x.branch === br);
-      return s ? inferStudentTrack(s) : inferStudentTrack({ branch: br });
-    }
 
     // ---------- Süper Admin: sınıf × ders öğretmen tablosu ----------
     function renderBranchTeacherAdmin() {
@@ -3636,7 +3676,7 @@
         }
         const { data, error } = await q;
         if (!error) { state.consents = data || []; saveState(); }
-      } catch (err) { console.error("consents", err); }
+      } catch (err) { cloudLoadFail("onaylar", err); }
     }
 
     function consentSubject() {
@@ -3659,14 +3699,9 @@
         <label class="kvkk-check"><input type="checkbox" id="kvkkNotify" ${cur?.notify_ok ? "checked" : ""} /> <span>Telegram bildirimleri ve yurt dışında barındırılan altyapı (Supabase, Telegram) üzerinden verilerin işlenmesine açık rıza veriyorum. <small>(isteğe bağlı)</small></span></label>
         <div class="row-actions">
           <button type="button" class="primary" onclick="saveConsent()">Kaydet ve devam et</button>
-          ${cur ? `<button type="button" onclick="closeHwDialog()">Vazgeç</button>` : `<button type="button" onclick="closeHwDialog(); logout();">Çıkış yap</button>`}
-        </div>`);
+          ${cur ? `<button type="button" onclick="closeHwDialog()">Vazgeç</button>` : `<button type="button" onclick="closeHwDialog(true); logout();">Çıkış yap</button>`}
+        </div>`, { locked: !cur });
       ov.querySelector(".hw-dlg").style.maxWidth = "680px";
-      if (!cur) {
-        // İlk onay verilmeden kapatılamaz
-        ov.querySelector(".hw-dlg-head button")?.remove();
-        ov.replaceWith(ov.cloneNode(true));
-      }
     }
 
     async function saveConsent() {
@@ -3685,7 +3720,7 @@
       }
       state.consents = [...(state.consents || []).filter(c => !(c.username === row.username && c.role === row.role && c.version === row.version)), row];
       saveState();
-      closeHwDialog();
+      closeHwDialog(true);
       if (currentUser.role === "student") renderStudentHomework();
       showNotice("Teşekkürler, tercihiniz kaydedildi.");
     }
@@ -3855,31 +3890,5 @@
         <div class="table-wrap"><table class="ls-table"><thead><tr><th>Tablo</th><th>Yedekte</th><th>Şu an</th><th>Sonuç</th></tr></thead>
           <tbody>${(d.tables || []).map(t => `<tr><td>${escapeHtml(t.table)}</td><td>${t.backup ?? "—"}</td><td>${t.live ?? "—"}</td><td>${t.ok ? `<span class="ls-ok">✔</span>` : `<span class="ls-no" title="${escapeHtml(t.error || "")}">✘ ${escapeHtml(String(t.error || "").slice(0, 60))}</span>`}</td></tr>`).join("")}</tbody></table></div>`);
       ov.querySelector(".hw-dlg").style.maxWidth = "620px";
-    }
-
-    // =========================================================
-    // SÜPER ADMİN: ÖĞRENCİ BİLGİ GÜNCELLEME (tekli + toplu)
-    // =========================================================
-    let stuListSel = new Set();
-    const NEW_BRANCH = "__new__";
-
-    function branchOptionsHtml(selected, withKeep = false) {
-      const list = Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
-      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${list.map(b => `<option value="${escapeHtml(b)}" ${b === selected ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}<option value="${NEW_BRANCH}">➕ Yeni şube…</option>`;
-    }
-    function mentorOptionsHtml(selected, withKeep = false) {
-      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"))
-        .map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(selected) ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.username)})</option>`).join("")}`;
-    }
-    function teacherName(u) { return (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u || "—"; }
-
-    async function ensureBranchExists(name) {
-      if (!name) return;
-      if (!state.branches.includes(name)) state.branches.push(name);
-      if (usingCloudData()) {
-        const { error } = await supaClient.from("branches").upsert({ name }, { onConflict: "name" });
-        if (error) throw new Error("Şube eklenemedi: " + error.message);
-      }
     }
 
