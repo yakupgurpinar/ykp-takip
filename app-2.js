@@ -2704,7 +2704,7 @@
       const brs = new Set(kcBranches(subj));
       return state.students.filter(s => brs.has(s.branch)
         && (kcState.mode === "branch" ? s.branch === kcState.branch : studentGrade(s) === Number(kcState.grade)))
-        .sort((a, b) => (a.branch || "").localeCompare(b.branch || "", "tr") || (a.name || "").localeCompare(b.name || "", "tr"));
+        .sort(stuOrderCmp);
     }
     function kcBooksFor(stu, subject) {
       const g = studentGrade(stu);
@@ -3803,6 +3803,14 @@
     }
     function bcState_of(stu, h) { return h ? (hwStatusRow(h, stu.username)?.teacher_status || "assigned") : "none"; }
 
+    function stuOrderCmp(a, b) {
+      const n = (a.name || "").localeCompare(b.name || "", "tr", { sensitivity: "base" });
+      return state.stuOrder === "branch" ? ((a.branch || "").localeCompare(b.branch || "", "tr", { numeric: true }) || n) : n;
+    }
+    function stuOrderChips(rerender) {
+      const cur = state.stuOrder === "branch" ? "branch" : "name";
+      return `<div class="bc-chips"><span class="bc-lbl">Sıra:</span>${[["name", "Ada göre (A→Z)"], ["branch", "Şube + ad"]].map(([k, l]) => `<button type="button" class="bc-chip ${cur === k ? "on" : ""}" onclick="state.stuOrder='${k}'; saveState(); ${rerender}()">${l}</button>`).join("")}</div>`;
+    }
     function renderBookCheck(wrap) {
       const subs = kcSubjects();
       if (!subs.length) { wrap.innerHTML = adminModeSeg() + `<div class="info-box">Size atanmış bir ders yok.${currentUser?.superAdmin ? " Yönetici görünümüne geçerek tüm dersleri görebilirsiniz." : ""}</div>`; return; }
@@ -3811,7 +3819,7 @@
       const allStuds = bcStudents(subject);
       const brs = Array.from(new Set(allStuds.map(s => s.branch)));
       if (bcState.branch && !brs.includes(bcState.branch)) bcState.branch = "";
-      const studs = allStuds.filter(s => !bcState.branch || s.branch === bcState.branch);
+      const studs = allStuds.filter(s => !bcState.branch || s.branch === bcState.branch).slice().sort(stuOrderCmp);
       const cols = bcColumns(subject, studs);
       const sum = { assigned: 0, complete: 0, partial: 0, missing: 0 };
       const grid = studs.map(s => cols.map(c => { const h = bcHwFor(s, c); const st = bcState_of(s, h); if (sum[st] !== undefined) sum[st]++; return { h, st }; }));
@@ -3821,6 +3829,7 @@
           ${subjOwl(subject, 40)}<select onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select>
           <div class="bc-chips"><span class="bc-lbl">Şube:</span><button type="button" class="bc-chip ${!bcState.branch ? "on" : ""}" onclick="bcState.branch=''; renderKonuCheck()">Tümü (${allStuds.length})</button>${brs.map(b => `<button type="button" class="bc-chip ${bcState.branch === b ? "on" : ""}" onclick="bcState.branch='${escapeHtml(b)}'; renderKonuCheck()">${escapeHtml(b)} (${allStuds.filter(s => s.branch === b).length})</button>`).join("")}</div>
           <div class="bc-chips"><span class="bc-lbl">Dönem:</span>${[["14", "Son 2 hafta"], ["30", "Son 1 ay"], ["all", "Tümü"]].map(([k, l]) => `<button type="button" class="bc-chip ${bcState.range === k ? "on" : ""}" onclick="bcState.range='${k}'; renderKonuCheck()">${l}</button>`).join("")}</div>
+          ${stuOrderChips("renderKonuCheck")}
           ${(() => { const n = pendingPhotoChecks().length; return n ? `<button type="button" class="bc-photo" onclick="openPhotoCheck()">📷 Hızlı foto kontrol <b>${n}</b></button>` : ""; })()}
           <button type="button" class="primary bc-add" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Ödev sütunu</button>
         </div>
