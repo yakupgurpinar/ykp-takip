@@ -1,23 +1,3 @@
-    function branchOptionsHtml(selected, withKeep = false) {
-      const list = Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
-      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${list.map(b => `<option value="${escapeHtml(b)}" ${b === selected ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}<option value="${NEW_BRANCH}">➕ Yeni şube…</option>`;
-    }
-    function mentorOptionsHtml(selected, withKeep = false) {
-      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"))
-        .map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(selected) ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.username)})</option>`).join("")}`;
-    }
-    function teacherName(u) { return (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u || "—"; }
-
-    async function ensureBranchExists(name) {
-      if (!name) return;
-      if (!state.branches.includes(name)) state.branches.push(name);
-      if (usingCloudData()) {
-        const { error } = await supaClient.from("branches").upsert({ name }, { onConflict: "name" });
-        if (error) throw new Error("Şube eklenemedi: " + error.message);
-      }
-    }
-
     function openStudentInfoEditor(id) {
       if (!currentUser?.superAdmin) return alert("Öğrenci bilgilerini yalnızca Süper Admin güncelleyebilir.");
       const s = state.students.find(x => x.id === id);
@@ -3102,7 +3082,7 @@
     // =========================================================
     // 📊 KADEMEYE GÖRE DERS DAĞILIMI (öğretmen/admin ana sayfa)
     // =========================================================
-    const dgState = { scope: "ALL", period: "week", tab: "", date: "" };
+    const dgState = { scope: "ALL", period: "week", tab: "", date: "", sort: "name" };
     function dgDate() { return dgState.date || todayStr(0); }
     function dgShiftDay(n) { const d = new Date(dgDate() + "T12:00:00"); d.setDate(d.getDate() + n); const v = d.toISOString().slice(0, 10); if (v > todayStr(0)) return; dgState.date = v; renderDagilim(); }
     const DG_FIELD_SUBJ = {
@@ -3177,6 +3157,8 @@
           const total = Object.values(c).reduce((a, b) => a + b, 0);
           return { s, c, total, streak: computeStudentStreak(s.id) };
         }).sort((a, b) => b.total - a.total || String(a.s.name).localeCompare(String(b.s.name), "tr"));
+        rows.forEach((r, i) => { r.rank = i + 1; });
+        if (dgState.sort !== "total") rows.sort((a, b) => String(a.s.name).localeCompare(String(b.s.name), "tr"));
         const mx = {}; subs.forEach(x => { mx[x] = Math.max(0, ...rows.map(r => r.c[x] || 0)); });
         return { ...g, subs, rows, mx };
       }).filter(Boolean);
@@ -3198,6 +3180,7 @@
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
             ${currentUser.superAdmin ? `<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
+            <label class="dg-filter"><select aria-label="Sıralama" onchange="dgState.sort=this.value; renderDagilim()"><option value="name" ${dgState.sort !== "total" ? "selected" : ""}>Ada göre (A→Z)</option><option value="total" ${dgState.sort === "total" ? "selected" : ""}>Soru sayısına göre</option></select></label>
             <button type="button" class="dg-btn" onclick="exportDagilimExcel()">⤓ Excel İndir</button>
             <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır</button>
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
@@ -3211,9 +3194,9 @@
           <div class="dg-card">
             <div class="dg-card-title">${escapeHtml(g.title)}</div>
             <div class="dg-scroll"><table class="dg-table">
-              <thead><tr><th>Sıra</th><th>Kademe</th><th class="dg-name">Öğrenci</th><th>Şube</th><th>Seri</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th>Toplam</th></tr></thead>
+              <thead><tr><th>Sıra</th><th>Kademe</th><th class="dg-name dg-sortable" onclick="dgState.sort=dgState.sort==='total'?'name':'total'; renderDagilim()" title="Sıralamayı değiştir">Öğrenci ${dgState.sort === "total" ? "↓ toplam" : "A→Z"}</th><th>Şube</th><th>Seri</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th>Toplam</th></tr></thead>
               <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
-                <td class="dg-muted dg-rank">${r.total > 0 && i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
+                <td class="dg-muted dg-rank">${r.total > 0 && r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
                 <td>${r.streak ? `<span class="dg-seri">${r.streak}g</span>` : `<span class="dg-muted">-</span>`}</td>
                 ${g.subs.map(s => { const v = r.c[s] || 0; return v ? `<td class="dg-num" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</td>` : `<td class="dg-zero">0</td>`; }).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
             </table></div>
@@ -3225,7 +3208,7 @@
       const groups = dgBuild().filter(g => !dgState.tab || g.k === dgState.tab);
       if (!groups.length) return showNotice("Dışa aktarılacak öğrenci yok.");
       const name = `Ders_Dagilimi_${dgState.period === "day" ? dgDate() : DG_PERIOD_LABEL[dgState.period].replace(/\s+/g, "_") + "_" + todayStr(0)}`;
-      const sheetRows = g => [["Sıra", "Kademe", "Öğrenci", "Şube", "Seri (gün)", ...g.subs, "Toplam"], ...g.rows.map((r, i) => [i + 1, dgKademeLabel(r.s)[0], r.s.name, r.s.branch || "", r.streak, ...g.subs.map(s => r.c[s] || 0), r.total])];
+      const sheetRows = g => [["Sıra", "Kademe", "Öğrenci", "Şube", "Seri (gün)", ...g.subs, "Toplam"], ...g.rows.map((r, i) => [r.rank || i + 1, dgKademeLabel(r.s)[0], r.s.name, r.s.branch || "", r.streak, ...g.subs.map(s => r.c[s] || 0), r.total])];
       if (window.XLSX) {
         const wb = XLSX.utils.book_new();
         groups.forEach(g => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetRows(g)), g.tab.replace(/[\\/?*[\]:]/g, "").slice(0, 28)));
@@ -4173,8 +4156,11 @@
       pop.innerHTML = document.getElementById("morningBrief").innerHTML;
       document.body.appendChild(pop);
       const r = btn.getBoundingClientRect();
-      pop.style.top = (r.bottom + window.scrollY + 10) + "px";
-      pop.style.right = Math.max(8, document.documentElement.clientWidth - r.right - 4) + "px";
+      const vw = window.visualViewport?.width || window.innerWidth;
+      pop.style.position = "fixed";
+      pop.style.top = (r.bottom + 10) + "px";
+      if (vw <= 640) { pop.style.left = "8px"; pop.style.right = "8px"; pop.style.width = "auto"; }
+      else pop.style.right = Math.max(8, vw - r.right - 4) + "px";
       pop.addEventListener("click", e => { if (e.target.closest(".mb-item")) setTimeout(() => pop.remove(), 0); });
       setTimeout(() => document.addEventListener("click", function off(e) { if (!pop.contains(e.target) && e.target !== btn) { pop.remove(); document.removeEventListener("click", off); } }), 0);
     }
@@ -4520,16 +4506,61 @@
         });
       }, { passive: true });
     })();
-    function renderStudentTopicWeakness(stu) {
-      const box = document.getElementById("stuTopicWeaknessBox");
-      if (!box) return;
-      const list = computeTopicWeakness(stu);
-      if (!list.length) {
-        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
-        return;
-      }
-      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
-        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
-        ${topicWeaknessListHtml(list)}`;
+    // =========================================================
+    // 🦉 EMOJİ → BAYKUŞ İKON DÖNÜŞTÜRÜCÜ (tüm arayüz)
+    // =========================================================
+    const OWL_ICO = {"🎯":"nv-hedef","📷":"si-goster","📸":"si-goster","📝":"si-duzenle","🔑":"sy-sifre-tanim","📄":"nv-rapor","🧾":"nv-rapor","⚠":"si-uyari","🚨":"si-uyari","📊":"nv-grafik","⏰":"si-bekliyor","⏱":"si-bekliyor","⏳":"si-bekliyor","🕒":"si-bekliyor","📌":"si-konum","📍":"si-konum","🔁":"si-yenile","🔄":"si-yenile","♻":"si-yenile","📗":"nv-kutuphane","📚":"nv-kutuphane","📖":"nv-kutuphane","📘":"nv-kutuphane","👏":"nv-motivasyon","💪":"nv-motivasyon","🙏":"nv-motivasyon","🚀":"nv-motivasyon","🦸":"nv-motivasyon","💙":"nv-motivasyon","⭐":"si-yildiz","🌟":"si-yildiz","🫰":"si-yildiz","👪":"nv-veli","👨‍👩‍👧":"nv-veli","📅":"si-takvim","🗓":"si-takvim","🔒":"si-kilit","🔐":"si-kilit","🛡":"si-kilit","🔓":"si-acik-kilit","➕":"si-ekle","🤝":"nv-rol","📈":"si-yukselis","📉":"si-dusus","🔻":"si-dusus","📋":"nv-odev","💬":"si-mesaj","✉":"si-mesaj","📨":"si-mesaj","📱":"sy-bildirim","📲":"sy-bildirim","🔊":"sy-bildirim","🔍":"si-ara","🔎":"si-ara","🏫":"nv-sinif","🎓":"nv-sinif","🔔":"si-bildirim","🔕":"si-bildirim","🏆":"nv-kupa","🎉":"nv-kupa","🏅":"nv-madalya","🥇":"nv-madalya","🥈":"nv-madalya s2","🥉":"nv-madalya s3","💡":"si-bilgi","ℹ":"si-bilgi","❓":"si-bilgi","👤":"nv-profil","🎒":"sy-ogr-takip","☀":"nv-bugun","🧪":"sub-kimya","🔬":"sub-fen","⚛":"sub-fizik","🧮":"sub-matematik","🔥":"si-seri","🆘":"nv-soru","⚡":"sy-otomatik","🤖":"sy-otomatik","🧩":"nv-konu","🗺":"nv-konu","🏰":"ic-konu","☁":"si-cevrimici","🟢":"si-cevrimici","📶":"si-cevrimici","📴":"si-cevrimdisi","📵":"si-cevrimdisi","✏":"si-duzenle","📣":"nv-duyuru","👥":"nv-toplu","💓":"sy-saglik","🩺":"sy-saglik","🧠":"nv-psikolojik","🧑‍🏫":"sy-ogt-giris","👩‍🏫":"sy-ogt-giris","❌":"si-red","🧭":"nv-rehberlik","💾":"si-kaydet","📥":"si-indir","⬇":"si-indir","📤":"si-paylas","✍":"nv-gunluk","📒":"sy-karne","🧹":"si-sil","🗑":"si-sil","🦉":"owl","⚙":"si-ayar","🛠":"si-ayar","👁":"si-goster","👀":"si-goster","✈":"sy-telegram","👍":"si-onay","✅":"si-onay","🧗":"nv-hedef","🏁":"nv-hedef","🖨":"si-yazdir","📎":"si-ek","🔗":"si-baglanti","📦":"si-arsiv","❗":"si-dikkat","🙈":"si-gizle","📭":"nv-iletisim","🌱":"nv-gunluk"};
+    const EMO_RE = /(?:\p{Extended_Pictographic}|[\u2139\u2B50])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*/gu;
+    function owlIcoSrc(name) { return name === "owl" ? "img/owl-motivasyon.webp?v=3" : `img/${name}.webp?v=${name.startsWith("si-") ? 2 : 3}`; }
+    function owlIcoFor(emo) {
+      const k = String(emo).replace(/\uFE0F/g, "");
+      return OWL_ICO[emo] || OWL_ICO[k] || null;
     }
+    const EMO_SKIP = "script,style,textarea,input,select,option,svg,code,pre,[contenteditable],.no-ico,.toast-close";
+    function iconizeEmojis(root) {
+      if (!root || document.body.classList.contains("no-owl-ico")) return;
+      if (root.nodeType === 3) root = root.parentNode;
+      if (!root || root.nodeType !== 1 || root.closest?.(EMO_SKIP)) return;
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (EMO_RE.lastIndex = 0, EMO_RE.test(n.nodeValue) && !n.parentNode.closest(EMO_SKIP)) ? 1 : 2 });
+      const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+      nodes.forEach(n => {
+        const t = n.nodeValue; let last = 0, hit = false; const frag = document.createDocumentFragment();
+        t.replace(EMO_RE, (m, off) => {
+          const ico = owlIcoFor(m); if (!ico) return m;
+          hit = true;
+          if (off > last) frag.appendChild(document.createTextNode(t.slice(last, off)));
+          const [name, extra] = ico.split(" ");
+          const img = document.createElement("img");
+          img.className = "si eo" + (name.startsWith("si-") ? "" : " eo-owl") + (extra ? " eo-" + extra : ""); img.src = owlIcoSrc(name); img.alt = ""; img.setAttribute("aria-hidden", "true"); img.dataset.emo = m;
+          frag.appendChild(img); last = off + m.length; return m;
+        });
+        if (!hit) return;
+        if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+        n.parentNode.replaceChild(frag, n);
+      });
+    }
+    let _eoQ = new Set(), _eoT = 0;
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(list => {
+        list.forEach(m => { if (m.type === "characterData") _eoQ.add(m.target); else m.addedNodes.forEach(n => _eoQ.add(n)); });
+        if (!_eoT) _eoT = requestAnimationFrame(() => { _eoT = 0; const q = [..._eoQ]; _eoQ = new Set(); q.forEach(n => { if (n.isConnected) iconizeEmojis(n); }); });
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      document.addEventListener("DOMContentLoaded", () => iconizeEmojis(document.body));
+      setTimeout(() => iconizeEmojis(document.body), 0);
+    }
+
+    // ---------- Ortak bildirim penceresi (alert yerine) ----------
+    (function () {
+      const nativeAlert = window.alert.bind(window);
+      window.alert = function (msg) {
+        try {
+          if (typeof hwDialog !== "function" || !document.body) return nativeAlert(msg);
+          const t = String(msg ?? "");
+          const bad = /hata|başarısız|yapılamadı|kaydedilemedi|yüklenemedi|gönderilemedi|silinemedi|okunamadı|eşleşmiyor|yetki|geçersiz|olamaz|bulunamadı|⏰|🔒/i.test(t);
+          const ov = hwDialog(bad ? "⚠️ Dikkat" : "ℹ️ Bilgi", `<div class="app-alert">${escapeHtml(t).replace(/\n/g, "<br>")}</div><div class="row-actions" style="justify-content:flex-end"><button type="button" class="primary" onclick="closeHwDialog()">Tamam</button></div>`);
+          ov.querySelector(".hw-dlg").style.maxWidth = "460px";
+          setTimeout(() => ov.querySelector(".row-actions .primary")?.focus(), 30);
+        } catch (_) { nativeAlert(msg); }
+      };
+    })();
 

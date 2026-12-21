@@ -1,3 +1,16 @@
+    function renderStudentTopicWeakness(stu) {
+      const box = document.getElementById("stuTopicWeaknessBox");
+      if (!box) return;
+      const list = computeTopicWeakness(stu);
+      if (!list.length) {
+        box.innerHTML = `<strong>🎯 En Çok Kaybettiğin Konular:</strong> <span style="color:var(--muted);">Yanlış yaptığın konuları ekledikçe burada öncelik listen oluşur.</span>`;
+        return;
+      }
+      box.innerHTML = `<strong>🎯 En Çok Kaybettiğin ${Math.min(5, list.length)} Konu</strong>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Bu hafta önce 1 numaradan başla. Tekrarlarını işaretledikçe konu listede aşağı iner.</div>
+        ${topicWeaknessListHtml(list)}`;
+    }
+
     function getDailyTargetForTrack(track) {
       if (track === "YKS") return Math.max(1, Number(state.yksDailyTarget) || 150);
       if (track === "LISE") return Math.max(1, Number(state.liseDailyTarget) || 100);

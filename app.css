@@ -1943,3 +1943,16 @@
     .bk-pick{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:.84rem}
     .bk-pick button{border:0;background:none;color:inherit;cursor:pointer;padding:0 4px;min-height:0;font-weight:800}
     @media (max-width:640px){.bk-pickers select{flex-basis:100%}}
+    /* v78: mobil taşma + baykuş ikonları + ortak bildirim */
+    html, body { max-width: 100%; overflow-x: clip; }
+    .brief-pop { max-height: calc(100vh - 140px); overflow: auto; }
+    .brief-pop .mb-item { min-width: 0; } .brief-pop .mb-item span:last-child { white-space: normal; overflow-wrap: anywhere; }
+    @media (max-width: 640px) { .brief-pop { max-height: calc(100vh - 170px); } .hw-dlg { max-width: calc(100vw - 16px) !important; } .modal-card, .report-page { max-width: calc(100vw - 16px); } }
+    img.si.eo { width: 1.2em; height: 1.2em; vertical-align: -0.25em; margin: 0 .12em; }
+    img.si.eo-owl { width: 1.45em; height: 1.45em; vertical-align: -0.38em; }
+    .stat-num img.si.eo, h2 img.si.eo, h3 img.si.eo { width: 1.3em; height: 1.3em; }
+    .vcol-val-top img.si.eo, .bc-cell img.si.eo, .g-cell img.si.eo, .kc-c img.si.eo { width: 1em; height: 1em; margin: 0; }
+    img.si.eo-s2 { filter: grayscale(1) brightness(1.1); } img.si.eo-s3 { filter: sepia(.8) hue-rotate(-15deg) saturate(1.4); }
+    .dg-rank img.si.eo { width: 1.6em; height: 1.6em; }
+    .dg-sortable { cursor: pointer; user-select: none; } .dg-sortable:hover { color: var(--primary); }
+    .app-alert { font-size: .95rem; line-height: 1.5; padding: 4px 2px 8px; }

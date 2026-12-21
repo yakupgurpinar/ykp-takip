@@ -3898,3 +3898,23 @@
     let stuListSel = new Set();
     const NEW_BRANCH = "__new__";
 
+    function branchOptionsHtml(selected, withKeep = false) {
+      const list = Array.from(new Set([...(state.branches || []), ...state.students.map(s => s.branch)].filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${list.map(b => `<option value="${escapeHtml(b)}" ${b === selected ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}<option value="${NEW_BRANCH}">➕ Yeni şube…</option>`;
+    }
+    function mentorOptionsHtml(selected, withKeep = false) {
+      return `${withKeep ? `<option value="">— değiştirme —</option>` : ""}${state.teachers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"))
+        .map(t => `<option value="${escapeHtml(t.username)}" ${lowerU(t.username) === lowerU(selected) ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.username)})</option>`).join("")}`;
+    }
+    function teacherName(u) { return (state.teachers.find(t => lowerU(t.username) === lowerU(u)) || {}).name || u || "—"; }
+
+    async function ensureBranchExists(name) {
+      if (!name) return;
+      if (!state.branches.includes(name)) state.branches.push(name);
+      if (usingCloudData()) {
+        const { error } = await supaClient.from("branches").upsert({ name }, { onConflict: "name" });
+        if (error) throw new Error("Şube eklenemedi: " + error.message);
+      }
+    }
+

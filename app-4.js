@@ -1435,7 +1435,9 @@
       showNotice(`${stu.name} öğrencisinin şifresi varsayılan (123) olarak sıfırlandı.`);
     }
 
+    function sortStudentsByName() { if (Array.isArray(state.students)) state.students.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "tr", { sensitivity: "base" })); }
     function populateTeacherSelectors() {
+      sortStudentsByName();
       const bf = document.getElementById("branchFilter");
       if (bf) {
         const prev = bf.value || "ALL";
@@ -3019,6 +3021,8 @@
       });
 
       rows.sort((a, b) => b.weekTotal - a.weekTotal || b.dayTotal - a.dayTotal);
+      rows.forEach((r, i) => { r.rank = i + 1; });
+      rows.sort((a, b) => String(a.student.name).localeCompare(String(b.student.name), "tr"));
 
       const isTeacher = currentUser.role === "teacher";
       const hideOthers = currentUser.role === "student";
@@ -3050,7 +3054,7 @@
                 const canClick = isTeacher;
                 return `
                   <tr class="${canClick ? "clickable-row" : ""}" ${canClick ? `onclick="openStudentDetailModal('${escapeHtml(r.student.id)}')"` : ""} style="${isMe ? "background:rgba(37,99,235,0.1);" : ""}">
-                    <td><strong>${hideOthers ? (myPct && myPct.pct !== null && myPct.n >= 3 ? `İlk %${myPct.pct}` : "–") : i + 1}</strong></td>
+                    <td><strong>${hideOthers ? (myPct && myPct.pct !== null && myPct.n >= 3 ? `İlk %${myPct.pct}` : "–") : r.rank}</strong></td>
                     <td><span class="pill ${isYksFam(r.track) ? "pill-purple" : "pill-blue"}">${escapeHtml(r.track)}</span></td>
                     <td><strong>${escapeHtml(r.student.name)}</strong> ${r.rewardSymbols}</td>
                     <td>${escapeHtml(r.student.branch)}</td>
