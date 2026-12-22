@@ -1400,7 +1400,7 @@
       const answers = (asgDraftAnswers[id] || "").padEnd(a.question_count, "-").slice(0, a.question_count);
       const blanks = answers.split("").filter(x => x === "-").length;
       if (blanks === a.question_count) return alert("Hiç cevap işaretlemedin.");
-      if (blanks && !confirm(`${blanks} soru boş. Yine de gönderilsin mi?`)) return;
+      if (blanks && !await uiConfirm(`${blanks} soru boş. Yine de gönderilsin mi?`)) return;
       try {
         let res;
         if (usingCloudData()) {
@@ -1539,7 +1539,7 @@
     async function deleteAssignment(id) {
       const a = (state.assignments || []).find(x => x.id === id);
       if (!a) return;
-      if (!confirm(`"${a.title}" ödevi ve tüm öğrenci sonuçları kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`)) return;
+      if (!await uiConfirm(`"${a.title}" ödevi ve tüm öğrenci sonuçları kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("assignments").delete().eq("id", id);
         if (error) return alert(error.message);
@@ -1620,7 +1620,7 @@
         const exams = (p.exam_results || []).filter(r => r.student_username === username);
         const coach = (p.student_coaching || []).filter(r => r.student_username === username);
         if (!logs.length && !exams.length && !coach.length) return alert("Bu yedekte bu öğrenciye ait veri yok.");
-        if (!confirm(`${fmtDateTimeTr(d.created_at)} yedeğinden geri yüklenecek: ${logs.length} günlük kayıt, ${exams.length} deneme, ${coach.length ? "koçluk notları" : "koçluk notu yok"}. Bu öğrencinin aynı günlere ait mevcut kayıtlarının üzerine yazılacak. Devam edilsin mi?`)) return;
+        if (!await uiConfirm(`${fmtDateTimeTr(d.created_at)} yedeğinden geri yüklenecek: ${logs.length} günlük kayıt, ${exams.length} deneme, ${coach.length ? "koçluk notları" : "koçluk notu yok"}. Bu öğrencinin aynı günlere ait mevcut kayıtlarının üzerine yazılacak. Devam edilsin mi?`)) return;
         const strip = r => { const { id: _i, ...rest } = r; return rest; };
         if (logs.length) { const { error } = await supaClient.from("daily_logs").upsert(logs.map(strip), { onConflict: "student_username,log_date" }); if (error) throw error; }
         if (exams.length) { const { error } = await supaClient.from("exam_results").upsert(exams, { onConflict: "id" }); if (error) throw error; }
@@ -1784,7 +1784,7 @@
     async function deleteBook(id) {
       const b = (state.books || []).find(x => x.id === id);
       if (!b || !canTeachSubject(b.subject)) return;
-      if (!confirm(`"${b.title}" kitabı ve bu kitaptan verilen tüm ödevler kalıcı olarak silinsin mi?`)) return;
+      if (!await uiConfirm(`"${b.title}" kitabı ve bu kitaptan verilen tüm ödevler kalıcı olarak silinsin mi?`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("books").delete().eq("id", id);
         if (error) return alert(error.message);
@@ -1849,7 +1849,7 @@
     async function deleteBookHomework(id) {
       const h = (state.bookHomeworks || []).find(x => x.id === id);
       if (!h || !canTeachSubject(h.subject)) return;
-      if (!confirm(`"${h.title}" ödevi ve öğrencilerin işaretleri silinsin mi?`)) return;
+      if (!await uiConfirm(`"${h.title}" ödevi ve öğrencilerin işaretleri silinsin mi?`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("book_homeworks").delete().eq("id", id);
         if (error) return alert(error.message);
@@ -2209,7 +2209,7 @@
       await setHomeworkCheck(hid, [username], next === null ? "" : next);
     }
 
-    function gridColumnBulk(hid, mode) {
+    async function gridColumnBulk(hid, mode) {
       const h = (state.bookHomeworks || []).find(x => x.id === hid);
       if (!h) return;
       const aud = hwAudience(h).filter(s => s.branch === state.hwGridClass && hwCanCheckStudent(h, s));
@@ -2218,7 +2218,7 @@
         : aud.filter(s => !hwStatusRow(h, s.username)?.teacher_status)).map(s => s.username);
       if (!users.length) return showNotice("Bu ödevde işaretlenecek öğrenci kalmadı.");
       const status = mode === "missing" ? "missing" : "complete";
-      if (mode !== "declared" && !confirm(`${h.title}: kontrol edilmemiş ${users.length} öğrenci "${GRID_LOOK[status].label}" olarak işaretlensin mi?`)) return;
+      if (mode !== "declared" && !await uiConfirm(`${h.title}: kontrol edilmemiş ${users.length} öğrenci "${GRID_LOOK[status].label}" olarak işaretlensin mi?`)) return;
       setHomeworkCheck(hid, users, status);
     }
 
@@ -2230,11 +2230,11 @@
       const hws = checkableHomeworks().filter(h => inAudience(stu, h) && hwCanCheckStudent(h, stu) && hwAudience(h).some(s => s.branch === cls) && (!subj || h.subject === subj)
         && !hwStatusRow(h, username)?.teacher_status && (!h.due_date || h.due_date <= todayStr(0)));
       if (!hws.length) return showNotice(`${stu.name}: kontrol bekleyen (son günü gelmiş) ödev yok.`);
-      if (!confirm(`${stu.name}: son günü gelmiş ${hws.length} ödevin hepsi "${GRID_LOOK[status].label}" olarak işaretlensin mi?`)) return;
+      if (!await uiConfirm(`${stu.name}: son günü gelmiş ${hws.length} ödevin hepsi "${GRID_LOOK[status].label}" olarak işaretlensin mi?`)) return;
       if (await setHomeworkChecksBulk(hws.map(h => [h.id, username]), status)) showNotice(`${stu.name}: ${hws.length} ödev "${GRID_LOOK[status].label}" olarak işaretlendi.`);
     }
 
-    function bulkHomeworkCheck(status, mode) {
+    async function bulkHomeworkCheck(status, mode) {
       const h = (state.bookHomeworks || []).find(x => x.id === (document.getElementById("hwCheckSel")?.value || state.hwCheckSel));
       if (!h) return;
       const cls = document.getElementById("hwCheckClass")?.value || "";
@@ -2243,7 +2243,7 @@
         ? aud.filter(s => hwDone(h, s.username) && !hwStatusRow(h, s.username)?.teacher_status).map(s => s.username)
         : aud.filter(s => !hwStatusRow(h, s.username)?.teacher_status).map(s => s.username);
       if (!users.length) return showNotice("Bu kurala uyan öğrenci kalmadı.");
-      if (mode === "rest" && !confirm(`Kontrol edilmemiş ${users.length} öğrencinin hepsi "${TSTAT[status].label}" olarak işaretlensin mi?`)) return;
+      if (mode === "rest" && !await uiConfirm(`Kontrol edilmemiş ${users.length} öğrencinin hepsi "${TSTAT[status].label}" olarak işaretlensin mi?`)) return;
       setHomeworkCheck(h.id, users, status);
     }
 
@@ -2438,7 +2438,7 @@
       const keyCount = Math.round(Number(document.getElementById("hwKeyCount")?.value) || 0);
       const key = cleanKey(document.getElementById("hwKey")?.value || "");
       const total = unitList.length * classes.length;
-      if (total > 1 && !confirm(`${unitList.length} ünite × ${classes.length} sınıf = ${total} ödev oluşturulacak. Devam edilsin mi?`)) return;
+      if (total > 1 && !await uiConfirm(`${unitList.length} ünite × ${classes.length} sınıf = ${total} ödev oluşturulacak. Devam edilsin mi?`)) return;
       try {
         let assignmentId = null;
         if (keyCount || key) {
@@ -2790,7 +2790,7 @@
         title: u ? (range ? `${u} • ${range}` : u) : range, track: book.track, branch: cl, weekday, due_days, note, active: true,
         last_run: now && weekday === isoDow(today) ? today : null
       })));
-      if (!confirm(`${rows.length} şablon kaydedilecek.\nHer ${WEEKDAYS_TR[weekday]} verilecek, süre ${due_days} gün.${now ? "\nBu haftanın ödevi de şimdi verilecek." : ""}`)) return;
+      if (!await uiConfirm(`${rows.length} şablon kaydedilecek.\nHer ${WEEKDAYS_TR[weekday]} verilecek, süre ${due_days} gün.${now ? "\nBu haftanın ödevi de şimdi verilecek." : ""}`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("hw_templates").insert(rows);
         if (error) return alert("Şablon kaydedilemedi: " + error.message);
@@ -2835,7 +2835,7 @@
     }
 
     async function deleteHwTemplate(id) {
-      if (!confirm("Bu tekrarlanan ödev şablonu silinsin mi? (Daha önce verilmiş ödevler silinmez.)")) return;
+      if (!await uiConfirm("Bu tekrarlanan ödev şablonu silinsin mi? (Daha önce verilmiş ödevler silinmez.)")) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("hw_templates").delete().eq("id", id);
         if (error) return alert(error.message);
@@ -2920,13 +2920,16 @@
       if (opts.locked) { ov.dataset.locked = "1"; ov.querySelector(".hw-dlg-head button")?.remove(); }
       else ov.addEventListener("click", e => { if (e.target === ov) closeHwDialog(); });
       document.body.appendChild(ov);
+      const box = ov.querySelector(".hw-dlg"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", title); box.tabIndex = -1;
+      ov._release = uiTrapFocus(box, null);
+      setTimeout(() => { const f = box.querySelector('input:not([type="hidden"]):not([disabled]),textarea,select,button.primary') || box; try { f.focus({ preventScroll: true }); } catch (_) {} }, 30);
       return ov;
     }
     function closeHwDialog(force = false) {
       const d = document.getElementById("hwDialog");
       if (!d) return;
       if (d.dataset.locked && !force) return;
-      d.remove();
+      d._release?.(); d.remove();
     }
     document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.getElementById("hwDialog"); if (d && !d.dataset.locked) closeHwDialog(); } });
 
@@ -2987,7 +2990,7 @@
       if (!canTeachSubject(h.subject)) return alert("Telafi ödevini yalnızca dersin öğretmeni verebilir.");
       const studs = hwAudience(h).filter(s => (!onlyClass || s.branch === onlyClass) && canTeachIn(h.subject, s.branch) && ["partial", "missing"].includes(hwStatusRow(h, s.username)?.teacher_status));
       if (!studs.length) return showNotice("Telafi verilecek (Eksik / Yapmadı işaretli) öğrenci yok.");
-      const ans = prompt(`${studs.length} öğrenciye "${h.title}" için kişiye özel telafi ödevi verilecek:\n${studs.map(s => "• " + s.name).join("\n")}\n\nKaç gün süre verilsin?`, "2");
+      const ans = await uiPrompt(`${studs.length} öğrenciye "${h.title}" için kişiye özel telafi ödevi verilecek:\n${studs.map(s => "• " + s.name).join("\n")}\n\nKaç gün süre verilsin?`, "2");
       if (ans === null) return;
       const days = clampInt(ans, 1, 30, 2);
       const base = String(h.title).replace(/^Telafi:\s*/, "");
@@ -3086,7 +3089,7 @@
     async function removeHwPhoto(hid) {
       const stu = state.students.find(s => s.id === currentUser?.id);
       const st = (state.homeworkStatus || []).find(x => x.homework_id === hid && x.student_username === stu?.username);
-      if (!st?.photo_path || !confirm("Fotoğraf kaldırılsın mı?")) return;
+      if (!st?.photo_path || !await uiConfirm("Fotoğraf kaldırılsın mı?")) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("homework_status").update({ photo_path: null }).eq("homework_id", hid).eq("student_username", stu.username);
         if (error) return alert(error.message);
@@ -3874,7 +3877,7 @@
 
     async function runPhotoCleanupNow() {
       if (!currentUser?.superAdmin || !usingCloudData()) return;
-      if (!confirm("Son günü 60 günden eski ödevlerin fotoğrafları şimdi silinsin mi? (Bu işlem her gece zaten otomatik yapılır.)")) return;
+      if (!await uiConfirm("Son günü 60 günden eski ödevlerin fotoğrafları şimdi silinsin mi? (Bu işlem her gece zaten otomatik yapılır.)")) return;
       const { data, error } = await supaClient.functions.invoke("photo-cleanup", { body: {} });
       if (error || data?.ok === false) return alert("Temizlik yapılamadı: " + (error?.message || data?.error || ""));
       showNotice(`🧹 ${data?.removed_files ?? 0} fotoğraf silindi (sınır: ${data?.cutoff}).`);
@@ -3998,7 +4001,7 @@
       if (f.no && state.students.some(x => x.id !== id && String(x.studentNo) === f.no)) return alert("Bu öğrenci numarası başka bir öğrencide kayıtlı.");
       const ch = sieChanges(s, f);
       if (!ch.length) { document.getElementById("studentInfoEditor")?.remove(); return showNotice("Değişiklik yok."); }
-      if (!confirm(`${s.name} için şu değişiklikler kaydedilsin mi?\n\n• ${ch.join("\n• ")}`)) return;
+      if (!await uiConfirm(`${s.name} için şu değişiklikler kaydedilsin mi?\n\n• ${ch.join("\n• ")}`)) return;
       const patch = { full_name: f.name, student_no: f.no, branch: f.branch, grade: f.grade, track: f.track, field_type: f.field, mentor_username: f.mentor };
       try {
         await ensureBranchExists(f.branch);

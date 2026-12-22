@@ -1105,7 +1105,7 @@
           showNotice("Fotoğraf yükleniyor…");
           await attachPhotoToMistake(stu, newItem, photoFile);
         } catch (e) {
-          if (!confirm((e.message || "Fotoğraf yüklenemedi.") + "\n\nYanlışı fotoğrafsız kaydedeyim mi?")) return;
+          if (!await uiConfirm((e.message || "Fotoğraf yüklenemedi.") + "\n\nYanlışı fotoğrafsız kaydedeyim mi?")) return;
         }
         photoInput.value = "";
       }
@@ -1418,7 +1418,7 @@
         return alert("Bu öğrencinin şifresini yalnızca mentör öğretmeni veya Süper Admin sıfırlayabilir.");
       }
       if (authState.active) {
-        if (!confirm(`${stu.name} için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
+        if (!await uiConfirm(`${stu.name} için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
         try {
           const res = await callAdminUsers("reset_password", { username: stu.username });
           stu.hasAuth = true;
@@ -1831,7 +1831,7 @@
       }
       const stu = state.students.find(s => s.id === studentId);
       if (!stu) return;
-      if (!confirm(`${stu.name} (${stu.branch}) öğrencisini ve ilişkili kayıtlarını silmek istediğinize emin misiniz?`)) return;
+      if (!await uiConfirm(`${stu.name} (${stu.branch}) öğrencisini ve ilişkili kayıtlarını silmek istediğinize emin misiniz?`)) return;
       if (authState.active) {
         try {
           await callAdminUsers("delete_user", { username: stu.username });
@@ -1856,7 +1856,7 @@
       const msg = makeAdmin
         ? `${t.name} Süper Admin yapılsın mı?\n\nSınav tarihleri, öğrenci ekleme/güncelleme, hesap açma, raporlar ve tüm ödev alanlarında sizinle aynı yetkiye sahip olur. Değişiklik bir sonraki girişinde geçerli olur.`
         : `${t.name} kullanıcısının Süper Admin yetkisi kaldırılsın mı? Normal öğretmen olarak devam eder.`;
-      if (!confirm(msg)) return;
+      if (!await uiConfirm(msg)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("profiles").update({ is_super_admin: makeAdmin }).eq("username", username).eq("role", "teacher");
         if (error) return alert("Yetki değiştirilemedi: " + error.message);
@@ -2143,7 +2143,7 @@
       if (stu && !canTeacherEditStudent(stu)) {
         return alert("Bu deneme kaydını yalnızca öğrencinin mentör öğretmeni veya Süper Admin silebilir.");
       }
-      if (!confirm("Bu deneme kaydını silmek istediğinize emin misiniz?")) return;
+      if (!await uiConfirm("Bu deneme kaydını silmek istediğinize emin misiniz?")) return;
       state.exams = state.exams.filter(e => e.id !== examId);
       saveState();
       await deleteExamFromCloud(examId);
@@ -3872,6 +3872,7 @@
     // =========================================================
     function renderDashboard() {
       if (!currentUser) return;
+      try { uiEnhanceTablists(); } catch (_) {}
       renderPersonalMilestonesStrip();
       renderStudentExamCountdownBanner();
       renderNextExamStrips();

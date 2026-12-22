@@ -27,7 +27,7 @@
         desc.push(`kademe → ${trackShort(t)}${t === "YKS" ? " " + patch.field_type : ""}`);
       }
       if (!desc.length) return alert("Değiştirilecek en az bir alan seçin (şube, sınıf düzeyi, mentör ya da kademe).");
-      if (!confirm(`${studs.length} öğrenci için: ${desc.join(", ")}\n\n${studs.slice(0, 12).map(s => "• " + s.name + " (" + s.branch + ")").join("\n")}${studs.length > 12 ? `\n… ve ${studs.length - 12} öğrenci daha` : ""}\n\nUygulansın mı?`)) return;
+      if (!await uiConfirm(`${studs.length} öğrenci için: ${desc.join(", ")}\n\n${studs.slice(0, 12).map(s => "• " + s.name + " (" + s.branch + ")").join("\n")}${studs.length > 12 ? `\n… ve ${studs.length - 12} öğrenci daha` : ""}\n\nUygulansın mı?`)) return;
       try {
         if (patch.branch) await ensureBranchExists(patch.branch);
         if (usingCloudData()) {
@@ -97,7 +97,7 @@
       if (!currentUser?.superAdmin) return;
       const act = termPlan().filter(p => !p.skip && !termExclude.has(p.s.id));
       if (!act.length) return;
-      if (!confirm(`${act.length} öğrenci bir üst sınıfa geçirilecek.\n\nÖnce tam yedek alınacak. Devam edilsin mi?`)) return;
+      if (!await uiConfirm(`${act.length} öğrenci bir üst sınıfa geçirilecek.\n\nÖnce tam yedek alınacak. Devam edilsin mi?`)) return;
       try {
         if (usingCloudData()) {
           const { error } = await supaClient.rpc("make_backup", { p_kind: "donem" });
@@ -643,7 +643,7 @@
     function canEditAnn(a) { return Boolean(a && currentUser?.role === "teacher" && (currentUser.superAdmin || lowerU(a.created_by) === lowerU(currentUser.username))); }
     async function deleteAnnouncement(id) {
       if (!canEditAnn(commState().ann.find(x => x.id === id))) return alert("Bu duyuruyu yalnızca yazan öğretmen ya da yönetici silebilir.");
-      if (!confirm("Duyuru silinsin mi?")) return;
+      if (!await uiConfirm("Duyuru silinsin mi?")) return;
       if (usingCloudData()) { const { error } = await supaClient.from("announcements").delete().eq("id", id); if (error) return alert(error.message); }
       const c = commState(); c.ann = c.ann.filter(a => a.id !== id); saveState(); renderCommAll();
     }
@@ -826,7 +826,7 @@
     }
     async function deleteSlot(id) {
       const s = commState().slots.find(x => x.id === id); if (!s) return;
-      if (s.status === "booked" && !confirm("Bu randevu alınmış. İptal edilsin mi? (Veliye mesajla haber vermeyi unutmayın.)")) return;
+      if (s.status === "booked" && !await uiConfirm("Bu randevu alınmış. İptal edilsin mi? (Veliye mesajla haber vermeyi unutmayın.)")) return;
       if (usingCloudData()) {
         const { error } = s.status === "booked" ? await supaClient.from("meeting_slots").update({ status: "cancelled" }).eq("id", id) : await supaClient.from("meeting_slots").delete().eq("id", id);
         if (error) return alert(error.message);
@@ -836,7 +836,7 @@
     }
     async function bookSlot(id) {
       const s = commState().slots.find(x => x.id === id); if (!s) return;
-      const note = prompt(`${teacherName(s.teacher_username)} • ${fmtDayLong(s.starts_at)} ${fmtHM(s.starts_at)} için randevu alınacak.\n\nGörüşmek istediğiniz konu (isteğe bağlı):`, "");
+      const note = await uiPrompt(`${teacherName(s.teacher_username)} • ${fmtDayLong(s.starts_at)} ${fmtHM(s.starts_at)} için randevu alınacak.\n\nGörüşmek istediğiniz konu (isteğe bağlı):`, "");
       if (note === null) return;
       if (usingCloudData()) {
         const { error } = await supaClient.rpc("book_meeting", { p_slot: id, p_note: note || "" });
@@ -849,7 +849,7 @@
       showNotice(`📅 Randevunuz alındı: ${fmtDayLong(s.starts_at)} ${fmtHM(s.starts_at)}. Öğretmene bildirildi.`);
     }
     async function cancelBooking(id) {
-      if (!confirm("Randevunuz iptal edilsin mi?")) return;
+      if (!await uiConfirm("Randevunuz iptal edilsin mi?")) return;
       if (usingCloudData()) { const { error } = await supaClient.rpc("cancel_meeting", { p_slot: id }); if (error) return alert(error.message); }
       const s = commState().slots.find(x => x.id === id); if (s) Object.assign(s, { status: "open", student_username: null, family_note: "", booked_at: null });
       saveState(); renderCommAll();
@@ -1584,7 +1584,7 @@
     async function savePracticeItem() {
       const v = id => document.getElementById(id)?.value.trim() || "";
       let topic = v("piTopic");
-      if (topic === "__other") { topic = (prompt("Konu adı:") || "").trim(); if (!topic) return; }
+      if (topic === "__other") { topic = (await uiPrompt("Konu adı:") || "").trim(); if (!topic) return; }
       const body = v("piBody");
       if (body.length < 5) return alert("Soru metnini yazın.");
       const row = { id: newUuid(), track: state.piTrack, grade: Number(state.piGrade) || null, subject: state.piSubject, topic, title: "", body: body.slice(0, 4000), choices: v("piChoices").slice(0, 2000), answer: v("piAnswer").slice(0, 40), solution: v("piSolution").slice(0, 3000), level: Number(v("piLevel")) || 2, created_by: currentUser.username || "" };
@@ -1595,7 +1595,7 @@
       renderPracticePane();
     }
     async function deletePracticeItem(id) {
-      if (!confirm("Bu soru havuzdan silinsin mi?")) return;
+      if (!await uiConfirm("Bu soru havuzdan silinsin mi?")) return;
       if (usingCloudData()) { const { error } = await supaClient.from("practice_items").delete().eq("id", id); if (error) return alert(error.message); }
       state.practiceItems = state.practiceItems.filter(i => i.id !== id);
       saveState(); renderPracticePane();
@@ -1866,7 +1866,7 @@
       const sid = editing?.id || newUuid();
       const session = { id: sid, branch: br, kind, subject, label, session_date: date, teacher_username: editing?.teacher_username || currentUser.username || "" };
       if (!editing && state.attSessions.some(s => s.branch === br && String(s.session_date).slice(0, 10) === date && s.kind === kind && s.subject === subject && s.label === label)) {
-        if (!confirm("Bu sınıf için aynı gün, aynı ders/etüt adıyla bir yoklama zaten var. Yine de yeni yoklama olarak kaydedilsin mi?")) return;
+        if (!await uiConfirm("Bu sınıf için aynı gün, aynı ders/etüt adıyla bir yoklama zaten var. Yine de yeni yoklama olarak kaydedilsin mi?")) return;
       }
       const marks = studs.map(s => ({ session_id: sid, student_username: s.username, status: attDraft[s.username] || "present", note: attDraft[s.username] === "present" ? "" : (attNotes[s.username] || "").slice(0, 200), updated_at: new Date().toISOString() }));
       if (usingCloudData()) {
@@ -1891,7 +1891,7 @@
     }
     async function deleteAttendance(id) {
       const s = state.attSessions.find(x => x.id === id);
-      if (!s || !confirm(`${formatShortDate(String(s.session_date).slice(0, 10))} • ${attSessionTitle(s)} yoklaması silinsin mi? Bu işlem geri alınamaz.`)) return;
+      if (!s || !await uiConfirm(`${formatShortDate(String(s.session_date).slice(0, 10))} • ${attSessionTitle(s)} yoklaması silinsin mi? Bu işlem geri alınamaz.`)) return;
       if (usingCloudData()) { const { error } = await supaClient.from("attendance_sessions").delete().eq("id", id); if (error) return alert(error.message); }
       state.attSessions = state.attSessions.filter(x => x.id !== id);
       state.attMarks = state.attMarks.filter(m => m.session_id !== id);
@@ -2172,7 +2172,7 @@
       const b = mrState.batches.find(x => x.month === month);
       if (!b) return;
       const label = ymLabel(ymOf(month));
-      if (!confirm(send ? `${label} karnesi ${b.recipients} öğrencinin velisine Telegram / telefon bildirimiyle gönderilecek. Onaylıyor musunuz?` : `${label} karnesi velilere GÖNDERİLMEYECEK. Emin misiniz?`)) return;
+      if (!await uiConfirm(send ? `${label} karnesi ${b.recipients} öğrencinin velisine Telegram / telefon bildirimiyle gönderilecek. Onaylıyor musunuz?` : `${label} karnesi velilere GÖNDERİLMEYECEK. Emin misiniz?`)) return;
       if (usingCloudData()) {
         const { data, error } = await supaClient.rpc("approve_monthly_report", { p_month: month, p_send: send });
         if (error) return alert(error.message);
@@ -2462,7 +2462,7 @@
     }
     async function deleteTargetProgram(id) {
       const p = programById(id);
-      if (!p || !confirm(`${p.name} listeden silinsin mi? Bunu hedefleyen öğrencilerin hedefinden de çıkar.`)) return;
+      if (!p || !await uiConfirm(`${p.name} listeden silinsin mi? Bunu hedefleyen öğrencilerin hedefinden de çıkar.`)) return;
       if (usingCloudData()) { const { error } = await supaClient.from("target_programs").delete().eq("id", id); if (error) return alert(error.message); }
       state.targetPrograms = state.targetPrograms.filter(x => x.id !== id);
       saveState(); renderTargetProgramAdmin(); renderTargetBoxes();
@@ -2815,7 +2815,7 @@
       const byHw = {};
       d.rows.forEach(r => r.bRows.forEach(br => { const c = br.cells[ci]; if (c.h && c.canCheck && c.st === "assigned") (byHw[c.h.id] = byHw[c.h.id] || []).push(r.stu.username); }));
       const n = Object.values(byHw).reduce((a, x) => a + x.length, 0);
-      if (!n || !confirm(`"${d.topics[ci]}" konusunda kontrol bekleyen ${n} hücre "Yaptı" olarak işaretlensin mi?`)) return;
+      if (!n || !await uiConfirm(`"${d.topics[ci]}" konusunda kontrol bekleyen ${n} hücre "Yaptı" olarak işaretlensin mi?`)) return;
       for (const [hid, us] of Object.entries(byHw)) await setHomeworkCheck(hid, us, "complete");
       renderKonuCheck();
     }
@@ -2865,7 +2865,7 @@
       const d = window._kcLast; kcClosePop(); if (!d) return;
       const g = kcCurGrade(d.students), name = d.topics[ci];
       const x = kcExtrasFor(kcState.subject, g).find(e => kcTopicKey(e.name) === kcTopicKey(name));
-      if (!x || !confirm(`"${name}" konusu listeden kaldırılsın mı? (Verilmiş ödevler silinmez.)`)) return;
+      if (!x || !await uiConfirm(`"${name}" konusu listeden kaldırılsın mı? (Verilmiş ödevler silinmez.)`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.from("subject_topics_extra").delete().eq("id", x.id);
         if (error) return alert(error.message);
@@ -3187,7 +3187,7 @@
     }
     async function resetTeacherPassword(username) {
       const t = state.teachers.find(x => x.username === username);
-      if (!t || !confirm(`${t.name} için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
+      if (!t || !await uiConfirm(`${t.name} için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
       if (authState.active) {
         try {
           const res = await callAdminUsers("reset_password", { username });
@@ -3208,7 +3208,7 @@
       const mentees = state.students.filter(s => lowerU(s.mentorUsername) === lowerU(username));
       if (mentees.length) return alert(`${t.name} ${mentees.length} öğrencinin mentörü. Önce Öğrenci Listesi'nden bu öğrencileri başka bir mentöre aktarın.`);
       const ct = (state.classTeachers || []).filter(r => lowerU(r.teacher_username) === lowerU(username));
-      if (!confirm(`${t.name} (${username}) öğretmen hesabı kalıcı olarak silinsin mi?${ct.length ? `\n\n${ct.length} sınıf-ders ataması da kaldırılır.` : ""}\nBu işlem geri alınamaz.`)) return;
+      if (!await uiConfirm(`${t.name} (${username}) öğretmen hesabı kalıcı olarak silinsin mi?${ct.length ? `\n\n${ct.length} sınıf-ders ataması da kaldırılır.` : ""}\nBu işlem geri alınamaz.`)) return;
       if (authState.active) {
         try {
           if (ct.length) { const { error } = await supaClient.from("class_teachers").delete().eq("teacher_username", username); if (error) throw new Error(error.message); }
@@ -3293,7 +3293,7 @@
     async function removeNotifyDevice(chatId, username, role) {
       if (!currentUser?.superAdmin) return;
       const who = ndWho({ username, role });
-      if (!confirm(chatId ? `${who} için bu cihaz bildirim listesinden tamamen kaldırılsın mı?` : `${who} için TÜM bağlı cihazlar kaldırılsın mı?`)) return;
+      if (!await uiConfirm(chatId ? `${who} için bu cihaz bildirim listesinden tamamen kaldırılsın mı?` : `${who} için TÜM bağlı cihazlar kaldırılsın mı?`)) return;
       if (usingCloudData()) {
         const { error } = await supaClient.rpc("admin_remove_notify_device", { p_chat_id: chatId ? Number(chatId) : null, p_username: username, p_role: role });
         if (error) return alert("Kaldırılamadı: " + error.message);
@@ -3587,9 +3587,9 @@
       } catch (_) {}
       return out.filter(x => ihSubjectsFor(stu).includes(x.subject)).slice(0, 6);
     }
-    function ihSaveTpl() {
+    async function ihSaveTpl() {
       ihReadForm();
-      const name = prompt("Şablon adı:", ihState.topic ? `${ihState.topic} tekrarı` : "Telafi ödevi");
+      const name = await uiPrompt("Şablon adı:", ihState.topic ? `${ihState.topic} tekrarı` : "Telafi ödevi");
       if (!name) return;
       state.indivTemplates = [...ihTemplates(), { name: name.slice(0, 40), subject: ihState.subject, topic: ihState.topic, range: ihState.range, note: ihState.note, days: Math.max(1, Math.round((new Date(ihState.due) - new Date(todayStr(0))) / 864e5) || 3) }];
       saveState(); renderIndividualHw(); showNotice("📌 Şablon kaydedildi (bu cihazda).");
@@ -3600,7 +3600,7 @@
       Object.assign(ihState, { subject: t.subject || ihState.subject, topic: t.topic || "", range: t.range || "", note: t.note || "", due: todayStr(t.days || 3) });
       renderIndividualHw();
     }
-    function ihDelTpl(i) { if (!confirm("Şablon silinsin mi?")) return; state.indivTemplates = ihTemplates().filter((_, j) => j !== i); saveState(); renderIndividualHw(); }
+    async function ihDelTpl(i) { if (!await uiConfirm("Şablon silinsin mi?")) return; state.indivTemplates = ihTemplates().filter((_, j) => j !== i); saveState(); renderIndividualHw(); }
     async function saveIndividualHw() {
       ihReadForm();
       const studs = state.students.filter(s => ihState.students.has(s.username));
@@ -3858,7 +3858,7 @@
       d.studs.forEach(s => { const h = bcHwFor(s, col); if (!h) return; const st = bcState_of(s, h); if (status === "complete" ? st === "assigned" : st !== "assigned") (groups[h.id] = groups[h.id] || []).push(s.username); });
       const ids = Object.keys(groups);
       if (!ids.length) return showNotice(status === "complete" ? "İşaretlenecek (Atandı durumunda) öğrenci yok." : "Temizlenecek işaret yok.");
-      if (status === "" && !confirm("Bu sütundaki ✓/Eksik/Yok işaretleri temizlensin mi? (Ödevler silinmez, Atandı'ya döner.)")) return;
+      if (status === "" && !await uiConfirm("Bu sütundaki ✓/Eksik/Yok işaretleri temizlensin mi? (Ödevler silinmez, Atandı'ya döner.)")) return;
       const prev = []; ids.forEach(hid => groups[hid].forEach(u => prev.push([hid, u, state.homeworkStatus?.find(x => x.homework_id === hid && x.student_username === u)?.teacher_status || ""])));
       if (!(await setHomeworkChecksBulk(prev.map(([h, u]) => [h, u]), status))) return;
       bcPushUndo(async () => { const by = {}; prev.forEach(([h, u, st]) => (by[st] = by[st] || []).push([h, u])); for (const [st, pairs] of Object.entries(by)) await setHomeworkChecksBulk(pairs, st); }, status ? "Hepsi yaptı" : "Temizle");
@@ -4287,7 +4287,7 @@
     async function pairPeers(helperU, needU, subject, topic) {
       const h = state.students.find(s => s.username === helperU), n = state.students.find(s => s.username === needU);
       if (!h || !n) return;
-      if (!confirm(`${h.name}, ${n.name}'e "${topic}" konusunda yardım etsin mi? İkisine de uygulama içi mesaj (ve Telegram bildirimi) gider.`)) return;
+      if (!await uiConfirm(`${h.name}, ${n.name}'e "${topic}" konusunda yardım etsin mi? İkisine de uygulama içi mesaj (ve Telegram bildirimi) gider.`)) return;
       const now = new Date().toISOString();
       const mk = (u, body) => ({ id: newCommId(), student_username: u, teacher_username: currentUser.username, sender_role: "teacher", body, created_at: now, read_at: null });
       const rows = [
@@ -4469,23 +4469,9 @@
       new MutationObserver(list => {
         list.forEach(m => { if (m.type === "characterData") _eoQ.add(m.target); else m.addedNodes.forEach(n => _eoQ.add(n)); });
         if (!_eoT) _eoT = requestAnimationFrame(() => { _eoT = 0; const q = [..._eoQ]; _eoQ = new Set(); q.forEach(n => { if (n.isConnected) iconizeEmojis(n); }); });
-      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      }).observe(document.body || document.documentElement, { childList: true, subtree: true });
       document.addEventListener("DOMContentLoaded", () => iconizeEmojis(document.body));
       setTimeout(() => iconizeEmojis(document.body), 0);
     }
 
-    // ---------- Ortak bildirim penceresi (alert yerine) ----------
-    (function () {
-      const nativeAlert = window.alert.bind(window);
-      window.alert = function (msg) {
-        try {
-          if (typeof hwDialog !== "function" || !document.body) return nativeAlert(msg);
-          const t = String(msg ?? "");
-          const bad = /hata|başarısız|yapılamadı|kaydedilemedi|yüklenemedi|gönderilemedi|silinemedi|okunamadı|eşleşmiyor|yetki|geçersiz|olamaz|bulunamadı|⏰|🔒/i.test(t);
-          const ov = hwDialog(bad ? "⚠️ Dikkat" : "ℹ️ Bilgi", `<div class="app-alert">${escapeHtml(t).replace(/\n/g, "<br>")}</div><div class="row-actions" style="justify-content:flex-end"><button type="button" class="primary" onclick="closeHwDialog()">Tamam</button></div>`);
-          ov.querySelector(".hw-dlg").style.maxWidth = "460px";
-          setTimeout(() => ov.querySelector(".row-actions .primary")?.focus(), 30);
-        } catch (_) { nativeAlert(msg); }
-      };
-    })();
 

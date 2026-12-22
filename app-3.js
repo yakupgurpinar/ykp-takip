@@ -196,9 +196,9 @@
       c.style.touchAction = kb.tool === "move" ? "auto" : "none";
       const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
       let cur = null;
-      c.addEventListener("pointerdown", e => {
+      c.addEventListener("pointerdown", async e => {
         if (kb.tool === "move") return;
-        if (kb.tool === "text") { const p = pos(e); const t = prompt("Fotoğrafa yazılacak not:"); if (t) { kb.strokes.push({ t: "text", text: t.slice(0, 60), p }); kbDraw(); } return; }
+        if (kb.tool === "text") { const p = pos(e); const t = await uiPrompt("Fotoğrafa yazılacak not:"); if (t) { kb.strokes.push({ t: "text", text: t.slice(0, 60), p }); kbDraw(); } return; }
         cur = { t: kb.tool, pts: [pos(e)] }; kb.strokes.push(cur); c.setPointerCapture(e.pointerId); kbDraw();
       });
       c.addEventListener("pointermove", e => { if (!cur) return; cur.pts.push(pos(e)); kbDraw(); });
@@ -285,6 +285,76 @@
       }
     }
     function kbTPhotoHtml(st) { return st?.teacher_photo_path ? `<div class="kb-tp"><img alt="Öğretmenin işaretlediği fotoğraf" data-tp="${escapeHtml(st.teacher_photo_path)}" src="${BLANK_GIF}" onclick="openImageLightbox(this.src, 'Öğretmenin işaretlediği fotoğraf')" /><small>${si("duzenle")} Öğretmenin işaretlediği fotoğraf — büyütmek için dokun</small></div>` : ""; }
+
+    // =========================================================
+    // ♿ ORTAK MODAL: uiAlert / uiConfirm / uiPrompt (erişilebilir, asenkron)
+    // =========================================================
+    const _uiFocusable = 'button:not([disabled]),[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    function uiTrapFocus(root, onEsc) {
+      const prev = document.activeElement;
+      const key = e => {
+        if (e.key === "Escape" && onEsc) { e.preventDefault(); e.stopPropagation(); onEsc(); return; }
+        if (e.key !== "Tab") return;
+        const f = [...root.querySelectorAll(_uiFocusable)].filter(x => x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      };
+      root.addEventListener("keydown", key);
+      return () => { root.removeEventListener("keydown", key); try { prev?.focus?.({ preventScroll: true }); } catch (_) {} };
+    }
+    function uiModal({ title, msg, kind = "info", ok = "Tamam", cancel = null, input = null, danger = false }) {
+      return new Promise(resolve => {
+        const ov = document.createElement("div");
+        ov.className = "ui-modal-ov";
+        const id = "uim" + Date.now();
+        ov.innerHTML = `<div class="ui-modal ui-${kind}" role="${cancel ? "alertdialog" : "dialog"}" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}m" tabindex="-1">
+          <div class="ui-modal-h"><span class="ui-modal-ic">${si(kind === "error" ? "uyari" : (kind === "ask" ? "bilgi" : "onay"), "si-lg")}</span><b id="${id}t">${escapeHtml(title)}</b></div>
+          <div class="ui-modal-m" id="${id}m">${escapeHtml(String(msg ?? "")).replace(/\n/g, "<br>")}</div>
+          ${input !== null ? `<input class="ui-modal-in" type="text" value="${escapeHtml(input)}" aria-label="${escapeHtml(title)}" />` : ""}
+          <div class="ui-modal-f">${cancel ? `<button type="button" class="ui-no">${escapeHtml(cancel)}</button>` : ""}<button type="button" class="${danger ? "danger" : "primary"} ui-yes">${escapeHtml(ok)}</button></div>
+        </div>`;
+        document.body.appendChild(ov);
+        const box = ov.querySelector(".ui-modal"), inp = ov.querySelector(".ui-modal-in");
+        let release;
+        const done = v => { release?.(); ov.remove(); resolve(v); };
+        const yes = () => done(input !== null ? inp.value : true);
+        const no = () => done(input !== null ? null : false);
+        release = uiTrapFocus(box, cancel ? no : yes);
+        ov.querySelector(".ui-yes").onclick = yes;
+        ov.querySelector(".ui-no")?.addEventListener("click", no);
+        ov.addEventListener("click", e => { if (e.target === ov) (cancel ? no : yes)(); });
+        if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); yes(); } });
+        setTimeout(() => (inp ? (inp.focus(), inp.select()) : ov.querySelector(cancel && danger ? ".ui-no" : ".ui-yes").focus()), 20);
+      });
+    }
+    function uiConfirm(msg, opts = {}) {
+      const danger = opts.danger ?? /sil|kald[ıi]r|kal[ıi]c[ıi]|geri al[ıi]namaz|iptal|reddet|ç[ıi]k[ıi]l|temizle/i.test(String(msg));
+      return uiModal({ title: opts.title || (danger ? "Emin misiniz?" : "Onay"), msg, kind: "ask", ok: opts.ok || (danger ? "Evet, devam et" : "Onayla"), cancel: "Vazgeç", danger });
+    }
+    function uiPrompt(msg, def = "") { return uiModal({ title: "Bilgi girin", msg, kind: "ask", ok: "Tamam", cancel: "Vazgeç", input: String(def ?? "") }); }
+    function uiAlert(msg, kind) {
+      const t = String(msg ?? "");
+      const k = kind || (/hata|başarısız|yapılamadı|kaydedilemedi|yüklenemedi|gönderilemedi|silinemedi|okunamadı|eşleşmiyor|yetki|geçersiz|olamaz|bulunamadı|doldu|lütfen/i.test(t) ? "error" : "info");
+      return uiModal({ title: k === "error" ? "Dikkat" : "Bilgi", msg: t, kind: k });
+    }
+    window.alert = msg => { try { if (document.body) { uiAlert(msg); return; } } catch (_) {} };
+    // Sekme çubukları: role=tablist + yön tuşlarıyla gezinme
+    function uiEnhanceTablists() {
+      document.querySelectorAll("#teacherSectionTabs, #studentSectionTabs, .parent-tabs, .bcx-segs, .kb-switch, .dg-tabs").forEach(nav => {
+        if (nav.dataset.a11y) return; nav.dataset.a11y = "1"; nav.setAttribute("role", "tablist");
+        nav.addEventListener("keydown", e => {
+          if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+          const tabs = [...nav.querySelectorAll("button")].filter(b => b.offsetParent !== null);
+          const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+          e.preventDefault();
+          const n = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+          tabs[n].focus();
+        });
+      });
+      document.querySelectorAll("#teacherSectionTabs button, #studentSectionTabs button").forEach(b => { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", b.classList.contains("active") ? "true" : "false"); });
+    }
 
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
@@ -412,7 +482,7 @@
       const yks = document.getElementById("cfgYksExamDate")?.value || "";
       const today = todayStr(0);
       if ((lgs && lgs < today) || (yks && yks < today)) {
-        if (!confirm("Seçtiğiniz tarihlerden biri geçmişte kalıyor. Yine de kaydedilsin mi?")) return;
+        if (!await uiConfirm("Seçtiğiniz tarihlerden biri geçmişte kalıyor. Yine de kaydedilsin mi?")) return;
       }
       state.examDates = { LGS: lgs, YKS: yks, updatedBy: currentUser.name || currentUser.username || "", updatedAt: nowTrTimestamp() };
       saveState();
@@ -1036,7 +1106,7 @@
         return d < todayStr(0) ? `${curYear + 1}-${mmdd}` : d;
       };
       return {
-        theme: "light",
+        theme: (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
         dailyTarget: 80,
         yksDailyTarget: 150,
         examDates: {
@@ -1136,7 +1206,7 @@
         return {
           ...base,
           ...parsed,
-          theme: parsed.theme || "light",
+          theme: parsed.theme || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
           examDates: {
             ...(parsed.examDates || {}),
             LGS: parsed.examDates?.LGS || base.examDates.LGS,
@@ -2352,7 +2422,7 @@ notify pgrst, 'reload schema';`;
         return alert("Bu işlem yalnızca Süper Admin tarafından yapılabilir.");
       }
       if (!supaClient) return alert("Supabase bağlantısı yok.");
-      if (!confirm(`Bu tarayıcıdaki ${state.students.length} öğrencinin koçluk notları, veli notları, öğrenci geri bildirimleri, hedef/tekrar/alışkanlık verileri ve görüşme defteri buluta yazılacak. Buluttaki aynı alanların üzerine yazılır. Devam edilsin mi?`)) return;
+      if (!await uiConfirm(`Bu tarayıcıdaki ${state.students.length} öğrencinin koçluk notları, veli notları, öğrenci geri bildirimleri, hedef/tekrar/alışkanlık verileri ve görüşme defteri buluta yazılacak. Buluttaki aynı alanların üzerine yazılır. Devam edilsin mi?`)) return;
       document.getElementById("syncProgressBar")?.classList.remove("hidden");
       for (const stu of state.students) {
         await upsertCoachingToCloud(stu, ["teacher", "studentAction", "parentNotes", "studentGrowth", "meetings", "plan", "reflections"]);
@@ -2464,7 +2534,7 @@ notify pgrst, 'reload schema';`;
       try { localStorage.setItem(`${STORAGE_KEY}_yedek_${todayStr(0)}`, JSON.stringify(state)); } catch (_) { /* yoksay */ }
 
       const sample = stuOnly.slice(0, 5).map(s => s.name).join(", ");
-      const ok = confirm(
+      const ok = await uiConfirm(
         `Bu cihazda bulutta olmayan veriler bulundu:\n\n` +
         `• ${stuOnly.length} öğrenci (${sample}${stuOnly.length > 5 ? "…" : ""})\n` +
         `• ${tchOnly.length} öğretmen\n• ${logs.length} günlük soru kaydı\n• ${exams.length} deneme\n\n` +
@@ -2662,7 +2732,7 @@ notify pgrst, 'reload schema';`;
       if (!authState.active || !currentUser?.superAdmin) {
         return alert("Bu işlem için Süper Admin olarak güvenli girişle oturum açmalısınız.");
       }
-      if (!confirm("Hesabı olmayan tüm öğrenci ve öğretmenler için geçici şifreli hesap oluşturulacak. Devam edilsin mi?")) return;
+      if (!await uiConfirm("Hesabı olmayan tüm öğrenci ve öğretmenler için geçici şifreli hesap oluşturulacak. Devam edilsin mi?")) return;
       try {
         document.getElementById("syncProgressBar")?.classList.remove("hidden");
         const res = await callAdminUsers("provision_missing");
@@ -2813,12 +2883,12 @@ notify pgrst, 'reload schema';`;
       try {
         if (approve) {
           if (!stu) return alert("Bu talebe ait öğrenci kaydı bulunamadı.");
-          if (!confirm(`${stu.name} (No: ${stu.studentNo}) için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
+          if (!await uiConfirm(`${stu.name} (No: ${stu.studentNo}) için yeni geçici şifre oluşturulsun mu? Eski şifre geçersiz olur.`)) return;
           const res = await callAdminUsers("reset_password", { username: stu.username });
           stu.hasAuth = true;
           saveState();
           showCredentialsModal(res.credentials, `🔑 ${stu.name} için yeni şifre (${req.requester} talebi)`);
-        } else if (!confirm("Bu talep reddedilsin mi?")) {
+        } else if (!await uiConfirm("Bu talep reddedilsin mi?")) {
           return;
         }
         const { error } = await supaClient.from("password_requests").update({
@@ -2878,7 +2948,7 @@ notify pgrst, 'reload schema';`;
     async function disconnectTelegram(role) {
       const links = myTelegramLinks(role);
       if (!links.length) return;
-      if (!confirm("Bu hesabın Telegram bildirimleri kapatılsın mı?")) return;
+      if (!await uiConfirm("Bu hesabın Telegram bildirimleri kapatılsın mı?")) return;
       for (const l of links) {
         await supaClient.from("telegram_links").update({ active: false })
           .eq("chat_id", l.chat_id).eq("username", l.username).eq("role", l.role);
@@ -3180,10 +3250,10 @@ notify pgrst, 'reload schema';`;
       await afterLogin(authState.active);
     }
 
-    function logout() {
+    async function logout() {
       document.getElementById("asTeacherBar")?.remove(); document.body.classList.remove("as-teacher");
       if (document.getElementById("dailyEntryModal") && !document.getElementById("dailyEntryModal").classList.contains("hidden")) closeDailyEntryPrompt();
-      if (loadOutbox().length && !confirm("Bu cihazda henüz buluta gönderilmemiş kayıtlar var. Çıkış yaparsanız bu kayıtlar kaybolur. Yine de çıkılsın mı?")) return;
+      if (loadOutbox().length && !await uiConfirm("Bu cihazda henüz buluta gönderilmemiş kayıtlar var. Çıkış yaparsanız bu kayıtlar kaybolur. Yine de çıkılsın mı?")) return;
       saveOutbox([]);
       forgetLogin();
       endSecureSession();

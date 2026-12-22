@@ -2087,3 +2087,15 @@
     .cv-na{color:var(--border)}.cv-avg{font-weight:800;background:var(--surface-soft)}
     .cv-table tfoot td{border-bottom:0;border-top:2px solid var(--border)}.cv-table tfoot .cv-st{font-weight:800;color:var(--muted);font-size:.74rem;text-transform:uppercase}
     body.dark-theme .cv-good b,body.dark-theme .cv-avg.cv-good{color:#4ade80}body.dark-theme .cv-mid b,body.dark-theme .cv-avg.cv-mid{color:#fbbf24}body.dark-theme .cv-bad b,body.dark-theme .cv-avg.cv-bad{color:#f87171}
+    .ui-modal-ov{position:fixed;inset:0;z-index:9900;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px;animation:toastIn .15s ease}
+    .ui-modal{width:100%;max-width:440px;background:var(--card);color:var(--text);border-radius:18px;box-shadow:var(--shadow-lg);border:1px solid var(--border);padding:16px 18px;outline:none}
+    .ui-modal-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ui-modal-h b{font-size:1.05rem}
+    .ui-modal-m{font-size:.93rem;line-height:1.5;max-height:50vh;overflow:auto;white-space:normal}
+    .ui-modal-in{margin-top:10px}
+    .ui-modal-f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.ui-modal-f button{min-width:96px}
+    .ui-error{border-top:4px solid #ef4444}.ui-ask{border-top:4px solid var(--primary)}.ui-info{border-top:4px solid #16a34a}
+    :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+    .demo-quick{margin:0 0 14px;padding:10px 12px;border-radius:14px;border:1px dashed var(--primary-line);background:var(--primary-soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+    .demo-quick b{font-size:.84rem;color:var(--primary);width:100%}.demo-quick>div{display:flex;flex-wrap:wrap;gap:6px}
+    .demo-quick button{min-height:36px;border-radius:999px;padding:6px 12px;font-size:.82rem}.demo-quick .demo-reset{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.78rem}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
