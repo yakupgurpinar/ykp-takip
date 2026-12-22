@@ -3921,6 +3921,76 @@
       if (e.target.id === "top3Modal") closeTop3Modal();
     });
 
+    // =========================================================
+    // 🧭 ADRES ÇUBUĞU YÖNLENDİRİCİSİ (#/ogretmen/odev/kontrol …) — Geri tuşu & yer imleri
+    // =========================================================
+    const RT = {
+      teacher: { pre: "ogretmen", tabs: { guidance: "rehberlik", homework: "odev", entry: "giris", reports: "rapor", analytics: "analiz", admin: "ayarlar", comm: "iletisim", att: "yoklama", dagilim: "dagilim" } },
+      student: { pre: "ogrenci", tabs: { stu_entry: "giris", stu_coach: "hedef", stu_homework: "odev", stu_analytics: "grafik", stu_exams: "deneme", stu_comm: "iletisim" } },
+      parent: { pre: "veli", tabs: { ozet: "ozet", odev: "odev", mesaj: "mesaj" } }
+    };
+    const RT_HW = { kontrol: "kontrol", give: "ver", books: "kitaplar", test: "test", curr: "mufredat", pool: "havuz", students: "ogrenciler", check: "kontrol-liste", track: "takip" };
+    const _rtInitHash = location.hash;
+    let _rtBusy = false;
+    const rtInv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));
+    function routeHash() {
+      if (!currentUser) return "";
+      const r = RT[currentUser.role]; if (!r) return "";
+      const parts = [r.pre];
+      if (currentUser.role === "parent") parts.push(r.tabs[state.activeParentTab || "ozet"] || "ozet");
+      else if (currentUser.role === "student") parts.push(r.tabs[state.activeStudentTab || "stu_entry"] || "giris");
+      else {
+        if (document.getElementById("kbOv")) { parts.push("pano", kb.kind === "help" ? "sorular" : "odev"); return "#/" + parts.join("/"); }
+        const t = state.activeTeacherTab || "guidance"; parts.push(r.tabs[t] || "rehberlik");
+        if (t === "homework") parts.push(RT_HW[state.hwSubTab || "kontrol"] || "kontrol");
+      }
+      return "#/" + parts.join("/");
+    }
+    function syncHash(push = true) {
+      if (_rtBusy || !currentUser) return;
+      const h = routeHash(); if (!h || location.hash === h) return;
+      try { history[push ? "pushState" : "replaceState"](null, "", location.pathname + location.search + h); } catch (_) {}
+      document.title = "Ykp's Takip • " + h.slice(2).split("/").slice(1).join(" › ");
+    }
+    function routeValid(hash) { const p = String(hash || "").replace(/^#\/?/, "").split("/"); return currentUser && RT[currentUser.role] && p[0] === RT[currentUser.role].pre; }
+    function applyRoute(hash) {
+      if (!routeValid(hash)) return false;
+      const p = String(hash).replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+      const r = RT[currentUser.role];
+      _rtBusy = true;
+      try {
+        if (currentUser.role === "parent") { const k = rtInv(r.tabs)[p[1]]; if (k && k !== state.activeParentTab) _rt.switchParentTab(k); }
+        else if (currentUser.role === "student") { const k = rtInv(r.tabs)[p[1]]; if (k && k !== state.activeStudentTab) _rt.switchSectionTab(k); }
+        else {
+          if (p[1] === "pano") { const kind = p[2] === "sorular" ? "help" : "hw"; if (!document.getElementById("kbOv") || kb.kind !== kind) _rt.kbOpen(kind); return true; }
+          if (document.getElementById("kbOv")) _rt.kbClose();
+          const k = rtInv(r.tabs)[p[1]];
+          if (k && k !== state.activeTeacherTab) _rt.switchSectionTab(k);
+          if (k === "homework" && p[2]) { const sk = rtInv(RT_HW)[p[2]]; if (sk && sk !== (state.hwSubTab || "kontrol")) _rt.switchHwSubTab(sk); }
+        }
+      } catch (e) { console.error("route", e); }
+      finally { _rtBusy = false; }
+      return true;
+    }
+    const _rt = { switchSectionTab, switchHwSubTab, switchParentTab, kbOpen, kbClose, afterLogin, logout };
+    switchSectionTab = function (...a) { const r = _rt.switchSectionTab.apply(this, a); syncHash(); return r; };
+    switchHwSubTab = function (...a) { const r = _rt.switchHwSubTab.apply(this, a); syncHash(); return r; };
+    switchParentTab = function (...a) { const r = _rt.switchParentTab.apply(this, a); syncHash(); return r; };
+    kbOpen = function (...a) { const wasOpen = !!document.getElementById("kbOv"); const r = _rt.kbOpen.apply(this, a); syncHash(!wasOpen); return r; };
+    kbClose = function (...a) { const r = _rt.kbClose.apply(this, a); syncHash(); return r; };
+    afterLogin = async function (...a) {
+      const r = await _rt.afterLogin.apply(this, a);
+      const want = location.hash || _rtInitHash;
+      if (!(want && applyRoute(want))) syncHash(false); else syncHash(false);
+      return r;
+    };
+    logout = async function (...a) {
+      const r = await _rt.logout.apply(this, a);
+      if (!currentUser) try { history.replaceState(null, "", location.pathname + location.search); document.title = "Ykp's Takip"; } catch (_) {}
+      return r;
+    };
+    window.addEventListener("popstate", () => { if (currentUser && !applyRoute(location.hash)) syncHash(false); });
+
     initSupabaseClient();
     try { navigator.storage?.persist?.(); } catch (_) { /* desteklenmiyor */ }
     registerServiceWorker();
