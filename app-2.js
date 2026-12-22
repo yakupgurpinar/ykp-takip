@@ -1,119 +1,3 @@
-    function sieReadForm() {
-      const v = k => (document.getElementById(k)?.value || "").trim();
-      const br = v("sieBranch") === NEW_BRANCH ? v("sieNewBranch") : v("sieBranch");
-      const track = TRACKS.includes(v("sieTrack")) ? v("sieTrack") : "LGS";
-      return { name: v("sieName"), no: v("sieNo"), branch: br, grade: Number(v("sieGrade")) || null, track, field: track === "YKS" ? (v("sieField") || "SAY") : "LGS", mentor: v("sieMentor") };
-    }
-
-    function sieChanges(s, f) {
-      const ch = [];
-      if (f.name !== s.name) ch.push(`Ad: ${s.name} → ${f.name}`);
-      if (f.no !== String(s.studentNo || "")) ch.push(`No: ${s.studentNo || "-"} → ${f.no || "-"}`);
-      if (f.branch !== s.branch) ch.push(`Şube: ${s.branch || "-"} → ${f.branch || "-"}`);
-      if (f.grade && f.grade !== studentGrade(s)) ch.push(`Sınıf: ${gradeLabel(studentGrade(s))} → ${gradeLabel(f.grade)}`);
-      if (f.track !== inferStudentTrack(s)) ch.push(`Kademe: ${trackShort(inferStudentTrack(s))} → ${trackShort(f.track)}`);
-      if (f.track === "YKS" && f.field !== inferStudentFieldType(s)) ch.push(`Alan: ${inferStudentFieldType(s)} → ${f.field}`);
-      if (lowerU(f.mentor) !== lowerU(s.mentorUsername)) ch.push(`Mentör: ${teacherName(s.mentorUsername)} → ${teacherName(f.mentor)}`);
-      return ch;
-    }
-
-    function sieRefreshSummary(id) {
-      const s = state.students.find(x => x.id === id);
-      const el = document.getElementById("sieSummary");
-      if (!s || !el) return;
-      const ch = sieChanges(s, sieReadForm());
-      el.innerHTML = ch.length ? `<b>Değişecek:</b> ${ch.map(escapeHtml).join(" • ")}` : `<span style="color:var(--muted);">Henüz değişiklik yok.</span>`;
-    }
-
-    async function saveStudentInfo(id) {
-      if (!currentUser?.superAdmin) return;
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      const f = sieReadForm();
-      if (!f.name) return alert("Ad soyad boş olamaz.");
-      if (!f.branch) return alert("Şube seçin ya da yeni şube adı yazın.");
-      if (f.no && state.students.some(x => x.id !== id && String(x.studentNo) === f.no)) return alert("Bu öğrenci numarası başka bir öğrencide kayıtlı.");
-      const ch = sieChanges(s, f);
-      if (!ch.length) { document.getElementById("studentInfoEditor")?.remove(); return showNotice("Değişiklik yok."); }
-      if (!confirm(`${s.name} için şu değişiklikler kaydedilsin mi?\n\n• ${ch.join("\n• ")}`)) return;
-      const patch = { full_name: f.name, student_no: f.no, branch: f.branch, grade: f.grade, track: f.track, field_type: f.field, mentor_username: f.mentor };
-      try {
-        await ensureBranchExists(f.branch);
-        if (usingCloudData()) {
-          const { error } = await supaClient.from("profiles").update(patch).eq("username", s.username);
-          if (error) throw new Error(error.message);
-        }
-      } catch (err) { return alert("Kaydedilemedi: " + (err.message || "")); }
-      Object.assign(s, { name: f.name, studentNo: f.no, branch: f.branch, grade: f.grade, track: f.track, fieldType: f.field, mentorUsername: f.mentor });
-      saveState();
-      document.getElementById("studentInfoEditor")?.remove();
-      populateTeacherSelectors();
-      renderDashboard();
-      showNotice(`✅ ${f.name}: ${ch.join(" • ")}`);
-    }
-
-    // ---------- Öğrenci listesi: arama, filtre, toplu değişiklik ----------
-    function renderAdminStudentList() {
-      const sList = document.getElementById("superAdminStudentList");
-      if (!sList) return;
-      const q = trLow(state.stuListQ || "");
-      const brF = state.stuListBr || "";
-      const allBr = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
-      const filtered = state.students
-        .filter(s => state.activeTrackFilter === "ALL" || inferStudentTrack(s) === state.activeTrackFilter)
-        .filter(s => !brF || s.branch === brF)
-        .filter(s => !q || trLow(`${s.name} ${s.studentNo} ${s.username} ${s.mentorUsername}`).includes(q))
-        .sort((a, b) => String(a.branch).localeCompare(String(b.branch), "tr", { numeric: true }) || String(a.name).localeCompare(String(b.name), "tr"));
-      stuListSel = new Set([...stuListSel].filter(id => state.students.some(s => s.id === id)));
-      const isSA = Boolean(currentUser?.superAdmin);
-      const allOn = filtered.length && filtered.every(s => stuListSel.has(s.id));
-      window.__stuListIds = filtered.map(s => s.id);
-      sList.innerHTML = `
-        <div class="grid" style="grid-template-columns: minmax(180px, 2fr) minmax(130px, 1fr); align-items:end; margin-bottom:8px;">
-          <div><label for="stuListQ">Ara</label><input id="stuListQ" value="${escapeHtml(state.stuListQ || "")}" placeholder="Ad, numara, kullanıcı adı, mentör…" oninput="state.stuListQ=this.value; clearTimeout(window.__slq); window.__slq=setTimeout(() => { window.__slqFocus = true; renderAdminStudentList(); }, 250);" /></div>
-          <div><label for="stuListBr">Şube</label><select id="stuListBr" onchange="state.stuListBr=this.value; renderAdminStudentList();"><option value="">Tüm şubeler</option>${allBr.map(b => `<option ${b === brF ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select></div>
-        </div>
-        ${isSA ? `<div class="bulk-bar ${stuListSel.size ? "on" : ""}">
-          <b>${stuListSel.size ? `${stuListSel.size} öğrenci seçili` : "Toplu değişiklik için öğrenci seçin"}</b>
-          <select id="bulkBranch" aria-label="Yeni şube" onchange="document.getElementById('bulkNewBranch').classList.toggle('hidden', this.value !== '${NEW_BRANCH}')">${branchOptionsHtml("", true)}</select>
-          <input id="bulkNewBranch" class="hidden" placeholder="Yeni şube adı" maxlength="30" style="max-width:150px;" />
-          <select id="bulkMentor" aria-label="Yeni mentör">${mentorOptionsHtml("", true)}</select>
-          <select id="bulkGrade" aria-label="Yeni sınıf düzeyi"><option value="">— sınıf düzeyi değiştirme —</option>${gradeOptionsHtml(0)}</select>
-          <select id="bulkTrack" aria-label="Yeni kademe"><option value="">— kademe değiştirme —</option><option value="ORTA">Ortaokul (5–7)</option><option value="LGS">LGS (8)</option><option value="LISE">Lise (9–11)</option><option value="YKS:SAY">YKS • Sayısal</option><option value="YKS:EA">YKS • Eşit Ağırlık</option><option value="YKS:SOZ">YKS • Sözel</option></select>
-          <button type="button" class="primary" onclick="applyBulkStudentChange()" ${stuListSel.size ? "" : "disabled"}>Seçilenlere uygula</button>
-          ${stuListSel.size ? `<button type="button" class="chip-btn" onclick="stuListSel.clear(); renderAdminStudentList();">Seçimi temizle</button>` : ""}
-        </div>` : ""}
-        <div class="table-wrap">
-          <table>
-            <thead><tr>${isSA ? `<th style="width:28px;"><input type="checkbox" aria-label="Tümünü seç" ${allOn ? "checked" : ""} onchange="toggleAllStu(this.checked)" style="width:auto; min-height:0;" /></th>` : ""}<th>Sınıf / Kademe</th><th>No</th><th>Ad Soyad</th><th>Şube</th><th>Mentör</th><th>${authState.active ? "Hesap" : "Şifre"}</th><th>İşlem</th></tr></thead>
-            <tbody>
-              ${filtered.map(s => {
-                const trk = inferStudentTrack(s);
-                const fld = trk === "YKS" ? ` ${inferStudentFieldType(s)}` : "";
-                const canEdit = canTeacherEditStudent(s);
-                const sid = escapeHtml(s.id);
-                return `<tr class="${stuListSel.has(s.id) ? "row-sel" : ""}">
-                  ${isSA ? `<td><input type="checkbox" aria-label="${escapeHtml(s.name)} seç" ${stuListSel.has(s.id) ? "checked" : ""} onchange="this.checked ? stuListSel.add('${sid}') : stuListSel.delete('${sid}'); renderAdminStudentList();" style="width:auto; min-height:0;" /></td>` : ""}
-                  <td><span class="pill ${isYksFam(trk) ? "pill-purple" : "pill-blue"}">${escapeHtml(gradeLabel(studentGrade(s)))} • ${escapeHtml(trackShort(trk))}${escapeHtml(fld)}</span></td>
-                  <td>${escapeHtml(s.studentNo || "-")}</td>
-                  <td><strong>${escapeHtml(s.name)}</strong></td>
-                  <td>${escapeHtml(s.branch)}</td>
-                  <td>${escapeHtml(teacherName(s.mentorUsername))}</td>
-                  <td>${authState.active ? (s.hasAuth ? '<span class="pill pill-green">🔒 Hesap aktif</span>' : '<span class="pill pill-amber">Hesap yok</span>') : `<code>${escapeHtml(s.password || "123")}</code>`}</td>
-                  <td style="white-space:nowrap;">
-                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Düzenle</button>` : ""}
-                    ${canEdit ? `<button type="button" class="link-btn" onclick="resetStudentPassword('${sid}')">${authState.active && !s.hasAuth ? "Hesap Aç" : "Şifre Sıfırla"}</button>` : ""}
-                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentWeeklyReport('${sid}')">📄 Rapor</button> <button type="button" class="danger" style="padding:5px 9px; min-height:30px;" onclick="deleteStudentAccount('${sid}')">Sil</button>` : ""}
-                  </td>
-                </tr>`;
-              }).join("") || `<tr><td colspan="8" style="color:var(--muted);">Bu filtrede öğrenci yok.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-        <small style="color:var(--muted); display:block; margin-top:6px;">${filtered.length} öğrenci gösteriliyor. Yıl sonunda sınıf atlatmak için şubeyi filtreleyip "Tümünü seç" ve yeni şubeyi seçerek tek seferde taşıyabilirsiniz.</small>`;
-      if (window.__slqFocus) { window.__slqFocus = false; const inp = document.getElementById("stuListQ"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
-    }
-
     function toggleAllStu(on) {
       (window.__stuListIds || []).forEach(id => on ? stuListSel.add(id) : stuListSel.delete(id));
       renderAdminStudentList();
@@ -4186,7 +4070,8 @@
 
     // ---------- 📷 Hızlı fotoğraf kontrolü ----------
     const pcState = { list: [], i: 0, done: 0 };
-    function openPhotoCheck() {
+    function openPhotoCheck() { return kbOpen("hw"); }
+    function openPhotoCheckOld() {
       pcState.list = pendingPhotoChecks(); pcState.i = 0; pcState.done = 0;
       if (!pcState.list.length) return showNotice("📷 Onay bekleyen fotoğraflı ödev yok. 👏");
       const dlg = hwDialog("📷 Hızlı fotoğraf kontrolü", `<div id="pcBody"></div>`);

@@ -1,3 +1,291 @@
+    // =========================================================
+    // 🗂️ PANO: FOTOĞRAFLI ÖDEV KONTROLÜ & ÖĞRETMENE SORULANLAR (Kanban + işaretleme)
+    // =========================================================
+    const kb = { kind: "hw", q: "", subj: "", cls: "", sel: "", tool: "red", strokes: [], zoom: 1, img: null };
+    const KB_HELP_PRESETS = ["Çözümü fotoğrafta işaretledim, adımları takip et.", "Konu anlatımını tekrar izle, sonra benzer 5 soru çöz.", "İşlem hatası var; kırmızıyla işaretlediğim yere bak.", "Yarın derste birlikte bakalım."];
+    const KB_HW_PRESETS = ["Harika gayret, hatalı soruları telafi olarak tekrar çöz.", "Çok özenli, tebrikler!", ...HW_NOTE_PRESETS];
+    function kbInit(name) { return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toLocaleUpperCase("tr-TR"); }
+    function kbHue(name) { let h = 0; for (const c of String(name || "")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+    function kbAv(s) { return `<span class="kb-av" style="--h:${kbHue(s?.name)}">${escapeHtml(kbInit(s?.name || s?.username))}</span>`; }
+    function kbAgo(iso) { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const day = d.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }), now = new Date().toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }); const t = d.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }); return day === now ? `Bugün ${t}` : fmtDateTimeTr(iso); }
+    async function kbTPhotoUrl(p) { if (!p) return ""; if (p.startsWith("data:")) return p; return getMistakePhotoUrl({ photoPath: p }); }
+
+    function kbHwItems() {
+      const out = { pend: [], fix: [], ok: [] };
+      const lim = todayStr(-21);
+      myCheckableHws().forEach(h => hwAudience(h).forEach(s => {
+        if (!(saFull() || canTeachIn(h.subject, s.branch))) return;
+        const r = hwStatusRow(h, s.username); if (!r) return;
+        const it = { key: h.id + "|" + s.username, h, s, r };
+        if (r.photo_path && !r.teacher_status) out.pend.push(it);
+        else if ((r.teacher_status === "partial" || r.teacher_status === "missing") && String(r.checked_at || "").slice(0, 10) >= lim) out.fix.push(it);
+        else if (r.teacher_status === "complete" && (r.photo_path || r.teacher_photo_path) && String(r.checked_at || "").slice(0, 10) >= lim) out.ok.push(it);
+      }));
+      const by = k => (a, b) => String(b.r[k] || "").localeCompare(String(a.r[k] || ""));
+      out.pend.sort(by("done_at")); out.fix.sort(by("checked_at")); out.ok.sort(by("checked_at"));
+      return out;
+    }
+    function kbHelpItems() {
+      const mine = new Map(state.students.map(s => [s.username, s]));
+      const out = { pend: [], fix: [], ok: [] };
+      (state.helpRequests || []).filter(h => mine.has(h.student_username)).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).forEach(h => {
+        const it = { key: h.id, h, s: mine.get(h.student_username) };
+        (h.status === "open" ? out.pend : h.status === "answered" ? out.fix : out.ok).push(it);
+      });
+      out.ok = out.ok.slice(0, 20);
+      return out;
+    }
+    function kbFilter(list) {
+      const q = trLow(kb.q);
+      return list.filter(it => (!kb.cls || it.s?.branch === kb.cls) && (!kb.subj || it.h.subject === kb.subj)
+        && (!q || trLow(`${it.s?.name} ${it.h.subject} ${it.h.title || ""} ${it.h.topic || ""} ${it.h.note || ""}`).includes(q)));
+    }
+    function kbItems() { const all = kb.kind === "hw" ? kbHwItems() : kbHelpItems(); return { all, f: { pend: kbFilter(all.pend), fix: kbFilter(all.fix), ok: kbFilter(all.ok) } }; }
+    function kbFind(key) { const { all } = kbItems(); return [...all.pend, ...all.fix, ...all.ok].find(i => i.key === key) || null; }
+
+    function kbOpen(kind = "hw", key = "") {
+      kb.kind = kind; kb.sel = key; kb.q = ""; kb.cls = ""; kb.subj = "";
+      document.getElementById("kbOv")?.remove();
+      const ov = document.createElement("div"); ov.id = "kbOv"; ov.className = "kb-ov"; ov.setAttribute("role", "dialog");
+      document.body.appendChild(ov); document.body.classList.add("kb-open");
+      if (kind === "help" && usingCloudData()) loadExtrasFromCloud().then(() => kbRender(true));
+      kbRender();
+    }
+    function kbClose() { document.getElementById("kbOv")?.remove(); document.body.classList.remove("kb-open"); try { renderHwHub(mySubjectsList().length > 0); renderTeacherHelp(); if (konuVisible()) renderKonuCheck(); } catch (_) {} }
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("kbOv") && !document.getElementById("hwDialog")) kbClose(); });
+
+    function kbRender(keepSide = false) {
+      const ov = document.getElementById("kbOv"); if (!ov) return;
+      const isHw = kb.kind === "hw";
+      const { all, f } = kbItems();
+      const pool = [...all.pend, ...all.fix, ...all.ok];
+      if (!kb.sel || !pool.some(i => i.key === kb.sel)) { kb.sel = (f.pend[0] || f.fix[0] || f.ok[0])?.key || ""; keepSide = false; }
+      const subs = Array.from(new Set(pool.map(i => i.h.subject).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
+      const brs = Array.from(new Set(pool.map(i => i.s?.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      const cols = isHw ? [["pend", "Bekleyen foto", "k-blue"], ["fix", "Telafi / tekrar", "k-orange"], ["ok", "Onaylandı", "k-green"]] : [["pend", "Yeni soru", "k-blue"], ["fix", "Cevaplandı", "k-green"], ["ok", "Kapandı", "k-gray"]];
+      const total = all.pend.length + all.fix.length + all.ok.length;
+      const head = `<header class="kb-head">
+          <div class="kb-brand"><img src="img/emblem-128.webp" alt="" width="44" height="44" /><div><b>${isHw ? "Ödev Takip Panosu" : "Öğretmene Sorulanlar"}</b><small>${escapeHtml(currentUser?.name || "")} • ${total} kayıt</small></div></div>
+          <div class="kb-switch"><button type="button" class="${isHw ? "on" : ""}" onclick="kbOpen('hw')">${si("goster")} Fotoğraflı ödev</button><button type="button" class="${!isHw ? "on" : ""}" onclick="kbOpen('help')">${si("mesaj")} Öğrenci soruları</button></div>
+          <button type="button" class="kb-x" onclick="kbClose()" aria-label="Kapat">✕</button>
+        </header>
+        <div class="kb-filters">
+          <label class="kb-search">${si("ara")}<input id="kbQ" placeholder="Öğrenci, ders ya da konu ara" value="${escapeHtml(kb.q)}" oninput="kb.q=this.value; kbRenderCols()" /></label>
+          <select onchange="kb.subj=this.value; kbRenderCols()"><option value="">Ders: tümü</option>${subs.map(s => `<option ${s === kb.subj ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>
+          <select onchange="kb.cls=this.value; kbRenderCols()"><option value="">Sınıf: tümü</option>${brs.map(s => `<option ${s === kb.cls ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>
+          <span class="kb-live">${authState.active ? `<i></i> Canlı` : "Yerel mod"}</span>
+        </div>`;
+      if (!keepSide || !ov.querySelector(".kb-body")) {
+        ov.innerHTML = `<div class="kb-shell">${head}<div class="kb-body"><div class="kb-board" id="kbBoard"></div><aside class="kb-side" id="kbSide"></aside></div></div>`;
+        kbRenderCols(); kbRenderSide();
+      } else { ov.querySelector(".kb-head").outerHTML; kbRenderCols(); }
+      ov.dataset.cols = JSON.stringify(cols);
+    }
+    function kbRenderCols() {
+      const ov = document.getElementById("kbOv"), board = document.getElementById("kbBoard"); if (!board) return;
+      const isHw = kb.kind === "hw";
+      const cols = isHw ? [["pend", "Bekleyen foto", "k-blue"], ["fix", "Telafi / tekrar", "k-orange"], ["ok", "Onaylandı", "k-green"]] : [["pend", "Yeni soru", "k-blue"], ["fix", "Cevaplandı", "k-green"], ["ok", "Kapandı", "k-gray"]];
+      const { f } = kbItems();
+      const card = it => {
+        const h = it.h, s = it.s, r = it.r;
+        let meta, thumb = "", badge = "", time;
+        if (isHw) {
+          meta = `${escapeHtml(h.subject)} • ${escapeHtml(kcClean ? kcClean(h.title) : h.title)}`;
+          thumb = r.photo_path ? `<img class="kb-thumb" alt="" data-hw-photo="${escapeHtml(r.photo_path)}" src="${BLANK_GIF}" />` : "";
+          time = kbAgo(r.teacher_status ? r.checked_at : r.done_at);
+          badge = !r.teacher_status ? `<span class="kb-badge b-wait">${si("bekliyor")} Bekliyor</span>` : (r.teacher_status === "complete" ? `<span class="kb-badge b-ok">${si("onay")} Onaylandı</span>` : `<span class="kb-badge b-fix">${si(r.teacher_status === "missing" ? "red" : "dikkat")} ${TSTAT[r.teacher_status].label}</span>`);
+          const sc = hwScoreText(r);
+          meta += `<div class="kb-sub">${r.photo_path ? `${si("goster")} Fotoğraf yüklendi` : "Fotoğraf yok"}${sc ? " • " + sc : ""}${r.teacher_note ? `<br>“${escapeHtml(r.teacher_note)}”` : ""}</div>`;
+        } else {
+          meta = `${escapeHtml(h.subject)}${h.topic ? " • " + escapeHtml(h.topic) : ""}<div class="kb-sub">${escapeHtml(String(h.note || "").slice(0, 90))}${h.answer_text ? `<br>↳ “${escapeHtml(String(h.answer_text).slice(0, 70))}”` : ""}</div>`;
+          thumb = appThumbHtml(h.photo_path, h.photo_data, "", "kb-thumb");
+          time = kbAgo(h.answered_at || h.created_at);
+          badge = h.status === "open" ? `<span class="kb-badge b-wait">${si("bekliyor")} Cevap bekliyor</span>` : (h.status === "answered" ? `<span class="kb-badge b-ok">${si("onay")} Cevaplandı</span>` : `<span class="kb-badge">Kapandı</span>`);
+        }
+        return `<button type="button" class="kb-card ${it.key === kb.sel ? "on" : ""}" onclick="kbSelect('${escapeHtml(it.key)}')">
+          <div class="kb-card-h">${kbAv(s)}<b>${escapeHtml(s?.name || "")}</b><small>${escapeHtml(s?.branch || "")}</small></div>
+          <div class="kb-meta">${meta}</div>${thumb}
+          <div class="kb-card-f"><span>${si("takvim")} ${escapeHtml(time || "")}</span>${badge}</div></button>`;
+      };
+      board.innerHTML = cols.map(([k, t, c]) => `<section class="kb-col ${c}"><div class="kb-col-h"><b>${t}</b><em>${f[k].length}</em></div>
+        <div class="kb-col-b">${f[k].length ? f[k].map(card).join("") : `<div class="kb-empty">${k === "pend" ? (isHw ? "Bekleyen fotoğraf yok 👏" : "Yeni soru yok 👏") : "Kayıt yok"}</div>`}</div></section>`).join("");
+      hydrateHwThumbs(board); hydratePathThumbs(board);
+    }
+    function kbSelect(key) {
+      kb.sel = key; kb.strokes = []; kb.zoom = 1;
+      document.querySelectorAll("#kbBoard .kb-card").forEach(c => c.classList.toggle("on", c.getAttribute("onclick").includes(`'${key}'`)));
+      kbRenderSide();
+      if (window.innerWidth <= 900) document.getElementById("kbSide")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function kbRenderSide() {
+      const side = document.getElementById("kbSide"); if (!side) return;
+      const it = kb.sel ? kbFind(kb.sel) : null;
+      kb.strokes = []; kb.img = null;
+      if (!it) { side.innerHTML = `<div class="kb-side-empty"><img src="img/owl-motivasyon.webp?v=3" alt="" width="90" /><b>Bir kart seçin</b><small>Fotoğrafı büyütüp üzerine işaretleyebilir, not yazıp öğrenciye gönderebilirsiniz.</small></div>`; return; }
+      const isHw = kb.kind === "hw", h = it.h, s = it.s, r = it.r;
+      const title = isHw ? `${escapeHtml(s.name)} • ${escapeHtml(h.title)}` : `${escapeHtml(s.name)} • ${escapeHtml(h.subject)}${h.topic ? " – " + escapeHtml(h.topic) : ""}`;
+      const photoKind = isHw ? (r.photo_path ? "hw" : "") : (h.photo_path || h.photo_data ? "help" : "");
+      const presets = isHw ? KB_HW_PRESETS : KB_HELP_PRESETS;
+      const curNote = isHw ? (r.teacher_note || "") : (h.answer_text || "");
+      const acts = isHw
+        ? `<button type="button" class="kb-btn ok" onclick="kbHwAct('complete')">${si("onay")} Onayla</button><button type="button" class="kb-btn fix" onclick="kbHwAct('makeup')">${si("yenile")} Telafi iste</button><button type="button" class="kb-btn ghost" onclick="kbHwAct('note')">${si("mesaj")} Not kaydet</button>`
+        : (h.status !== "closed" ? `<button type="button" class="kb-btn ghost" onclick="kbHelpClose()">${si("onay")} Kapat</button>` : "");
+      side.innerHTML = `
+        <div class="kb-side-h"><div><b>${isHw ? "Ödev inceleme" : "Soru inceleme"}</b><small>${title}</small></div><div class="kb-acts">${acts}</div></div>
+        ${isHw ? `<div class="kb-info">${escapeHtml(h.subject)} • ${escapeHtml(bookOf(h)?.title || "")}${h.due_date ? " • son gün " + ddmm(h.due_date) : ""}${hwScoreText(r) ? " • " + hwScoreText(r) : ""}${r.done ? " • öğrenci “yaptım” dedi" : ""}${r.parent_checked ? " • veli onayladı" : ""}</div>`
+          : `<div class="kb-info kb-q">“${escapeHtml(h.note || "(yalnızca fotoğraf)")}”<small>${escapeHtml(fmtDateTimeTr(h.created_at))}</small></div>`}
+        ${photoKind ? `<div class="kb-tools" role="toolbar" aria-label="İşaretleme araçları">
+            ${[["red", "✏️", "Kırmızı kalem"], ["green", "✔", "Yeşil kalem"], ["hl", "🖍", "Fosforlu"], ["text", "T", "Yazı ekle"], ["move", "✋", "Kaydır"]].map(([k, ic, t]) => `<button type="button" class="kb-tool t-${k} ${kb.tool === k ? "on" : ""}" title="${t}" onclick="kbTool('${k}')">${ic}</button>`).join("")}
+            <span class="kb-sep"></span>
+            <button type="button" class="kb-tool" title="Geri al" onclick="kb.strokes.pop(); kbDraw()">↶</button>
+            <button type="button" class="kb-tool" title="Temizle" onclick="kb.strokes=[]; kbDraw()">⌫</button>
+            <button type="button" class="kb-tool" title="Yakınlaştır" onclick="kbZoom()">🔍<small id="kbZl">1×</small></button>
+          </div>
+          <div class="kb-stage" id="kbStage"><div class="kb-loading">Fotoğraf yükleniyor…</div><canvas id="kbCanvas"></canvas></div>
+          ${isHw && r.teacher_photo_path ? `<small class="kb-hint">${si("onay")} Daha önce işaretlenmiş fotoğraf öğrenciye gönderildi. Yeniden işaretlerseniz güncellenir.</small>` : ""}
+          ${!isHw && (h.answer_photo_path || h.answer_photo_data) ? `<div class="kb-prev">${appThumbHtml(h.answer_photo_path, h.answer_photo_data, "Gönderilen cevap", "kb-thumb")}<small>Gönderilen cevap fotoğrafı</small></div>` : ""}`
+          : `<div class="kb-nophoto">${si("goster", "si-lg")} ${isHw ? "Bu ödeve fotoğraf eklenmemiş." : "Bu soruda fotoğraf yok."}</div>`}
+        <label class="kb-lbl" for="kbNote">${isHw ? "Öğrenciye not" : "Cevabınız"} <small>(öğrenci uygulamada görür${isHw ? "; Eksik/Yapmadı veliye Telegram'dan gider" : ", bağlıysa Telegram'dan bildirim alır"})</small></label>
+        <textarea id="kbNote" rows="3" maxlength="${isHw ? 200 : 1500}" placeholder="${isHw ? "Örn: Harika gayret, hatalı 2 soruyu telafi olarak tekrar çöz" : "Kısa açıklama ya da ipucu…"}">${escapeHtml(curNote)}</textarea>
+        <div class="kb-presets">${presets.map(p => `<button type="button" onclick="document.getElementById('kbNote').value=this.textContent">${escapeHtml(p)}</button>`).join("")}</div>
+        <div class="kb-big">${isHw
+          ? `<button type="button" class="kb-btn ok big" onclick="kbHwAct('complete')">${si("onay")} Ödevi onayla &amp; bildir</button><button type="button" class="kb-btn warn big" onclick="kbHwAct('makeup')">${si("yenile")} Telafi talebi gönder</button>`
+          : `<button type="button" class="kb-btn ok big" onclick="kbHelpAnswer()">${si("paylas")} ${h.status === "open" ? "Cevapla &amp; bildir" : "Cevabı güncelle"}</button>`}</div>`;
+      if (photoKind) {
+        const url = isHw ? await getHwPhotoUrl(r.photo_path) : (h.photo_data || await getMistakePhotoUrl({ photoPath: h.photo_path }));
+        if (kb.sel !== it.key) return;
+        if (!url) { const st = document.getElementById("kbStage"); if (st) st.innerHTML = `<div class="kb-loading">Fotoğraf açılamadı.</div>`; return; }
+        kbLoadImage(url);
+      }
+      hydratePathThumbs(side);
+    }
+    function kbTool(t) { kb.tool = t; document.querySelectorAll("#kbSide .kb-tool[class*='t-']").forEach(b => b.classList.toggle("on", b.classList.contains("t-" + t))); const c = document.getElementById("kbCanvas"); if (c) c.style.touchAction = t === "move" ? "auto" : "none"; }
+    function kbZoom() { kb.zoom = kb.zoom >= 2.5 ? 1 : kb.zoom + 0.75; const z = document.getElementById("kbZl"); if (z) z.textContent = (kb.zoom % 1 ? kb.zoom.toFixed(2).replace(/0$/, "") : kb.zoom) + "×"; kbSize(); }
+    function kbLoadImage(url) {
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = () => { kb.img = img; kb.tainted = false; document.querySelector("#kbStage .kb-loading")?.remove(); kbSize(); kbBind(); };
+      img.onerror = () => { if (img.crossOrigin) { const i2 = new Image(); i2.onload = () => { kb.img = i2; kb.tainted = true; document.querySelector("#kbStage .kb-loading")?.remove(); kbSize(); kbBind(); }; i2.src = url; } };
+      img.src = url;
+    }
+    function kbSize() {
+      const st = document.getElementById("kbStage"), c = document.getElementById("kbCanvas"); if (!st || !c || !kb.img) return;
+      const w = Math.max(200, (st.clientWidth - 2) * kb.zoom), h = w * kb.img.naturalHeight / kb.img.naturalWidth;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
+      c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); c._w = w; c._h = h;
+      kbDraw();
+    }
+    function kbStroke(ctx, s, w, h) {
+      ctx.save();
+      if (s.t === "text") { ctx.fillStyle = "#dc2626"; ctx.font = `700 ${Math.round(w * 0.04)}px "Segoe Print","Comic Sans MS",cursive`; ctx.fillText(s.text, s.p[0] * w, s.p[1] * h); ctx.restore(); return; }
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (s.t === "hl") { ctx.globalAlpha = 0.35; ctx.strokeStyle = "#facc15"; ctx.lineWidth = w * 0.03; }
+      else { ctx.strokeStyle = s.t === "green" ? "#16a34a" : "#dc2626"; ctx.lineWidth = Math.max(2, w * 0.006); }
+      ctx.beginPath(); s.pts.forEach(([x, y], i) => i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h));
+      if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * w + 0.5, s.pts[0][1] * h + 0.5);
+      ctx.stroke(); ctx.restore();
+    }
+    function kbDraw() {
+      const c = document.getElementById("kbCanvas"); if (!c || !kb.img) return;
+      const ctx = c.getContext("2d"); ctx.clearRect(0, 0, c._w, c._h); ctx.drawImage(kb.img, 0, 0, c._w, c._h);
+      kb.strokes.forEach(s => kbStroke(ctx, s, c._w, c._h));
+    }
+    function kbBind() {
+      const c = document.getElementById("kbCanvas"); if (!c || c._bound) return; c._bound = true;
+      c.style.touchAction = kb.tool === "move" ? "auto" : "none";
+      const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      let cur = null;
+      c.addEventListener("pointerdown", e => {
+        if (kb.tool === "move") return;
+        if (kb.tool === "text") { const p = pos(e); const t = prompt("Fotoğrafa yazılacak not:"); if (t) { kb.strokes.push({ t: "text", text: t.slice(0, 60), p }); kbDraw(); } return; }
+        cur = { t: kb.tool, pts: [pos(e)] }; kb.strokes.push(cur); c.setPointerCapture(e.pointerId); kbDraw();
+      });
+      c.addEventListener("pointermove", e => { if (!cur) return; cur.pts.push(pos(e)); kbDraw(); });
+      const end = () => { cur = null; };
+      c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+      window.addEventListener("resize", () => { if (document.getElementById("kbCanvas") === c) kbSize(); });
+    }
+    async function kbExport() {
+      if (!kb.img || !kb.strokes.length) return null;
+      if (kb.tainted) { showNotice("Fotoğraf güvenlik nedeniyle işaretli olarak kaydedilemedi; not gönderildi."); return null; }
+      const sc = Math.min(1, 1600 / Math.max(kb.img.naturalWidth, kb.img.naturalHeight));
+      const w = Math.round(kb.img.naturalWidth * sc), h = Math.round(kb.img.naturalHeight * sc);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d"); ctx.drawImage(kb.img, 0, 0, w, h); kb.strokes.forEach(s => kbStroke(ctx, s, w, h));
+      try { return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("boş")), "image/jpeg", 0.85)); }
+      catch (_) { showNotice("İşaretli fotoğraf oluşturulamadı; yalnızca not gönderildi."); return null; }
+    }
+    function kbNext(prevKey) {
+      const { f } = kbItems();
+      const list = f.pend; const n = list.find(i => i.key !== prevKey);
+      kb.sel = n ? n.key : prevKey;
+      kbRenderCols(); kbRenderSide();
+    }
+
+    async function kbHwAct(mode) {
+      const it = kbFind(kb.sel); if (!it) return;
+      const { h, s } = it;
+      const note = (document.getElementById("kbNote")?.value || "").trim();
+      const btns = document.querySelectorAll("#kbSide .kb-btn"); btns.forEach(b => b.disabled = true);
+      try {
+        const blob = await kbExport();
+        if (mode === "complete") await setHomeworkCheck(h.id, [s.username], "complete", note);
+        else if (mode === "makeup") await setHomeworkCheck(h.id, [s.username], "partial", note || "Telafi istendi");
+        else await setHomeworkCheck(h.id, [s.username], null, note);
+        if (blob) {
+          const ph = await uploadAppPhoto(s.username, "odevkontrol", blob);
+          const path = ph.path || ph.data;
+          if (usingCloudData()) {
+            const { error } = await supaClient.from("homework_status").update({ teacher_photo_path: path }).eq("homework_id", h.id).eq("student_username", s.username);
+            if (error) throw new Error(error.message);
+          }
+          const st = hwStatusRow(h, s.username); if (st) st.teacher_photo_path = path;
+          saveState();
+        }
+        if (mode === "makeup") await kbMakeup(h, s, note);
+        showNotice(mode === "complete" ? `${s.name}: ödev onaylandı${blob ? ", işaretli fotoğraf gönderildi" : ""}.` : mode === "makeup" ? `${s.name}: telafi ödevi verildi (2 gün).` : `${s.name}: not kaydedildi.`);
+        kbNext(it.key);
+      } catch (err) { alert("Kaydedilemedi: " + (err.message || "")); }
+      finally { btns.forEach(b => b.disabled = false); }
+    }
+    async function kbMakeup(h, s, note) {
+      if (!canTeachSubject(h.subject)) return;
+      const base = String(h.title).replace(/^Telafi:\s*/, "");
+      const row = { id: newUuid(), book_id: h.book_id, subject: h.subject, title: `Telafi: ${base}`, unit: h.unit || "", track: h.track, branch: s.branch || "", student_username: s.username, due_date: todayStr(2), note: ("Telafi ödevi" + (note ? " • " + note : "")).slice(0, 300), assignment_id: null, created_by: currentUser.username || "" };
+      if (usingCloudData()) { const { error } = await supaClient.from("book_homeworks").insert(row); if (error) throw new Error(error.message); }
+      state.bookHomeworks = [{ ...row, created_at: new Date().toISOString() }, ...(state.bookHomeworks || [])];
+      saveState();
+    }
+    async function kbHelpAnswer() {
+      const it = kbFind(kb.sel); if (!it) return;
+      const h = it.h;
+      const text = (document.getElementById("kbNote")?.value || "").trim();
+      const blob = await kbExport();
+      if (!text && !blob) return alert("Lütfen bir açıklama yazın ya da fotoğrafın üzerine işaretleyin.");
+      const btns = document.querySelectorAll("#kbSide .kb-btn"); btns.forEach(b => b.disabled = true);
+      try {
+        let photo = { path: h.answer_photo_path || null, data: null };
+        if (blob) photo = await uploadAppPhoto(h.student_username, "cevap", blob);
+        const patch = { status: "answered", answer_text: text, answer_photo_path: photo.path, answered_by: currentUser.name || currentUser.username, answered_at: new Date().toISOString() };
+        if (usingCloudData()) { const { error } = await supaClient.from("help_requests").update(patch).eq("id", h.id); if (error) throw new Error(error.message); }
+        Object.assign(h, patch, photo.data ? { answer_photo_data: photo.data } : {});
+        saveState();
+        showNotice(`${it.s?.name || "Öğrenci"}: cevap gönderildi; Telegram'a bağlıysa bildirim aldı.`);
+        kbNext(it.key);
+      } catch (err) { alert("Cevap gönderilemedi: " + (err.message || "")); }
+      finally { btns.forEach(b => b.disabled = false); }
+    }
+    async function kbHelpClose() { const it = kbFind(kb.sel); if (!it) return; await closeHelpRequest(it.h.id); kbNext(it.key); }
+
+    async function kbHydrateTP(root) {
+      for (const img of (root || document).querySelectorAll("img[data-tp]")) {
+        if (img.dataset.done) continue; img.dataset.done = "1";
+        const u = await kbTPhotoUrl(img.dataset.tp); if (u) img.src = u;
+      }
+    }
+    function kbTPhotoHtml(st) { return st?.teacher_photo_path ? `<div class="kb-tp"><img alt="Öğretmenin işaretlediği fotoğraf" data-tp="${escapeHtml(st.teacher_photo_path)}" src="${BLANK_GIF}" onclick="openImageLightbox(this.src, 'Öğretmenin işaretlediği fotoğraf')" /><small>${si("duzenle")} Öğretmenin işaretlediği fotoğraf — büyütmek için dokun</small></div>` : ""; }
+
     function renderStudentTopicWeakness(stu) {
       const box = document.getElementById("stuTopicWeaknessBox");
       if (!box) return;
@@ -1178,6 +1466,7 @@
         await loadHomeworkFromCloud();
         scheduleLiveRender();
         if (currentUser?.role === "teacher" && konuVisible() && !kcPop) renderKonuCheck();
+        if (document.getElementById("kbOv")) kbRenderCols();
       }, 1200);
     }
 
@@ -3306,35 +3595,5 @@ notify pgrst, 'reload schema';`;
         lines.push({ cls: "info", ico: "📚", text: `Bu hafta ${w.weekPages} sayfa kitap okudu.` });
       }
       return { lines, w };
-    }
-
-    function renderParentWeeklySummary(stu) {
-      const box = document.getElementById("parentWeeklySummaryBox");
-      const lightsBox = document.getElementById("parentTrafficLights");
-      if (!box || !lightsBox) return;
-      const { lines, w } = buildParentWeeklyLines(stu);
-      box.innerHTML = lines.map(l => `<div class="ws-line ${l.cls}"><span class="ws-ico">${l.ico}</span><span>${escapeHtml(l.text)}</span></div>`).join("");
-
-      const st = w.stat;
-      const regular = w.activeDays >= 6 ? "green" : (w.activeDays >= 4 ? "amber" : "red");
-      const tempo = w.pct >= 90 ? "green" : (w.pct >= 60 ? "amber" : "red");
-      let examColor = "gray", examText = "Henüz yeterli deneme yok";
-      if (st.deltaNet !== null) {
-        examColor = st.deltaNet >= 0 ? "green" : (st.deltaNet > -2 ? "amber" : "red");
-        examText = st.deltaNet >= 0 ? `Yükselişte (+${st.deltaNet.toFixed(2)} net)` : `Düşüşte (${st.deltaNet.toFixed(2)} net)`;
-      } else if (st.lastNet !== null) {
-        examColor = "gray";
-        examText = `Tek deneme: ${st.lastNet.toFixed(2)} net`;
-      }
-      const label = { green: "İyi", amber: "Takipte", red: "Destek gerekli", gray: "Veri yok" };
-      const item = (color, title, sub) => `
-        <div class="tl-item" title="${label[color]}">
-          <span class="tl-dot ${color}" aria-label="${label[color]}">${{ green: "✓", amber: "!", red: "✕", gray: "–" }[color]}</span>
-          <div><strong>${escapeHtml(title)} — ${label[color]}</strong><small>${escapeHtml(sub)}</small></div>
-        </div>`;
-      lightsBox.innerHTML =
-        item(regular, "Düzenlilik", `${w.activeDays}/7 gün çalıştı`) +
-        item(tempo, "Soru Temposu", `Haftalık hedefin %${w.pct}'i`) +
-        item(examColor, "Deneme Gidişatı", examText);
     }
 
