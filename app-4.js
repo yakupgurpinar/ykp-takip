@@ -950,13 +950,13 @@
           const doneBtnHtml = freshStu.actionTask
             ? (freshStu.actionCompleted
               ? `<span class="pill pill-green" style="margin-left:8px;">Tamamlandı (${escapeHtml(freshStu.actionCompletedAt || "Onaylı")})</span>`
-              : `<button type="button" class="success" style="padding:5px 11px; font-size:0.8rem; margin-left:8px;" onclick="markStudentActionCompleted(false, document.getElementById('inlineStudentFeedbackInput')?.value?.trim() || '')"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Tamamladım</button>`)
+              : `<button type="button" class="success" style="padding:5px 11px; font-size:0.8rem; margin-left:8px;" onclick="markStudentActionCompleted(false, document.getElementById('inlineStudentFeedbackInput')?.value?.trim() || '')"><img class="si" src="img/si-onay.webp?v=4" alt="" /> Tamamladım</button>`)
             : "";
           actionBanner.innerHTML = `
             <div><strong>🎯 Haftalık Koçluk Adımın:</strong> ${escapeHtml(freshStu.actionTask || freshStu.specialNote)}${freshStu.actionDueDate ? ` <em>(Hedef Tarih: ${escapeHtml(freshStu.actionDueDate)})</em>` : ""} ${doneBtnHtml}</div>
             <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
               <input id="inlineStudentFeedbackInput" value="${escapeHtml(freshStu.studentFeedback || "")}" placeholder="Öğretmene tek satırlık geri bildirim / takıldığım yer..." style="max-width:440px; margin-top:0;" />
-              <button type="button" class="link-btn" onclick="sendInlineStudentFeedback()"><img class="si" src="img/si-mesaj.webp?v=2" alt="" /> Öğretmene Not İlet</button>
+              <button type="button" class="link-btn" onclick="sendInlineStudentFeedback()"><img class="si" src="img/si-mesaj.webp?v=4" alt="" /> Öğretmene Not İlet</button>
             </div>
           `;
         } else {
@@ -1748,8 +1748,8 @@
             <td class="imp-notes">${[...i.errs.map(e => `<div class="ls-no">✘ ${escapeHtml(e)}</div>`), ...i.diff.map(d => `<div>↻ ${escapeHtml(d)}</div>`), ...i.warns.map(w => `<div class="imp-warn">⚠️ ${escapeHtml(w)}</div>`)].join("") || `<span class="ls-ok">✔</span>`}</td></tr>`).join("")}
         </tbody></table></div>
         <div class="row-actions">
-          <button type="button" id="impGoBtn" class="primary" onclick="commitStudentImport()"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Onayla ve <span>0</span> öğrenciyi ekle/güncelle</button>
-          <button type="button" class="chip-btn" onclick="impDownloadBackup('student')"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Mevcut listeyi yedekle (.json)</button>
+          <button type="button" id="impGoBtn" class="primary" onclick="commitStudentImport()"><img class="si" src="img/si-onay.webp?v=4" alt="" /> Onayla ve <span>0</span> öğrenciyi ekle/güncelle</button>
+          <button type="button" class="chip-btn" onclick="impDownloadBackup('student')"><img class="si" src="img/si-indir.webp?v=4" alt="" /> Mevcut listeyi yedekle (.json)</button>
           ${c("error") || items.some(i => i.warns.length) ? `<button type="button" class="chip-btn" onclick="impStudentReport()">Hata/uyarı raporu (.csv)</button>` : ""}
           <button type="button" onclick="closeHwDialog()">Vazgeç</button>
         </div>`);
@@ -1878,7 +1878,7 @@
               <tbody>
                 ${state.teachers.map(t => {
                   const cnt = state.students.filter(s => s.mentorUsername === t.username).length;
-                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)"><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> Admin yap</button>`)}</td><td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="editTeacherAccount('${escapeHtml(t.username)}')"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Güncelle</button>${t.username === currentUser?.username ? "" : ` <button type="button" class="chip-btn" style="color:var(--danger);" onclick="deleteTeacherAccount('${escapeHtml(t.username)}')"><img class="si" src="img/si-sil.webp?v=2" alt="" /> Sil</button>`}</td></tr>`;
+                  return `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.username)}</td><td>${t.superAdmin ? '<span class="pill pill-blue">Süper Admin</span>' : '<span class="pill pill-green">Öğretmen</span>'}</td><td>${cnt}</td><td>${t.username === currentUser?.username ? '<small style="color:var(--muted);">Siz</small>' : (t.superAdmin ? `<button type="button" class="link-btn" style="color:var(--danger);" onclick="setTeacherAdmin('${escapeHtml(t.username)}', false)">Adminliği kaldır</button>` : `<button type="button" class="link-btn" onclick="setTeacherAdmin('${escapeHtml(t.username)}', true)"><img class="si" src="img/si-yildiz.webp?v=4" alt="" /> Admin yap</button>`)}</td><td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="editTeacherAccount('${escapeHtml(t.username)}')"><img class="si" src="img/si-duzenle.webp?v=4" alt="" /> Güncelle</button>${t.username === currentUser?.username ? "" : ` <button type="button" class="chip-btn" style="color:var(--danger);" onclick="deleteTeacherAccount('${escapeHtml(t.username)}')"><img class="si" src="img/si-sil.webp?v=4" alt="" /> Sil</button>`}</td></tr>`;
                 }).join("")}
               </tbody>
             </table>
@@ -3268,7 +3268,7 @@
       box.classList.remove("hidden");
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <h4 style="margin:0;"><img class="si" src="img/si-yukselis.webp?v=2" alt="" /> ${escapeHtml(isTeacher ? stu.name : "Net Gelişimim")}${isTeacher ? " — Net Gelişimi" : ""}</h4>
+          <h4 style="margin:0;"><img class="si" src="img/si-yukselis.webp?v=4" alt="" /> ${escapeHtml(isTeacher ? stu.name : "Net Gelişimim")}${isTeacher ? " — Net Gelişimi" : ""}</h4>
           ${isTeacher ? `<small class="muted">Öğrenciyi "Grafik" kartındaki öğrenci seçiminden değiştirebilirsiniz.</small>` : (Number(stu.targetNet) > 0 ? "" : `<button type="button" class="link-btn" onclick="switchSectionTab('stu_coach')">🎯 Hedef netimi belirle</button>`)}
         </div>
         ${buildNetTrendHtml(stu, exams, { idSuffix: isTeacher ? "Tch" : "Stu", compare: isTeacher })}`;
@@ -3331,7 +3331,7 @@
       box.innerHTML = `
         <div class="exam-visual-grid">
           <div class="exam-visual-box">
-            <h4 style="margin-bottom:8px; font-size:0.92rem;"><img class="si" src="img/si-dusus.webp?v=2" alt="" /> Son ${n} Deneme Ortalama Net Kaybı (Ders Bazlı)</h4>
+            <h4 style="margin-bottom:8px; font-size:0.92rem;"><img class="si" src="img/si-dusus.webp?v=4" alt="" /> Son ${n} Deneme Ortalama Net Kaybı (Ders Bazlı)</h4>
             ${lossBarsHtml}
           </div>
           <div class="exam-visual-box">

@@ -515,7 +515,7 @@
       if (!due.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       box.classList.remove("hidden");
       const today = todayStr(0);
-      box.innerHTML = `<strong><img class="si" src="img/si-takvim.webp?v=2" alt="" /> Bugün tekrar zamanı gelen ${due.length} yanlışın var</strong>
+      box.innerHTML = `<strong><img class="si" src="img/si-takvim.webp?v=4" alt="" /> Bugün tekrar zamanı gelen ${due.length} yanlışın var</strong>
         <div style="font-size:0.8rem; margin-top:2px;">Fotoğrafa bakmadan önce soruyu yeniden çözmeyi dene; sonra "Tekrar ettim" de.</div>
         <div class="due-list">${due.map(({ m, st }) => `
           <div class="due-row">
@@ -625,7 +625,7 @@
         </div>
         <div class="row-actions" style="margin-top:8px;">
           <button type="button" class="chip-btn" onclick="fillPlanFromWeakTopics('${scope}','${escapeHtml(stu.id)}')">🎯 Konu eksiklerimden doldur</button>
-          <button type="button" class="chip-btn" onclick="copyLastWeekPlan('${scope}','${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Geçen haftayı kopyala</button>
+          <button type="button" class="chip-btn" onclick="copyLastWeekPlan('${scope}','${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=4" alt="" /> Geçen haftayı kopyala</button>
         </div>` : "";
 
       box.innerHTML = `
@@ -881,7 +881,7 @@
       ov.setAttribute("aria-label", "Veli görüşme raporu");
       ov.innerHTML = `
         <div class="report-toolbar">
-          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF olarak kaydet</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=4" alt="" /> Yazdır / PDF olarak kaydet</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page">${buildParentMeetingReportHtml(stu)}</div>`;
@@ -1180,7 +1180,7 @@
                   <div style="font-size:0.88rem;">${escapeHtml(h.answer_text || "")}</div>
                 </div>
               </div>
-              <div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="closeHelpRequest('${escapeHtml(h.id)}')"><img class="si" src="img/si-onay.webp?v=2" alt="" /> Anladım, kapat</button></div>` : ""}
+              <div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="closeHelpRequest('${escapeHtml(h.id)}')"><img class="si" src="img/si-onay.webp?v=4" alt="" /> Anladım, kapat</button></div>` : ""}
           </div>`).join("") : ""}`;
       refreshHelpTopicList();
       hydratePathThumbs(box);
@@ -1459,7 +1459,7 @@
         <label for="asgKey" style="margin-top:8px;">Cevap anahtarı <small style="color:var(--muted);">(${isYksFam(selTrack) ? "A–E" : "A–D"}; boşluklar önemsiz; iptal edilen soru için X)</small></label>
         <input id="asgKey" placeholder="Örn: ABCDA BBCDA CDABA DCBAB" autocomplete="off" style="font-family:ui-monospace, Menlo, monospace; letter-spacing:0.08em;" oninput="this.nextElementSibling.textContent = cleanKey(this.value).length + ' / ' + (document.getElementById('asgCount').value || 0) + ' cevap'" />
         <small style="color:var(--muted);">0 / 20 cevap</small>
-        <div class="row-actions"><button type="button" class="primary" onclick="createAssignment()"><img class="si" src="img/si-paylas.webp?v=2" alt="" /> Ödevi Ata</button></div>`;
+        <div class="row-actions"><button type="button" class="primary" onclick="createAssignment()"><img class="si" src="img/si-paylas.webp?v=4" alt="" /> Ödevi Ata</button></div>`;
         const t = document.getElementById("asgTitle"); if (t) t.value = keep.title;
       }
       document.getElementById("asgListWrap").innerHTML = `
@@ -1482,7 +1482,7 @@
             </details>
             <div class="row-actions" style="margin-top:6px;">
               <button type="button" class="chip-btn" onclick="toggleAssignmentActive('${escapeHtml(a.id)}')">${a.active === false ? "Teslimi yeniden aç" : "Teslimi kapat"}</button>
-              <button type="button" class="chip-btn" onclick="deleteAssignment('${escapeHtml(a.id)}')"><img class="si" src="img/si-sil.webp?v=2" alt="" /> Sil</button>
+              <button type="button" class="chip-btn" onclick="deleteAssignment('${escapeHtml(a.id)}')"><img class="si" src="img/si-sil.webp?v=4" alt="" /> Sil</button>
             </div>
           </div>`;
         }).join("") : `<div style="color:var(--muted); font-size:0.86rem;">Henüz ödev atanmadı.</div>`}`;
@@ -1568,10 +1568,10 @@
       const students = state.students.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
       box.innerHTML = `
         <small style="color:var(--muted); display:block; margin-bottom:8px;">Her pazar 03:00'te tüm veriler (öğrenciler, günlük kayıtlar, denemeler, koçluk notları, ödevler) otomatik yedeklenir; son 8 yedek saklanır. Yanlışlıkla silinen bir öğrencinin verisini buradan geri yükleyebilirsiniz.</small>
-        <div class="row-actions" style="margin-top:0;"><button type="button" class="primary" onclick="makeBackupNow()"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Şimdi yedek al</button></div>
+        <div class="row-actions" style="margin-top:0;"><button type="button" class="primary" onclick="makeBackupNow()"><img class="si" src="img/si-kaydet.webp?v=4" alt="" /> Şimdi yedek al</button></div>
         <div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Tür</th><th>İçerik</th><th></th></tr></thead><tbody>
           ${backupsCache.map(b => `<tr><td>${escapeHtml(fmtDateTimeTr(b.created_at))}</td><td>${b.kind === "auto" ? "Otomatik" : "Elle"}</td><td style="font-size:0.78rem;">${escapeHtml(Object.entries(b.counts || {}).map(([k, v]) => `${k}: ${v}`).join(" • ") || "—")}</td>
-            <td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="downloadBackup(${b.id})"><img class="si" src="img/si-indir.webp?v=2" alt="" /> JSON</button> <button type="button" class="chip-btn" onclick="runBackupRestoreTest(${b.id})" title="Canlı veriye dokunmadan geri yüklenebilirliği dener">🧪 Prova</button></td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">Henüz yedek yok.</td></tr>`}
+            <td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="downloadBackup(${b.id})"><img class="si" src="img/si-indir.webp?v=4" alt="" /> JSON</button> <button type="button" class="chip-btn" onclick="runBackupRestoreTest(${b.id})" title="Canlı veriye dokunmadan geri yüklenebilirliği dener">🧪 Prova</button></td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">Henüz yedek yok.</td></tr>`}
         </tbody></table></div>
         ${backupsCache.length ? `
         <h4 style="margin:12px 0 6px;">Bir öğrencinin verisini geri yükle</h4>
@@ -1943,7 +1943,7 @@
         const HW_MAIN = { kontrol: ["nv-yoklama", "Öğrenci × ödev tablosu"], give: ["nv-odev", "Sınıfa ya da öğrenciye"], books: ["nv-kutuphane", "Kaynak kitaplar"] };
         const okTabs = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test" && k !== "kontrol")) && (k !== "students" || (canGive && !currentUser.superAdmin)));
         const mains = okTabs.filter(([k]) => HW_MAIN[k]), rest = okTabs.filter(([k]) => !HW_MAIN[k]);
-        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=3" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
+        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=4" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
           + (rest.length ? `<div class="hw-more"><span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}</div>` : "");
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
@@ -2122,7 +2122,7 @@
     function hwModeSwitchHtml() {
       return `<div class="chip-row" style="margin-bottom:10px;">
         <button type="button" class="chip-btn ${hwCheckMode === "grid" ? "hw-tab-on" : ""}" onclick="hwCheckMode='grid'; renderHomeworkCheck();">🏫 Sınıf listesi</button>
-        <button type="button" class="chip-btn ${hwCheckMode === "single" ? "hw-tab-on" : ""}" onclick="hwCheckMode='single'; renderHomeworkCheck();"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Ödev ödev</button>
+        <button type="button" class="chip-btn ${hwCheckMode === "single" ? "hw-tab-on" : ""}" onclick="hwCheckMode='single'; renderHomeworkCheck();"><img class="si" src="img/si-kopyala.webp?v=4" alt="" /> Ödev ödev</button>
       </div>`;
     }
 
@@ -2169,7 +2169,7 @@
             <option value="all" ${range === "all" ? "selected" : ""}>Tümü (son 20)</option></select></div>
         </div>
         <div class="g-legend">Hücreye dokundukça değişir: <span class="g-cell g-none">?</span> Kontrol edilmedi → <span class="g-cell g-complete">✔</span> Tamamladı → <span class="g-cell g-partial">½</span> Eksik → <span class="g-cell g-missing">✘</span> Yapmadı → ? • <i class="g-dot"></i> öğrenci "yaptım" dedi • <i class="g-dot g-dot-p"></i> veli kontrol etti • 📷 öğrencinin fotoğrafı</div>
-        <div class="row-actions" style="margin:4px 0 8px;"><button type="button" class="chip-btn" onclick="exportHwGridExcel()"><img class="si" src="img/si-indir.webp?v=2" alt="" /> Excel'e aktar</button><button type="button" class="chip-btn" onclick="printHwGrid()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF</button></div>
+        <div class="row-actions" style="margin:4px 0 8px;"><button type="button" class="chip-btn" onclick="exportHwGridExcel()"><img class="si" src="img/si-indir.webp?v=4" alt="" /> Excel'e aktar</button><button type="button" class="chip-btn" onclick="printHwGrid()"><img class="si" src="img/si-yazdir.webp?v=4" alt="" /> Yazdır / PDF</button></div>
         ${!cols.length ? `<div style="color:var(--muted); padding:10px;">Bu seçimde ödev yok. "Gösterilen ödevler"i "Tümü" yapmayı deneyin.</div>` : `
         <div class="g-wrap"><table class="g-table">
           <thead>
@@ -2361,7 +2361,7 @@
           ${hwWeakSuggestHtml(book, units)}
           <div class="chip-row">${units.map(u => { const n = hws.filter(x => x.unit === u.name).length; const on = hwDraft.units.has(u.name);
             return `<button type="button" class="chip-btn ${on ? "hw-tab-on" : ""}" onclick="toggleHwUnit(this.dataset.u)" data-u="${escapeHtml(u.name)}">${weakSet.has(trLow(u.name)) ? "🎯 " : ""}${escapeHtml(u.name)}${n ? ` <small style="color:var(--success);">✓${n}</small>` : ""}</button>`; }).join("") || `<span style="color:var(--muted); font-size:0.84rem;">Bu kitapta ünite yok.</span>`}</div>
-          <div style="display:flex; gap:6px; margin-top:6px; max-width:480px;"><input id="hwNewUnit" placeholder="Listede yok mu? Yeni ünite/konu" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="chip-btn" onclick="addCustomUnitToBook()"><img class="si" src="img/si-ekle.webp?v=2" alt="" /> Ekle</button></div>
+          <div style="display:flex; gap:6px; margin-top:6px; max-width:480px;"><input id="hwNewUnit" placeholder="Listede yok mu? Yeni ünite/konu" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="chip-btn" onclick="addCustomUnitToBook()"><img class="si" src="img/si-ekle.webp?v=4" alt="" /> Ekle</button></div>
         </div></div>
 
         <div class="hw-step"><div class="hw-step-n">4</div><div class="hw-step-body">
@@ -2383,7 +2383,7 @@
 
         <div class="hw-summary">
           <div><strong>${nHw} ödev</strong> • ${book.student_username ? escapeHtml(audienceLabel(book)) : `${hwDraft.classes.size} sınıf, ${studentsN} öğrenci`} • ${escapeHtml(book.title)} • ${hwDraft.units.size ? escapeHtml([...hwDraft.units].join(", ")) : "ünite seçilmedi"} • son gün ${escapeHtml(vals.due ? formatTurkishLongDate(vals.due) : "—")}</div>
-          <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Ödevi Ver</button>
+          <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=4" alt="" /> Ödevi Ver</button>
         </div>
         ${book.student_username ? "" : hwTemplatePanelHtml()}` : ""}`;
       wrap.insertAdjacentHTML("beforeend", hwTemplateListHtml());
@@ -2695,7 +2695,7 @@
             <span class="sr-quick">${[7, 14, 30, 60, 90].map(d => `<button type="button" onclick="document.getElementById('srDaysSel').value=${d}; srRerender(); this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on')); this.classList.add('on')" class="${d === nd ? "on" : ""}">${d}</button>`).join("")}</span>
             <label>Son <select id="srExamsSel" onchange="srRerender()">${[1, 3, 5, 10].map(d => `<option value="${d}" ${d === ne ? "selected" : ""}>${d}</option>`).join("")}</select> deneme</label>
           </div>
-          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=4" alt="" /> Yazdır / PDF</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page sr-page">${buildStudentWeeklyReportHtml(stu)}</div>`;
@@ -2880,7 +2880,7 @@
     }
 
     const SI_MAP = {"🖨️":"yazdir","🖨":"yazdir","🔍":"ara","🔎":"ara","💾":"kaydet","🗑️":"sil","🗑":"sil","🔄":"yenile","📥":"indir","⬇️":"indir","⬇":"indir","📤":"paylas","✏️":"duzenle","✏":"duzenle","➕":"ekle","✅":"onay","❌":"red","⚠️":"uyari","⚠":"uyari","🔔":"bildirim","💬":"mesaj","📎":"ek","🔗":"baglanti","⚙️":"ayar","⚙":"ayar","📅":"takvim","🗓️":"takvim","🗓":"takvim","⭐":"yildiz","🏆":"kupa","🔥":"seri","ℹ️":"bilgi","🔒":"kilit","🔓":"acik-kilit","🔐":"kilit","⏰":"bekliyor","⏳":"bekliyor","👁️":"goster","👁":"goster","📈":"yukselis","📉":"dusus","📦":"arsiv","📋":"kopyala","❗":"dikkat","❓":"bilgi","📍":"konum","🙈":"gizle","🟢":"cevrimici"};
-    function si(name, cls = "") { return `<img class="si ${cls}" src="img/si-${name}.webp?v=2" alt="" />`; }
+    function si(name, cls = "") { return `<img class="si ${cls}" src="img/si-${name}.webp?v=4" alt="" />`; }
     function siFor(emoji) { const k = String(emoji || "").replace(/\uFE0F/g, ""); const n = SI_MAP[emoji] || SI_MAP[k]; return n ? si(n) : null; }
     const DLG_EMOJI_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|\p{Emoji_Modifier})*)\s*/u;
     function dlgIconize(title) {
@@ -3231,7 +3231,7 @@
 
     function hwHeaderStreakPill() {
       const n = hwStreakList().length;
-      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchSectionTab('konu')"><img class="si" src="img/si-uyari.webp?v=2" alt="" /> ${n} öğrenci üst üste ödev yapmadı</button>` : "";
+      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchSectionTab('konu')"><img class="si" src="img/si-uyari.webp?v=4" alt="" /> ${n} öğrenci üst üste ödev yapmadı</button>` : "";
     }
 
     function hwStreakBoxHtml() {
@@ -3322,7 +3322,7 @@
       ov.id = "reportOverlay";
       ov.className = "report-overlay";
       ov.innerHTML = `
-        <div class="report-toolbar"><button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=2" alt="" /> Yazdır / PDF</button><button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button></div>
+        <div class="report-toolbar"><button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=4" alt="" /> Yazdır / PDF</button><button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button></div>
         <div class="report-page hw-print">
           <div class="sr-head"><div class="sr-head-l"><div><div class="sr-eyebrow">Ödev Kontrol Çizelgesi</div><h1>${escapeHtml(g.cls)}${g.subj ? " • " + escapeHtml(g.subj) : ""}</h1><div class="sr-meta">${g.students.length} öğrenci • ${g.cols.length} ödev</div></div></div>
           <div class="sr-head-r"><div>${escapeHtml(formatTurkishLongDate(todayStr(0)))}</div><small>${escapeHtml(currentUser?.name || "")}</small></div></div>
@@ -3407,7 +3407,7 @@
           <div class="wp-progress"><span style="width:${Math.round(doneN / list.length * 100)}%"></span></div>
           <small style="color:var(--muted);">📷 Ödevini bitirince sayfanın fotoğrafını ekle; hem "yaptım" işaretlenir hem velin ve öğretmenin görür.</small>
         </div>
-        ${(() => { const sp = open.filter(h => h.student_username); return sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> Sana özel ödevler (${sp.length})</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : ""; })()}
+        ${(() => { const sp = open.filter(h => h.student_username); return sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=4" alt="" /> Sana özel ödevler (${sp.length})</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : ""; })()}
         ${Object.entries(bySub).sort().map(([sub, hs]) => `
           <h4 style="margin:12px 0 4px;">${escapeHtml(sub)} <small style="color:var(--muted); font-weight:500;">${hs.filter(h => hwDone(h, stu.username)).length}/${hs.length}</small></h4>
           ${hs.sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999"))).map(h => {
@@ -3457,12 +3457,12 @@
       const list = myHomeworks(stu)
         .filter(h => !h.due_date || (h.due_date >= todayStr(-7) && h.due_date <= todayStr(7)) || (!hwParentChecked(h, stu.username) && h.due_date < today && h.due_date >= todayStr(-14)))
         .sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999")));
-      if (!list.length) { const sp = myHomeworks(stu).filter(h => h.student_username && !hwDone(h, stu.username)); box.innerHTML = (sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> Çocuğunuza özel ödevler</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : "") + `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
+      if (!list.length) { const sp = myHomeworks(stu).filter(h => h.student_username && !hwDone(h, stu.username)); box.innerHTML = (sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=4" alt="" /> Çocuğunuza özel ödevler</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : "") + `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
       const waiting = list.filter(h => !hwParentChecked(h, stu.username)).length;
       list.sort((a, b) => (b.student_username ? 1 : 0) - (a.student_username ? 1 : 0));
       const spAll = myHomeworks(stu).filter(h => h.student_username);
       const spOpen = spAll.filter(h => !hwDone(h, stu.username));
-      const spBox = spAll.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=2" alt="" /> Öğretmenin çocuğunuza özel verdiği ödevler</b> <small class="muted">${spAll.length - spOpen.length}/${spAll.length} tamamlandı</small>${spOpen.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("") || `<div class="ih-stu-item"><span>Hepsi yapıldı 👏</span></div>`}</div>` : "";
+      const spBox = spAll.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=4" alt="" /> Öğretmenin çocuğunuza özel verdiği ödevler</b> <small class="muted">${spAll.length - spOpen.length}/${spAll.length} tamamlandı</small>${spOpen.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("") || `<div class="ih-stu-item"><span>Hepsi yapıldı 👏</span></div>`}</div>` : "";
       const withPhoto = list.filter(h => hwStatusRow(h, stu.username)?.photo_path && !hwParentChecked(h, stu.username)).length;
       box.innerHTML = spBox + `<small style="color:var(--muted); display:block; margin-bottom:6px;">Çocuğunuzun eklediği ödev fotoğrafına bakıp ya da defterini birlikte kontrol edip "Kontrol ettim"e basın; öğretmen de görür. Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir.</small>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${waiting ? `<span class="pill pill-amber">${waiting} ödev veli kontrolü bekliyor</span>` : `<span class="pill pill-green">Tüm ödevler kontrol edildi 👏</span>`}${withPhoto ? `<span class="pill pill-blue">📷 ${withPhoto} fotoğraf onayınızı bekliyor</span>` : ""}</div>
@@ -3506,7 +3506,7 @@
       const lateAll = Object.values(bySub).reduce((a, o) => a + o.late.length, 0);
       const streak = hwFailStreak(stu);
       return `<div class="info-box" style="margin-top:8px;">
-        <strong><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Kitap Ödevleri:</strong> ${list.filter(h => hwDone(h, stu.username)).length}/${list.length} tamam${lateAll ? ` • <span style="color:var(--danger); font-weight:700;">${lateAll} geciken</span>` : ""}${streak.n >= 2 ? ` • <span class="pill pill-red">Son ${streak.n} ödevi üst üste yapmadı</span>` : ""}
+        <strong><img class="si" src="img/si-kopyala.webp?v=4" alt="" /> Kitap Ödevleri:</strong> ${list.filter(h => hwDone(h, stu.username)).length}/${list.length} tamam${lateAll ? ` • <span style="color:var(--danger); font-weight:700;">${lateAll} geciken</span>` : ""}${streak.n >= 2 ? ` • <span class="pill pill-red">Son ${streak.n} ödevi üst üste yapmadı</span>` : ""}
         <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${Object.entries(bySub).map(([k, o]) => `<span class="pill ${o.late.length ? "pill-red" : (o.done === o.total ? "pill-green" : "pill-amber")}" title="${escapeHtml(o.late.join(", "))}">${escapeHtml(k)} ${o.done}/${o.total}</span>`).join("")}</div>
         ${lateAll ? `<div style="font-size:0.8rem; margin-top:6px;">Geciken: ${Object.entries(bySub).filter(([, o]) => o.late.length).map(([k, o]) => `<b>${escapeHtml(k)}</b> – ${escapeHtml(o.late.join(", "))}`).join(" • ")}</div>` : ""}
         <div style="margin-top:8px;">${hwReportCardHtml(stu)}</div>
@@ -3765,7 +3765,7 @@
         <div class="help-sign"><img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Fen • Matematik • Bilişim" /><div><b>Ykp's Takip</b><div>Yakup Gürpınar tarafından öğrencilerin günlük çalışmasını, ödevlerini ve sınav hazırlığını kolayca takip etmek için geliştirildi.</div></div></div>
         ${role === "all" ? "" : `<div class="chip-row" style="margin-bottom:8px;">${["student", "parent", "teacher"].map(k => `<button type="button" class="chip-btn ${k === role ? "hw-tab-on" : ""}" onclick="openHelpGuide('${k}')">${HELP_GUIDES[k].title}</button>`).join("")}</div>`}
         ${keys.map(k => `<div class="help-block"><h4>${HELP_GUIDES[k].title}</h4><ol>${HELP_GUIDES[k].items.map(([t, d]) => `<li><b>${escapeHtml(t)}:</b> ${escapeHtml(d)}</li>`).join("")}</ol></div>`).join("")}
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=2" alt="" /> KVKK Aydınlatma Metni</button></div>`);
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=4" alt="" /> KVKK Aydınlatma Metni</button></div>`);
       ov.querySelector(".hw-dlg").style.maxWidth = "680px";
     }
 
@@ -3804,7 +3804,7 @@
         <div class="row-actions" style="margin-top:6px;">
           ${branches.length > 1 ? `<select style="max-width:160px;" onchange="state.linkBranch=this.value; renderLinkStatusPanel();"><option value="">Tüm sınıflar</option>${branches.map(b => `<option ${b === br ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select>` : ""}
           <label style="display:flex; gap:6px; align-items:center; margin:0; font-weight:600;"><input type="checkbox" style="width:auto; min-height:0;" ${onlyMissing ? "checked" : ""} onchange="state.linkOnlyMissing=this.checked; renderLinkStatusPanel();" /> Yalnızca eksikler</label>
-          <button type="button" class="chip-btn" onclick="copyLinkReminder()"><img class="si" src="img/si-kopyala.webp?v=2" alt="" /> Eksiklere hatırlatma metnini kopyala</button>
+          <button type="button" class="chip-btn" onclick="copyLinkReminder()"><img class="si" src="img/si-kopyala.webp?v=4" alt="" /> Eksiklere hatırlatma metnini kopyala</button>
         </div>
         <div class="table-wrap"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th>Öğrenci bildirim<br/><small>Telegram / 📱</small></th><th>Veli bildirim<br/><small>Telegram / 📱</small></th><th>Öğrenci KVKK</th><th>Veli KVKK</th></tr></thead>
           <tbody>${shown.map(r => `<tr><td><b>${escapeHtml(r.s.name)}</b> <small style="color:var(--muted);">${escapeHtml(r.s.studentNo || "")}</small></td><td>${escapeHtml(r.s.branch || "")}</td><td>${ok(r.st)}</td><td>${ok(r.pt)}</td><td>${kv(r.sk)}</td><td>${kv(r.pk)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">${onlyMissing ? "Eksik yok 👏" : "Öğrenci yok."}</td></tr>`}</tbody>
@@ -3872,7 +3872,7 @@
             <small style="color:var(--muted);">Anahtarı kimseyle (sohbet, e-posta) paylaşmayın; sistem anahtarı hiçbir zaman ekranda göstermez.</small>
           </div>
         </div>
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()"><img class="si" src="img/si-yenile.webp?v=2" alt="" /> Yenile</button></div>`;
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()"><img class="si" src="img/si-yenile.webp?v=4" alt="" /> Yenile</button></div>`;
     }
 
     async function runPhotoCleanupNow() {
@@ -3953,7 +3953,7 @@
         <div id="sieSummary" class="sie-summary"></div>
         <small style="color:var(--muted); display:block; margin-top:6px;">Sınıf değişince öğrenci yeni sınıfın ödevlerini görür ve yeni sınıfın ders öğretmenlerine bağlanır; eski ödev geçmişi ve tüm kayıtları korunur. Mentör değişince öğrenciyi yeni mentör takip eder. Öğrenci numarası değişirse öğrenci ve veli yeni numarayla giriş yapar; şifre değişmez.</small>
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Kaydet</button>
+          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=4" alt="" /> Kaydet</button>
           ${canTeacherEditStudent(s) ? `<button type="button" class="chip-btn" onclick="resetStudentPassword('${escapeHtml(s.id)}')">🔑 ${authState.active && !s.hasAuth ? "Hesap aç" : "Şifre sıfırla"}</button>` : ""}
           <button type="button" class="chip-btn" onclick="openStudentWeeklyReport('${escapeHtml(s.id)}')">📄 Rapor</button>
           <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()">Vazgeç</button>
@@ -4067,7 +4067,7 @@
                   <td>${escapeHtml(teacherName(s.mentorUsername))}</td>
                   <td>${authState.active ? (s.hasAuth ? '<span class="pill pill-green">🔒 Hesap aktif</span>' : '<span class="pill pill-amber">Hesap yok</span>') : `<code>${escapeHtml(s.password || "123")}</code>`}</td>
                   <td style="white-space:nowrap;">
-                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=2" alt="" /> Düzenle</button>` : ""}
+                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=4" alt="" /> Düzenle</button>` : ""}
                     ${canEdit ? `<button type="button" class="link-btn" onclick="resetStudentPassword('${sid}')">${authState.active && !s.hasAuth ? "Hesap Aç" : "Şifre Sıfırla"}</button>` : ""}
                     ${isSA ? `<button type="button" class="link-btn" onclick="openStudentWeeklyReport('${sid}')">📄 Rapor</button> <button type="button" class="danger" style="padding:5px 9px; min-height:30px;" onclick="deleteStudentAccount('${sid}')">Sil</button>` : ""}
                   </td>

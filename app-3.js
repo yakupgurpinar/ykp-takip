@@ -122,7 +122,7 @@
       const side = document.getElementById("kbSide"); if (!side) return;
       const it = kb.sel ? kbFind(kb.sel) : null;
       kb.strokes = []; kb.img = null;
-      if (!it) { side.innerHTML = `<div class="kb-side-empty"><img src="img/owl-motivasyon.webp?v=3" alt="" width="90" /><b>Bir kart seçin</b><small>Fotoğrafı büyütüp üzerine işaretleyebilir, not yazıp öğrenciye gönderebilirsiniz.</small></div>`; return; }
+      if (!it) { side.innerHTML = `<div class="kb-side-empty"><img src="img/owl-motivasyon.webp?v=4" alt="" width="90" /><b>Bir kart seçin</b><small>Fotoğrafı büyütüp üzerine işaretleyebilir, not yazıp öğrenciye gönderebilirsiniz.</small></div>`; return; }
       const isHw = kb.kind === "hw", h = it.h, s = it.s, r = it.r;
       const title = isHw ? `${escapeHtml(s.name)} • ${escapeHtml(h.title)}` : `${escapeHtml(s.name)} • ${escapeHtml(h.subject)}${h.topic ? " – " + escapeHtml(h.topic) : ""}`;
       const photoKind = isHw ? (r.photo_path ? "hw" : "") : (h.photo_path || h.photo_data ? "help" : "");
@@ -3053,7 +3053,7 @@ notify pgrst, 'reload schema';`;
           </div>
         </div>
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveTelegramSettings()"><img class="si" src="img/si-kaydet.webp?v=2" alt="" /> Ayarları Kaydet</button>
+          <button type="button" class="primary" onclick="saveTelegramSettings()"><img class="si" src="img/si-kaydet.webp?v=4" alt="" /> Ayarları Kaydet</button>
           <button type="button" onclick="telegramSetupBot()">${botReady ? "🔄 Botu Yeniden Kur" : "🤖 Botu Kur"}</button>
           <button type="button" class="link-btn" onclick="telegramSendTest()">📨 Şimdi test özeti gönder</button>
         </div>` : ""}
@@ -3584,7 +3584,7 @@ notify pgrst, 'reload schema';`;
 
     /** Boş durum kutusu (ikon + başlık + açıklama + isteğe bağlı aksiyon) */
     function emptyStateHtml(icon, title, text = "", actionHtml = "") {
-      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/owl-motivasyon.webp?v=3" alt="" onerror="this.remove()" /><span class="es-badge">${siFor(icon) || icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
+      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/owl-motivasyon.webp?v=4" alt="" onerror="this.remove()" /><span class="es-badge">${siFor(icon) || icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
     }
 
     /** Öğrencinin son 7 gününe ait özet metrikler */
