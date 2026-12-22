@@ -1446,14 +1446,35 @@
     function curOverviewHtml() {
       const branches = Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).sort(p3BranchSort);
       if (!branches.length) return "";
-      const allSubs = Array.from(new Set(branches.flatMap(curSubjectsFor)));
-      return `<h4 style="margin:16px 0 6px;">🏫 Okul geneli müfredat ilerlemesi</h4>
-        <div class="table-wrap"><table class="p3-table"><thead><tr><th>Sınıf</th>${allSubs.map(s => `<th>${escapeHtml(SUBJECT_SHORT[s] || s)}</th>`).join("")}</tr></thead>
-        <tbody>${branches.map(b => `<tr><td><b>${escapeHtml(b)}</b></td>${allSubs.map(s => {
-          if (!curSubjectsFor(b).includes(s)) return `<td class="p3-na">·</td>`;
-          const p = curProgress(b, s);
-          return `<td class="${p.pct >= 60 ? "p3-good" : (p.pct >= 30 ? "p3-mid" : "p3-bad")}" style="cursor:pointer;" onclick="state.curBranch='${escapeHtml(b)}'; state.curSubject=${escapeHtml(JSON.stringify(s))}; renderCurriculumPane();">%${p.pct}</td>`;
-        }).join("")}</tr>`).join("")}</tbody></table></div>`;
+      const lvlOf = b => isYksFam(branchTrack(b)) ? "lise" : "orta";
+      const groups = [["orta", "Ortaokul", "5–8. sınıf (LGS dahil)", "sub-lgs"], ["lise", "Lise", "9–12. sınıf (YKS dahil)", "sub-yks"]]
+        .map(([k, t, d, ic]) => ({ k, t, d, ic, brs: branches.filter(b => lvlOf(b) === k) })).filter(g => g.brs.length);
+      let sel = state.curLevel || "all"; if (sel !== "all" && !groups.some(g => g.k === sel)) sel = "all";
+      const cls = p => p >= 60 ? "good" : (p >= 30 ? "mid" : "bad");
+      const cell = (b, s) => {
+        if (!curSubjectsFor(b).includes(s)) return `<td class="cv-na">—</td>`;
+        const p = curProgress(b, s);
+        return `<td class="cv-c cv-${cls(p.pct)}" title="${escapeHtml(b + " • " + s)}: ${p.done}/${p.total} konu" onclick="state.curBranch='${escapeHtml(b)}'; state.curSubject=${escapeHtml(JSON.stringify(s))}; renderCurriculumPane(); document.getElementById('hwFormWrap')?.scrollIntoView?.();">
+          <b>%${p.pct}</b><i><span style="width:${p.pct}%"></span></i></td>`;
+      };
+      const table = g => {
+        const subs = Array.from(new Set(g.brs.flatMap(curSubjectsFor)));
+        const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const rowAvg = b => avg(subs.filter(s => curSubjectsFor(b).includes(s)).map(s => curProgress(b, s).pct));
+        const colAvg = s => avg(g.brs.filter(b => curSubjectsFor(b).includes(s)).map(b => curProgress(b, s).pct));
+        const all = avg(g.brs.map(rowAvg).filter(x => x !== null)) ?? 0;
+        return `<section class="cv-card">
+          <div class="cv-head"><img src="img/${g.ic}.webp?v=3" alt="" width="40" height="40" /><div><b>${g.t}</b><small>${g.d} • ${g.brs.length} sınıf • ${subs.length} ders</small></div>
+            <div class="cv-ring cv-${cls(all)}" style="--p:${all}"><span>%${all}</span></div></div>
+          <div class="table-wrap"><table class="cv-table"><thead><tr><th class="cv-st">Sınıf</th>${subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(SUBJECT_SHORT[s] || s)}</th>`).join("")}<th>Ort.</th></tr></thead>
+          <tbody>${g.brs.map(b => { const ra = rowAvg(b); return `<tr><td class="cv-st"><b>${escapeHtml(b)}</b><small>${state.students.filter(x => x.branch === b).length} öğr.</small></td>${subs.map(s => cell(b, s)).join("")}<td class="cv-avg cv-${cls(ra ?? 0)}">${ra === null ? "—" : "%" + ra}</td></tr>`; }).join("")}</tbody>
+          <tfoot><tr><td class="cv-st">Ortalama</td>${subs.map(s => { const a = colAvg(s); return `<td class="cv-avg cv-${cls(a ?? 0)}">${a === null ? "—" : "%" + a}</td>`; }).join("")}<td class="cv-avg cv-${cls(all)}">%${all}</td></tr></tfoot></table></div>
+        </section>`;
+      };
+      return `<div class="cv-top"><h4>🏫 Okul geneli müfredat ilerlemesi</h4>
+          ${groups.length > 1 ? `<div class="bcx-segs">${[["all", "Tümü"], ...groups.map(g => [g.k, g.t])].map(([k, l]) => `<button type="button" class="bcx-seg ${sel === k ? "on" : ""}" onclick="state.curLevel='${k}'; saveState(); renderCurriculumPane()">${l}</button>`).join("")}</div>` : ""}</div>
+        <small class="cv-legend"><span class="cv-dot cv-good"></span>%60+ <span class="cv-dot cv-mid"></span>%30–59 <span class="cv-dot cv-bad"></span>%30 altı • Hücreye dokununca o sınıfın konu listesi açılır.</small>
+        ${groups.filter(g => sel === "all" || g.k === sel).map(table).join("")}`;
     }
     async function toggleCurriculumTopic(branch, subject, topic) {
       if (!canTeachIn(subject, branch)) return alert("Bu sınıfın bu dersine yetkiniz yok.");
