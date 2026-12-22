@@ -1,0 +1,22 @@
+name: Duman testi
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright kur
+        run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
+      - name: Sözdizimi kontrolü
+        run: for f in app-*.js; do node --check "$f"; done
+      - name: Sunucuyu başlat
+        run: python3 -m http.server 8080 >/dev/null 2>&1 &
+      - name: Duman testi
+        run: node tests/smoke.cjs http://localhost:8080/index.html
