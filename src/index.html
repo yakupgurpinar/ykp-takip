@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+<!--@@prod-->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<!--@@end-->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ykp's Takip" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<!--@@prod-->
+  <title>Ykp's Takip — Öğrenci Takip Sistemi • Yakup Gürpınar</title>
+<!--@@end-->
+<!--@@demo-->
+  <title>Ykp's Takip — Demo</title>
+  <meta name="claude:search" content="LGS ve YKS öğrencileri için günlük soru, kitap ve deneme takip uygulamasının örnek verili demo sürümü. Öğrenci, veli ve öğretmen panelleri; günlük soru grafikleri, net trendi, çalışma takvimi ve koçluk notları içerir. Öğrenci takip sistemi, deneme analizi panosu." />
+<!--@@end-->
+  <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+<!--@@prod-->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<!--@@end-->
+  <style>
+<!--@@css-->
+  </style>
+</head>
+<body>
+  <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
+  <svg width="0" height="0" style="position:absolute; overflow:hidden;" aria-hidden="true" focusable="false">
+    <symbol id="ygLogo" viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="ygBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#0f1f5c"/>
+          <stop offset="0.55" stop-color="#1d4ed8"/>
+          <stop offset="1" stop-color="#0891b2"/>
+        </linearGradient>
+        <linearGradient id="ygMono" x1="72" y1="72" x2="128" y2="122" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#bfdbfe"/>
+        </linearGradient>
+      </defs>
+      <!-- zemin -->
+      <rect x="4" y="4" width="192" height="192" rx="46" fill="url(#ygBg)"/>
+      <rect x="4" y="4" width="192" height="192" rx="46" fill="none" stroke="#93c5fd" stroke-opacity="0.55" stroke-width="2"/>
+      <!-- köşe devre izleri (mühendislik) -->
+      <g stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.6" fill="none" stroke-linecap="round">
+        <path d="M18 150H34L42 158V176"/>
+        <path d="M182 150H166L158 158V176"/>
+      </g>
+      <g fill="#bae6fd" fill-opacity="0.6">
+        <circle cx="18" cy="150" r="2.6"/><circle cx="42" cy="176" r="2.6"/>
+        <circle cx="182" cy="150" r="2.6"/><circle cx="158" cy="176" r="2.6"/>
+      </g>
+      <!-- yörünge halkası -->
+      <circle cx="100" cy="96" r="74" fill="none" stroke="#bfdbfe" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="2 7"/>
+      <!-- merkeze bağlanan izler -->
+      <g stroke-width="2.2" stroke-linecap="round">
+        <line x1="73" y1="81" x2="61" y2="73" stroke="#4ade80"/>
+        <line x1="127" y1="81" x2="139" y2="73" stroke="#fde047"/>
+        <line x1="100" y1="127" x2="100" y2="141" stroke="#67e8f9"/>
+      </g>
+      <circle cx="67" cy="77" r="2.6" fill="#4ade80"/>
+      <circle cx="133" cy="77" r="2.6" fill="#fde047"/>
+      <circle cx="100" cy="134" r="2.6" fill="#67e8f9"/>
+      <!-- FEN: atom -->
+      <circle cx="43" cy="63" r="21" fill="#ffffff" fill-opacity="0.1" stroke="#4ade80" stroke-width="2.2"/>
+      <g fill="none" stroke="#4ade80" stroke-width="1.6">
+        <ellipse cx="43" cy="63" rx="13.5" ry="5"/>
+        <ellipse cx="43" cy="63" rx="13.5" ry="5" transform="rotate(60 43 63)"/>
+        <ellipse cx="43" cy="63" rx="13.5" ry="5" transform="rotate(120 43 63)"/>
+      </g>
+      <circle cx="43" cy="63" r="2.8" fill="#bbf7d0"/>
+      <!-- MATEMATİK: π -->
+      <circle cx="157" cy="63" r="21" fill="#ffffff" fill-opacity="0.1" stroke="#fde047" stroke-width="2.2"/>
+      <text x="157" y="72" text-anchor="middle" fill="#fde047" font-size="26" font-weight="700" font-family="Georgia, 'Times New Roman', serif">π</text>
+      <!-- BİLGİSAYAR MÜHENDİSLİĞİ: </> -->
+      <circle cx="100" cy="162" r="21" fill="#ffffff" fill-opacity="0.1" stroke="#67e8f9" stroke-width="2.2"/>
+      <text x="100" y="167" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="800" font-family="ui-monospace, Menlo, monospace">&lt;/&gt;</text>
+      <!-- MONOGRAM -->
+      <circle cx="100" cy="96" r="31" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2"/>
+      <text x="100" y="106" text-anchor="middle" fill="url(#ygMono)" font-size="28" font-weight="900" letter-spacing="-1" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif">YG</text>
+    </symbol>
+  </svg>
+  <div id="syncProgressBar" class="sync-bar hidden" aria-hidden="true"></div>
+  <div id="floatingChartTooltip" class="vcol-tooltip"></div>
+  <div id="liveNotice" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ================= ÜST BAŞLIK ================= -->
+  <div id="appSplash" class="app-splash" aria-hidden="true"><img src="img/emblem-400.webp" alt="" width="132" height="132" /><b>Ykp's Takip</b><span class="splash-dots"><i></i><i></i><i></i></span></div>
+  <div id="printHeader" class="print-only"><img src="img/emblem-128.webp" alt="" width="44" height="44" /><div><b>Ykp's Takip</b><span id="printHeaderTitle"></span></div><small id="printHeaderDate"></small></div>
+  <header>
+    <div class="brand">
+      <img class="brand-emblem" src="img/emblem-128.webp" width="44" height="44" alt="Ykp's Takip amblemi" />
+      <div>
+        <h1>Ykp's Takip <span class="brand-sub">Öğrenci Takip Sistemi</span></h1>
+        <small>Yakup Gürpınar — Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</small>
+      </div>
+    </div>
+    <div class="header-status">
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleThemeMode()">🌙 Koyu Tema</button>
+      <button type="button" id="headerTgBtn" class="theme-toggle-btn hidden" onclick="openHeaderTg()"><img class="si" src="img/si-bildirim.webp?v=5" alt="" /> Bildirimler</button>
+      <button type="button" id="headerPwBtn" class="theme-toggle-btn hidden" onclick="openOwnPasswordDialog()"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> Şifrem</button>
+      <span id="lastSyncBadge" class="badge" title="Verilerin en son kaydedildiği / eşitlendiği saat">Son Eşitleme: —</span>
+<!--@@demo-->
+      <div class="info-box help-box" style="margin-bottom:14px;">
+        <strong>🧪 Demo sürümü</strong> — örnek verilerle çalışır, gerçek veritabanına bağlanmaz; yaptığınız değişiklikler yalnızca bu tarayıcıda kalır.<br/>
+        Öğrenci: <code>101</code> / <code>123</code> • Veli: <code>101</code> / <code>123</code> • YKS öğrencisi: <code>201</code> / <code>123</code> • Öğretmen: <code>yakup</code> / <code>1q2w3e</code>
+      </div>
+
+<!--@@end-->
+      <span id="dbStatusBadge" class="badge" title="Bulut veritabanı bağlantı durumu">Bağlanıyor…</span>
+      <span id="netStatusBadge" class="badge hidden" title="Bağlantı ve bekleyen gönderimler"></span>
+      <button type="button" id="installAppBtn" class="theme-toggle-btn hidden install-only-browser" onclick="installApp()">📲 Uygulamayı Yükle</button>
+      <span id="userBadge" class="badge hidden"></span>
+      <button type="button" id="quickSearchBtn" class="hdr-icon-btn hidden" title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama" onclick="openQuickSearch()"><img class="si" src="img/si-ara.webp?v=5" alt="" /> </button>
+      <button type="button" id="profileBtn" class="hdr-profile hidden" aria-haspopup="menu" aria-label="Profil menüsü" onclick="toggleProfileMenu(event)"><span id="profileAvatar">?</span><i id="profileDot" class="hidden"></i></button>
+    </div>
+  </header>
+  <div id="offlineBar" class="offline-bar hidden" role="status" aria-live="polite"></div>
+  <div id="syncBar" class="sync-bar" aria-hidden="true"></div>
+
+  <!-- ================= PENCERE: Öğrenci giriş notu ================= -->
+  <div id="studentLoginNoteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginNoteTitle">
+    <div class="modal-card" style="max-width:640px;">
+      <h3 id="loginNoteTitle" style="color:var(--primary); margin-bottom:6px;">📌 Öğretmen Notu &amp; Haftalık Koçluk Adımı</h3>
+      <small id="loginNoteMeta" style="color:var(--muted); display:block; margin-bottom:12px;"></small>
+      <div id="loginNoteBody" class="note-banner"></div>
+      <div id="loginActionBox" class="alert-box hidden"></div>
+      <div style="margin-bottom:12px;">
+        <label for="modalStudentFeedbackInput">Öğretmene Kısa Geri Bildirim / Takıldığım Yer (İsteğe Bağlı)</label>
+        <input id="modalStudentFeedbackInput" placeholder="Örn: Paragrafta hızlandım ama 2 testte zorlandım" />
+      </div>
+      <div class="row-actions" style="justify-content:flex-end; margin-top:0;">
+        <button type="button" class="success" onclick="markStudentActionCompleted(true)"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Adımı Tamamladım &amp; Gönder</button>
+        <button type="button" class="primary" onclick="closeStudentLoginNoteModal(true)">Notu Okudum</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PENCERE: Giriş bilgileri (geçici şifreler) ================= -->
+  <div id="credentialsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="credentialsTitle">
+    <div class="modal-card" style="max-width:720px;">
+      <h3 id="credentialsTitle" style="margin-bottom:6px;">🔑 Giriş Bilgileri</h3>
+      <div class="alert-box" style="margin-bottom:12px;">
+        Bu şifreler <strong>yalnızca şimdi</strong> gösterilir; sistem şifreleri saklamaz. Pencereyi kapatmadan önce kopyalayın veya Excel olarak indirin.
+        Öğrenci ve velisi <strong>öğrenci numarası + bu şifre</strong> ile girer (e-posta gerekmez); öğrenci girişten sonra şifresini değiştirebilir.
+      </div>
+      <div id="credentialsTableBox"></div>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button type="button" onclick="copyCredentials()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Kopyala</button>
+        <button type="button" class="link-btn" onclick="downloadCredentialsExcel()">Excel Olarak İndir</button>
+        <button type="button" class="primary" onclick="closeCredentialsModal()">Kaydettim, Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PENCERE: İlk 3 tebrik ================= -->
+  <div id="top3Modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="top3Title">
+    <div class="modal-card" style="max-width:560px; text-align:center;">
+      <div style="font-size:2.6rem; line-height:1;">🏆</div>
+      <h3 id="top3Title" style="color:var(--primary); margin:8px 0;">🏆 Tebrikler! İlk 3'tesiniz</h3>
+      <p id="top3Ranks" style="font-size:0.9rem; color:var(--muted); margin-top:0;"></p>
+      <div class="alert-box" style="margin-bottom:14px;">
+        <strong>Tebrikler. Teşekkür ederim. Başarılarının devamını dilerim.</strong>
+      </div>
+      <p style="margin:0 0 14px; font-size:0.88rem; color:var(--muted);">
+        — Yakup Gürpınar (Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi)
+      </p>
+      <div class="row-actions" style="justify-content:center; margin-top:0;">
+        <button type="button" class="primary" onclick="closeTop3Modal()">Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PENCERE: Öğrenci detayı (öğretmen) ================= -->
+  <div id="studentDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailStudentTitle">
+    <div class="modal-card">
+      <div class="section-head" style="margin-bottom:0;">
+        <div>
+          <h3 id="detailStudentTitle">Öğrenci Detayı</h3>
+          <small id="detailStudentMeta" class="section-desc"></small>
+        </div>
+        <div class="row-actions" style="margin:0;">
+          <button type="button" id="sieOpenBtn" class="hidden" onclick="openStudentInfoEditor(detailTargetStudentId)"><img class="si" src="img/si-duzenle.webp?v=5" alt="" /> Bilgileri düzenle</button>
+          <button type="button" id="srReportBtn" class="primary hidden" onclick="openStudentWeeklyReport(detailTargetStudentId)">📄 Öğrenci Raporu</button>
+          <button type="button" class="primary" onclick="openMonthlyReport(detailTargetStudentId)">📄 Aylık Karne</button>
+          <button type="button" class="primary" onclick="openParentMeetingReport(detailTargetStudentId)"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Veli Görüşme Raporu</button>
+          <button type="button" class="primary" onclick="openTermReport(detailTargetStudentId)"><img class="si" src="img/si-mezun.webp?v=5" alt="" /> Dönem Sonu Raporu</button>
+          <button type="button" onclick="closeStudentDetailModal()" aria-label="Pencereyi kapat">✕ Kapat</button>
+        </div>
+      </div>
+
+      <div id="detailGuidanceSummary" class="info-box" style="margin-top:12px; margin-bottom:0;"></div>
+      <div id="detailStudentFeedbackBox" class="alert-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
+      <div id="detailParentNoteBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0; border-left:4px solid var(--success);"></div>
+      <div id="detailTopicWeaknessBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+      <div id="detailMistakePhotosBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
+      <div id="detailReflectionBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+      <div id="detailIndivBox"></div>
+      <div id="detailPeerBox"></div>
+      <div id="detailHomeworkBox"></div>
+      <div id="detailGoalBox"></div>
+      <div id="detailTargetBox" class="tg-box"></div>
+      <div id="detailScoreSim" style="margin-top:10px;"></div>
+      <details class="panel" style="margin-top:10px;" open>
+        <summary><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Haftalık Çalışma Planı</summary>
+        <div class="panel-body"><div id="detailWeeklyPlanBox"></div></div>
+      </details>
+
+      <div class="modal-section">
+        <h4 class="step-title"><span class="step-num">1</span> Öğretmen Notu &amp; Haftalık Koçluk Adımı</h4>
+        <label style="margin-bottom:4px;">Hazır Koçluk Şablonları (tek tıkla doldurur)</label>
+        <div class="row-actions" style="margin-top:4px; margin-bottom:10px;">
+          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('paragraf')">📖 Paragraf Hızlanma Planı</button>
+          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('yanlis')">🧪 Yanlış Defteri &amp; Analiz</button>
+          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('ritim')"><img class="si" src="img/si-bekliyor.webp?v=5" alt="" /> Düzenli Günlük Ritim</button>
+          <button type="button" class="chip-btn" onclick="applyCoachingTemplate('deneme')">🎯 Deneme Süre &amp; Turlama</button>
+        </div>
+
+        <label for="teacherSpecialNoteInput">Öğretmen Notu <small class="muted">(öğrenci görür)</small></label>
+        <textarea id="teacherSpecialNoteInput" placeholder="Öğrencinize özel çalışma veya motivasyon notu yazın..."></textarea>
+
+        <div class="grid" style="margin-top:10px;">
+          <div>
+            <label for="teacherActionTaskInput">Haftalık Koçluk Adımı <small class="muted">(öğrenci görür)</small></label>
+            <input id="teacherActionTaskInput" placeholder="Örn: Her gün 25 paragraf + deneme yanlışlarının çözümü" />
+          </div>
+          <div>
+            <label for="teacherActionDueInput">Hedef / Kontrol Tarihi</label>
+            <input id="teacherActionDueInput" type="date" />
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="saveStudentSpecialNote()"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Kaydet</button>
+          <button type="button" onclick="copyParentInfoMessage()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Veliye Özet Kopyala</button>
+          <button type="button" class="link-btn" onclick="copyWhatsappParentMessage()"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> WhatsApp Veli Mesajı</button>
+          <button type="button" onclick="clearStudentSpecialNote()">Temizle</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4 class="step-title"><span class="step-num">2</span> Görüşme Notları <small class="muted" style="font-weight:500;">(Müdahale etkisi: son 7 gün soru ortalaması)</small></h4>
+        <div class="grid">
+          <div>
+            <label for="meetingActionLogInput">Görüşme Notu</label>
+            <input id="meetingActionLogInput" placeholder="Örn: Günlük soru hedefini 90'a çekip konu tekrarını artırma" />
+          </div>
+          <div>
+            <label for="meetingFollowupLogInput">Kontrol Tarihi</label>
+            <input id="meetingFollowupLogInput" type="date" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="success" style="width:100%;" onclick="addCoachingMeetingLog()">+ Görüşme Notu Ekle</button>
+          </div>
+        </div>
+        <div id="detailCoachingMeetingsList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="modal-section">
+        <h4 class="step-title"><span class="step-num">3</span> Günlük Soru Grafiği</h4>
+        <div class="grid">
+          <div>
+            <label for="detailRangeMode">Süre Seçimi</label>
+            <select id="detailRangeMode" onchange="renderStudentDetailChart()">
+              <option value="7">Son 7 gün</option>
+              <option value="14">Son 14 gün</option>
+              <option value="30">Son 30 gün</option>
+              <option value="custom">Özel…</option>
+            </select>
+          </div>
+          <div>
+            <label for="detailCustomDays">Gün sayısı</label>
+            <input id="detailCustomDays" type="number" min="1" max="120" value="10" oninput="renderStudentDetailChart()" />
+          </div>
+        </div>
+        <div id="detailChartContainer"></div>
+        <div id="detailChartSummary" style="margin-top:10px; font-size:0.86rem; color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ================= GİRİŞ EKRANI ================= -->
+    <section id="loginSection" class="card login-card">
+      <div class="login-brand-hero lx-hero">
+        <div class="lx-stars" aria-hidden="true"></div>
+        <div class="lx-emblem-wrap"><img class="lx-emblem" src="img/emblem-400.webp" width="168" height="168" alt="Ykp's Takip amblemi: geometrik baykuş, fen, matematik ve kod sembolleri" /></div>
+        <div class="lx-title">Ykp's Takip</div>
+        <div class="lx-tagline">Günlük soru • deneme • ödev • yoklama — 5–12. sınıf öğrenci takip sistemi</div>
+        <div class="lx-author"><b>Yakup Gürpınar</b> · Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</div>
+        <div class="discipline-row">
+          <span class="disc disc-sci">⚛️ Fen Bilimleri</span>
+          <span class="disc disc-math">π Matematik</span>
+          <span class="disc disc-cs">&lt;/&gt; Bilgisayar Mühendisliği</span>
+        </div>
+      </div>
+
+<!--@@prod-->
+      <div id="installHint" class="info-box hidden install-only-browser" style="margin:0 auto 14px; max-width:560px;"></div>
+<!--@@end-->
+
+      <div class="tabs login-tabs" role="tablist">
+        <button type="button" class="tab-btn role-tab role-stu active" role="tab" aria-selected="true" onclick="switchLoginTab('student')"><span class="role-ico role-img"><img src="img/mascot-astronaut.webp" alt="" /></span><span class="role-name">Öğrenci</span></button>
+        <button type="button" class="tab-btn role-tab role-par" role="tab" aria-selected="false" onclick="switchLoginTab('parent')"><span class="role-ico role-img"><img src="img/mascot-tablet.webp" alt="" /></span><span class="role-name">Veli</span></button>
+        <button type="button" class="tab-btn role-tab role-tch" role="tab" aria-selected="false" onclick="switchLoginTab('teacher')"><span class="role-ico role-img"><img src="img/mascot-professor.webp" alt="" /></span><span class="role-name">Öğretmen</span></button>
+      </div>
+
+<!--@@demo-->
+      <div class="demo-quick" role="group" aria-label="Hızlı demo girişi"><b>⚡ Hızlı demo girişi</b>
+        <div><button type="button" onclick="demoLogin('student')">Öğrenci</button><button type="button" onclick="demoLogin('parent')">Veli</button><button type="button" onclick="demoLogin('teacher')">Öğretmen</button><button type="button" onclick="demoLogin('admin')">Süper Admin</button></div>
+        <button type="button" class="demo-reset" onclick="demoReset()">↺ Demo verilerini sıfırla</button></div>
+<!--@@end-->
+      <div id="studentLoginForm">
+        <p class="login-hint">Öğrenci numaranız ve şifrenizle giriş yapın.</p>
+        <div style="margin-bottom:10px;">
+          <label for="stuUsername">Öğrenci Numarası</label>
+          <input id="stuUsername" autocomplete="username" inputmode="numeric" placeholder="Örn: 101" onkeydown="if(event.key==='Enter') loginStudent()" />
+        </div>
+        <div>
+          <label for="stuPassword">Şifre</label>
+          <input id="stuPassword" type="password" autocomplete="current-password" placeholder="Şifreniz" onkeydown="if(event.key==='Enter') loginStudent()" />
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" style="width:100%;" onclick="loginStudent()">Öğrenci Girişi Yap</button>
+        </div>
+        <div class="forgot-row"><button type="button" class="text-link" onclick="openPasswordRequest('Öğrenci')">Şifremi unuttum / yeni şifre talep et</button></div>
+      </div>
+
+      <div id="parentLoginForm" class="hidden">
+        <p class="login-hint">Veli girişi, çocuğunuzun öğrenci numarası ve şifresiyle yapılır. Veriler izleyici modunda görüntülenir.</p>
+        <div style="margin-bottom:10px;">
+          <label for="parStudentNo">Öğrenci Numarası</label>
+          <input id="parStudentNo" inputmode="numeric" placeholder="Örn: 101" onkeydown="if(event.key==='Enter') loginParent()" />
+        </div>
+        <div>
+          <label for="parPassword">Öğrenci Şifresi</label>
+          <input id="parPassword" type="password" placeholder="Öğrencinin şifresi" onkeydown="if(event.key==='Enter') loginParent()" />
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" style="width:100%;" onclick="loginParent()">Veli Girişi Yap</button>
+        </div>
+        <div class="forgot-row"><button type="button" class="text-link" onclick="openPasswordRequest('Veli')">Şifreyi bilmiyorum / yeni şifre talep et</button></div>
+      </div>
+
+      <div id="teacherLoginForm" class="hidden">
+        <p class="login-hint">Öğretmenler ve yöneticiler (admin) kullanıcı adı ve şifreleriyle buradan giriş yapar.</p>
+        <div style="margin-bottom:10px;">
+          <label for="tchUsername">Kullanıcı Adı</label>
+          <input id="tchUsername" autocomplete="username" placeholder="Kullanıcı adı" onkeydown="if(event.key==='Enter') loginTeacher()" />
+        </div>
+        <div>
+          <label for="tchPassword">Şifre</label>
+          <input id="tchPassword" type="password" autocomplete="current-password" placeholder="Şifre" onkeydown="if(event.key==='Enter') loginTeacher()" />
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" style="width:100%;" onclick="loginTeacher()">Öğretmen Girişi Yap</button>
+        </div>
+      </div>
+
+      <div class="login-remember">🔐 Çıkış yapana kadar bu cihazda oturumunuz açık kalır; uygulamayı her açtığınızda doğrudan panele girersiniz. Ortak kullanılan cihazlarda işiniz bitince <b>Çıkış Yap</b>'a basın.</div>
+      <div class="login-links"><button type="button" class="text-link" onclick="openHelpGuide('all')"><img class="si" src="img/si-bilgi.webp?v=5" alt="" /> Nasıl kullanılır?</button> • <button type="button" class="text-link" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> KVKK Aydınlatma Metni</button></div>
+
+      <div id="passwordRequestForm" class="hidden">
+        <h3 style="margin-bottom:4px;">🔑 Yeni Şifre Talebi</h3>
+        <p class="login-hint">Talebiniz Süper Admin'e iletilir. Yeni şifreniz okulda size veya velinize verilir; e-posta gerekmez.</p>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+          <div>
+            <label for="pwReqStudentNo">Öğrenci Numarası</label>
+            <input id="pwReqStudentNo" inputmode="numeric" placeholder="Örn: 101" onkeydown="if(event.key==='Enter') submitPasswordRequest()" />
+          </div>
+          <div>
+            <label for="pwReqRequester">Talep Eden</label>
+            <select id="pwReqRequester">
+              <option value="Öğrenci">Öğrenci</option>
+              <option value="Veli">Veli</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="pwReqNote">Kısa Not (İsteğe Bağlı)</label>
+          <input id="pwReqNote" maxlength="300" placeholder="Örn: Şifremi unuttum, yarın okulda alabilirim" />
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="submitPasswordRequest()">Talebi Gönder</button>
+          <button type="button" onclick="closePasswordRequest()">← Girişe Dön</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UYGULAMA ================= -->
+    <section id="appSection" class="hidden">
+
+      <!-- Karşılama kartı -->
+      <div class="card welcome-card">
+        <div class="welcome-row">
+          <div>
+            <h2 id="welcomeTitle" style="margin:0;">Panel</h2>
+            <small id="welcomeSub" style="color:var(--muted);"></small>
+            <div id="personalMilestonesStrip" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+          </div>
+          <div class="row-actions welcome-actions" style="margin-top:0;">
+            <button type="button" onclick="openHelpGuide()"><img class="si" src="img/si-bilgi.webp?v=5" alt="" /> Yardım</button>
+            <button type="button" onclick="syncFromSupabase(true)" title="Buluttaki en güncel verileri getir"><img class="si" src="img/si-yenile.webp?v=5" alt="" /> Yenile</button>
+          </div>
+        </div>
+        <div id="morningBrief" class="morning-brief hidden"></div>
+        <div id="studentExamCountdownBanner" class="exam-countdown-hero hidden"></div>
+        <div id="studentNextExamStrip" class="next-exam-strip hidden"></div>
+      </div>
+
+      <!-- ================= VELİ PANELİ ================= -->
+      <div id="parentDashboardSection" class="hidden">
+
+        <nav id="parentTabs" class="parent-tabs" role="tablist">
+          <button type="button" id="pTabBtn_ozet" class="active" onclick="switchParentTab('ozet')"><img src="img/nv-grafik.webp?v=5" alt="" width="26" height="26" /><span>Özet</span></button>
+          <button type="button" id="pTabBtn_odev" onclick="switchParentTab('odev')"><img src="img/nv-odev.webp?v=5" alt="" width="26" height="26" /><span>Ödevler</span></button>
+          <button type="button" id="pTabBtn_mesaj" onclick="switchParentTab('mesaj')"><img src="img/nv-iletisim.webp?v=5" alt="" width="26" height="26" /><span>Mesajlar</span><span id="pTabMsgBadge" class="more-badge hidden"></span></button>
+        </nav>
+        <div id="pTab_ozet" class="ptab">
+        <!-- 1) Öğrenci kimlik kartı + ana göstergeler -->
+        <div class="card" style="padding:22px;">
+          <div id="parentHeroBanner" class="parent-hero-banner"></div>
+          <div id="parVoiceBox"></div>
+          <div id="parHeatBox" class="hm-box"></div>
+          <div id="parCastleBox"></div>
+          <div class="info-box" style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="parentDailyGoalTitle">Bugünkü Günlük Soru Hedefi İlerlemesi</strong>
+              <span id="parentDailyGoalBadge" class="pill pill-blue">%0</span>
+            </div>
+            <div class="progress-wrap">
+              <div id="parentDailyGoalBar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div id="parentTargetNetBanner" style="margin-top:8px; font-size:0.84rem; color:var(--muted);"></div>
+          </div>
+
+          <div class="stats" id="parentStatsGrid"></div>
+          <div id="parentCountdownStrip" class="exam-countdown-hero" style="margin-top:12px;"></div>
+          <div id="parentNextExamStrip" class="next-exam-strip hidden"></div>
+          <div class="row-actions" style="margin-top:10px;"><button type="button" class="primary" onclick="openMonthlyReport()">📄 Aylık Karne (PDF)</button><small style="color:var(--muted);">Bu ayın ve geçmiş ayların karnesini açıp yazdırabilir ya da PDF olarak kaydedebilirsiniz.</small></div>
+          <details class="panel" style="margin-top:12px;">
+            <summary>📊 Ayrıntılar <small>Kademedeki yeri, rozetler, hedef okul, devam, işlenen konular</small></summary>
+            <div class="panel-body">
+          <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📊 Kademedeki Yeri</h4><div id="parentPercentileBox"></div></div>
+          <div class="sub-panel" style="margin-top:12px;"><div id="parentBadgesBox"></div></div>
+          <div class="sub-panel" style="margin-top:12px;"><div id="parentTargetBox"></div></div>
+          <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📝 Devam Durumu (son 30 gün)</h4><div id="parentAttendanceBox"></div></div>
+          <div class="sub-panel" style="margin-top:12px;"><h4 style="margin:0 0 6px;">📚 Sınıfta İşlenen Konular</h4><div id="parentCurriculumBox"></div></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 2) Bu hafta özeti + trafik ışıkları -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Bu Hafta Özeti</h3>
+              <small class="section-desc">Son 7 gün: düzenlilik, soru temposu, deneme gidişatı.</small>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="link-btn" onclick="shareParentWeeklySummary('whatsapp')"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> WhatsApp'ta Paylaş</button>
+              <button type="button" onclick="shareParentWeeklySummary('copy')"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Kopyala</button>
+            </div>
+          </div>
+          <div class="weekly-summary-grid">
+            <div id="parentWeeklySummaryBox" class="weekly-summary-lines"></div>
+            <div id="parentTrafficLights" class="traffic-lights"></div>
+          </div>
+        </div>
+
+        <div class="hidden"><div id="parentTelegramBox"></div><div id="parentPushBox"></div></div>
+
+        <!-- 3) Çalışma takvimi + ders dağılımı -->
+        <div class="parent-two-col">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h3>Çalışma Takvimi</h3>
+                <small class="section-desc">Son 8 hafta. Koyu kare = çok soru. Güne dokun → ders dağılımı.</small>
+              </div>
+            </div>
+            <div id="parentHeatmapBox"></div>
+          </div>
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h3>Bu Hafta Ders Dağılımı</h3>
+                <small class="section-desc">Son 7 günde hangi derse ne kadar soru çözüldü.</small>
+              </div>
+            </div>
+            <div id="parentSubjectBarsBox"></div>
+          </div>
+        </div>
+
+        <!-- 4) Deneme net trendi -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Deneme Sınavları &amp; Net Gelişimi</h3>
+              <small class="section-desc">Çizgi toplam net, kesikli çizgi hedef net.</small>
+            </div>
+          </div>
+          <div id="parentNetTrendBox"></div>
+          <details class="panel">
+            <summary>Tüm denemelerin ayrıntılı tablosu</summary>
+            <div class="panel-body"><div id="parentExamsBox"></div></div>
+          </details>
+        </div>
+
+        <!-- 7) Günlük soru ritmi grafiği -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 id="parentChartTitle">📈 Günlük Soru Grafiği</h3>
+              <small class="section-desc">Sütuna dokun → gün detayı.</small>
+            </div>
+            <div class="section-actions">
+              <select id="parentPeriodSelect" style="width:165px; margin-top:0;" onchange="renderParentDashboard()" aria-label="Süre">
+                <option value="7">Son 7 gün</option>
+                <option value="14">Son 14 gün</option>
+                <option value="30">Son 30 gün</option>
+              </select>
+            </div>
+          </div>
+          <div id="parentChartContainer"></div>
+        </div>
+
+        <!-- 8) Seçili gün ders dağılımı -->
+        <div id="parentBreakdownCard" class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-grafik.webp?v=5" alt="" width="30" height="30" />Seçili Günün Ders Dağılımı</h3>
+              <small class="section-desc">Seçili günün ders ders soru sayıları ve okunan kitap.</small>
+            </div>
+            <div class="section-actions">
+              <label for="parentBreakdownDate" style="margin:0;">Tarih:</label>
+              <input id="parentBreakdownDate" type="date" style="max-width:170px; margin-top:0;" onchange="renderParentDashboard()" />
+            </div>
+          </div>
+          <div id="parentDailyBreakdownBox"></div>
+        </div>
+        </div>
+        <div id="pTab_odev" class="ptab hidden">
+        <!-- 5) Öğretmen görevi & veliye öneri -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödevler</h3>
+              <small class="section-desc">Ödev kontrolü, tüm derslerin ödev tablosu ve haftalık koçluk adımı.</small>
+            </div>
+          </div>
+          <details class="panel" open>
+            <summary>👪 Ödev Kontrolü <small>Kitap ödevlerini birlikte kontrol edin</small></summary>
+            <div class="panel-body"><div id="parentHomeworkBox"></div></div>
+          </details>
+          <details class="panel" open>
+            <summary>📊 Tüm Derslerin Ödev Tablosu <small>Ders × kitap × konu</small></summary>
+            <div class="panel-body"><div id="parentKonuBox"></div></div>
+          </details>
+          <details class="panel" open>
+            <summary>🎯 Haftalık Koçluk Adımı</summary>
+            <div class="panel-body"><div id="parentTaskActionBox"></div></div>
+          </details>
+          <details class="panel">
+            <summary><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Bu haftanın çalışma planı</summary>
+            <div class="panel-body"><div id="parentWeeklyPlanBox"></div></div>
+          </details>
+          <details class="panel">
+            <summary>Öğretmen notu, alışkanlık sözü &amp; yanlış tekrar listesi</summary>
+            <div class="panel-body"><div id="parentCoachingReadonlyBox"></div></div>
+          </details>
+        </div>
+
+        </div>
+        <div id="pTab_mesaj" class="ptab hidden">
+        <div class="card">
+          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=5" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
+          <div id="parentCommBox"></div>
+        </div>
+        <!-- 6) Veli iletişim & not merkezi -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-veli.webp?v=5" alt="" width="30" height="30" />Veli İletişim &amp; Not Merkezi</h3>
+              <small class="section-desc">Çocuğunuza destek notu, öğretmene soru/gözlem notu bırakın.</small>
+            </div>
+            <span class="pill pill-green">İletişim Aktif • Diğer Alanlar İzleyici Modunda</span>
+          </div>
+
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px;">
+            <div class="parent-note-card-student">
+              <h4 style="color:var(--primary); margin-bottom:6px;">Öğrencime Not Yaz</h4>
+              <div class="row-actions" style="margin-top:0; margin-bottom:8px;">
+                <button type="button" class="chip-btn" onclick="applyParentQuickNote('student', 'Bugünkü emeğin için gurur duyuyoruz, yanındayız! 💙')">💙 Moral Notu</button>
+                <button type="button" class="chip-btn" onclick="applyParentQuickNote('student', 'Acele etmeden, adım adım ve düzenli ilerlemek en güzeli. Başarılarınla gurur duyuyoruz! 🌟')">🌟 Destek Notu</button>
+              </div>
+              <textarea id="parentNoteToStudentInput" placeholder="Öğrencinize yazmak istediğiniz moral veya çalışma notu..."></textarea>
+              <div class="row-actions">
+                <button type="button" class="primary" onclick="saveParentNote('student')">Öğrencime Notu Gönder</button>
+              </div>
+              <div id="parentSentToStudentPreview" class="parent-note-item">Henüz öğrenciye gönderilmiş not yok.</div>
+            </div>
+
+            <div class="parent-note-card-teacher">
+              <h4 style="color:var(--success); margin-bottom:6px;">Öğretmenime Not Yaz</h4>
+              <div class="row-actions" style="margin-top:0; margin-bottom:8px;">
+                <button type="button" class="chip-btn" onclick="applyParentQuickNote('teacher', 'Evdeki çalışma temposu ve uyku/dinlenme düzeni hakkında görüşmek isteriz.')"><img class="si" src="img/si-bekliyor.webp?v=5" alt="" /> Tempo &amp; Düzen</button>
+                <button type="button" class="chip-btn" onclick="applyParentQuickNote('teacher', 'Son deneme sonuçlarını birlikte değerlendirmek için önerilerinizi bekliyoruz.')">📊 Deneme Görüşü</button>
+              </div>
+              <textarea id="parentNoteToTeacherInput" placeholder="Öğretmene iletmek istediğiniz gözlem, ev durumu veya soru notu..."></textarea>
+              <div class="row-actions">
+                <button type="button" class="success" onclick="saveParentNote('teacher')">Öğretmenime Notu Gönder</button>
+              </div>
+              <div id="parentSentToTeacherPreview" class="parent-note-item">Henüz öğretmene gönderilmiş not yok.</div>
+            </div>
+          </div>
+
+          <details class="panel">
+            <summary>🕒 Gönderdiğim Not Geçmişi</summary>
+            <div class="panel-body"><div id="parentNotesHistoryBox"></div></div>
+          </details>
+        </div>
+
+        </div>
+      </div>
+
+      <!-- ================= ÖĞRETMEN / ÖĞRENCİ: YAN MENÜ + ANA ALAN ================= -->
+      <div id="appLayout" class="app-layout">
+        <aside id="roleSectionTabsCard" class="card nav-tabs-card app-sidebar" aria-label="Bölümler">
+          <div class="sidebar-title">Bölümler <button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
+          <nav id="teacherSectionTabs" class="section-tabs hidden">
+            <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
+              <span class="tab-ico"><img src="img/nv-dagilim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
+            </button>
+            <button type="button" id="secTab_guidance" class="section-tab-btn more-item active" onclick="switchSectionTab('guidance')">
+              <span class="tab-ico"><img src="img/nv-rehberlik.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
+            </button>
+            <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Merkezi<small class="tab-sub">Ödev ver • kontrol et • kitaplar</small></span>
+            </button>
+            <button type="button" id="secTab_comm" class="section-tab-btn more-item" onclick="switchSectionTab('comm')">
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
+            </button>
+            <button type="button" id="secTab_att" class="section-tab-btn more-item" onclick="switchSectionTab('att')">
+              <span class="tab-ico"><img src="img/nv-yoklama.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
+            </button>
+            <button type="button" id="secTab_entry" class="section-tab-btn" onclick="switchSectionTab('entry')">
+              <span class="tab-ico"><img src="img/nv-soru.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
+            </button>
+            <button type="button" id="secTab_reports" class="section-tab-btn more-item" onclick="switchSectionTab('reports')">
+              <span class="tab-ico"><img src="img/nv-rapor.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
+            </button>
+            <button type="button" id="secTab_analytics" class="section-tab-btn" onclick="switchSectionTab('analytics')">
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
+            </button>
+            <button type="button" id="secTab_admin" class="section-tab-btn more-item" onclick="switchSectionTab('admin')">
+              <span class="tab-ico"><img src="img/nv-ayarlar.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
+            </button>
+            <button type="button" id="moreTabBtn" class="section-tab-btn" onclick="openMoreTabs()">
+              <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span><span id="moreTabBadge" class="more-badge hidden"></span>
+            </button>
+          </nav>
+
+          <nav id="studentSectionTabs" class="section-tabs hidden">
+            <button type="button" id="stuTab_entry" class="section-tab-btn active" onclick="switchSectionTab('stu_entry')">
+              <span class="tab-ico"><img src="img/nv-bugun.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
+            </button>
+            <button type="button" id="stuTab_coach" class="section-tab-btn" onclick="switchSectionTab('stu_coach')">
+              <span class="tab-ico"><img src="img/nv-hedef.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
+            </button>
+            <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
+            </button>
+            <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+            </button>
+            <button type="button" id="stuTab_analytics" class="section-tab-btn" onclick="switchSectionTab('stu_analytics')">
+              <span class="tab-ico"><img src="img/nv-grafik.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
+            </button>
+            <button type="button" id="stuTab_exams" class="section-tab-btn" onclick="switchSectionTab('stu_exams')">
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+            </button>
+          </nav>
+          <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
+        </aside>
+
+        <main class="app-main">
+
+      <!-- ===== ÖĞRENCİ › BUGÜNKÜ GİRİŞİM ===== -->
+      <div id="studentControls" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 id="studentEntryHeader">Günlük Soru ve Kitap Girişi</h3>
+            <small class="section-desc">Bugün çözdüğün soruları gir ve kaydet; gün içinde güncelleyebilirsin.</small>
+          </div>
+          <div class="section-actions">
+            <span id="focusTimerClockBadge" class="pill pill-blue">⏱️ Odak: 25:00</span>
+            <button type="button" class="link-btn" onclick="toggleFocusTimerPanel()">⏱️ Odak Sayacı</button>
+          </div>
+        </div>
+
+        <div id="focusTimerPanel" class="info-box hidden" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>⏱️ Odaklanma / Çalışma Bloğu Sayacı</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">Tamamlanan odak seansı bugünkü odak sürenize eklenir.</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="chip-btn active" onclick="setFocusPresetMinutes(25, this)">25 dk</button>
+              <button type="button" class="chip-btn" onclick="setFocusPresetMinutes(50, this)">50 dk</button>
+              <button type="button" class="primary" onclick="startFocusCountdown()">▶ Başlat</button>
+              <button type="button" onclick="pauseFocusCountdown()">⏸ Duraklat</button>
+              <button type="button" class="success" onclick="completeFocusCountdown(true)">✓ Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stuHeatBox" class="hm-box"></div>
+        <div class="info-box" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div id="stuRing" class="stu-ring"></div>
+            <strong id="studentGoalProgressLabel">Bugünkü Hedef İlerlemesi: %0</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span id="studentStreakBadge" class="pill pill-blue">🔥 Seri: 0 Gün</span>
+              <span id="studentFocusBadge" class="pill pill-green">⏱️ Bugün Odak: 0 dk</span>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div id="studentGoalProgressBar" class="progress-fill" style="width:0%;"></div>
+          </div>
+          <div id="studentWeeklyTempoHint" style="margin-top:8px; font-size:0.83rem; color:var(--muted);"></div>
+        </div>
+
+
+
+        <div class="sub-panel">
+          <h4 class="step-title"><span class="step-num">1</span> Ders Ders Soru Sayıları</h4>
+          <div class="row-actions" style="margin-top:0; margin-bottom:10px; justify-content:space-between;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="stuLogDate" style="margin:0;">Kayıt Tarihi (TSİ):</label>
+              <input id="stuLogDate" type="date" readonly style="max-width:185px; margin-top:0;" />
+              <span id="logCutInfo" class="log-cut"></span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="link-btn" onclick="copyYesterdayDistributionToToday()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Dünkü Dağılımı Şablon Olarak Yükle</button>
+              <button type="button" class="chip-btn" onclick="loadStudentTodayForm()">↩️ Son Kayıtlı Hale Geri Al</button>
+            </div>
+          </div>
+
+          <div class="quick-add-bar">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="quickAddSubjectSelect" style="margin:0;">Hızlı Ekleme Dersi:</label>
+              <select id="quickAddSubjectSelect" style="width:auto; min-width:165px; margin-top:0;"></select>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="chip-btn" onclick="quickIncrementSubject(10)">+10 Soru</button>
+              <button type="button" class="chip-btn" onclick="quickIncrementSubject(25)">+25 Soru</button>
+              <button type="button" class="chip-btn" onclick="quickIncrementSubject(50)">+50 Soru</button>
+              <button type="button" class="chip-btn" onclick="clearDraftSubjectInputs()">Kutuları Sıfırla</button>
+            </div>
+          </div>
+
+          <div id="subjectInputs" class="grid"></div>
+        </div>
+
+        <div class="sub-panel">
+          <h4 class="step-title"><span class="step-num">2</span> Okuduğum Kitap</h4>
+          <div class="grid">
+            <div>
+              <label for="bookTitle">Kitap Adı</label>
+              <input id="bookTitle" placeholder="Kitap adı" />
+            </div>
+            <div>
+              <label for="bookPages">Okunan Sayfa Sayısı</label>
+              <input id="bookPages" type="number" min="0" max="500" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <span style="font-size:0.84rem; color:var(--muted);"><span class="step-num" style="width:20px; height:20px; font-size:0.7rem;">3</span> Bitirdiğinde kaydetmeyi unutma. <span id="saveBarNet" class="save-net hidden"></span></span>
+          <button type="button" class="primary" onclick="saveStudentLogs()">Bugünün Kaydını Kaydet / Güncelle</button>
+        </div>
+
+        <details class="panel" open>
+          <summary>📚 Ödevlerim <span id="stuAsgBadge" class="pill pill-amber hidden" style="margin-left:6px;"></span></summary>
+          <div class="panel-body"><div id="stuAssignmentsBox"></div></div>
+        </details>
+
+        <div id="studentParentNoteBanner" class="info-box hidden" style="border-left:4px solid var(--primary); background:var(--primary-soft);"></div>
+        <div id="studentWeeklyActionBanner" class="alert-box hidden"></div>
+        <div id="studentTodayFocusStrip" class="today-focus-strip"></div>
+
+        <h4 style="margin-top:18px; margin-bottom:0;">📊 Bugünkü Özetim &amp; Sıralamam</h4>
+        <div class="stats" id="studentStats"></div>
+
+        <details class="panel">
+          <summary><img class="si" src="img/si-bilgi.webp?v=5" alt="" /> Bu ekranda neler yapabilirim?</summary>
+          <div class="panel-body"><div id="studentCapabilitiesBox" class="info-box help-box" style="margin-bottom:0;"></div></div>
+        </details>
+
+
+        <details class="panel">
+          <summary>🆘 Takıldım — Öğretmene Sor <span id="stuHelpBadge" class="pill pill-green hidden" style="margin-left:6px;"></span></summary>
+          <div class="panel-body"><div id="stuHelpBox"></div></div>
+        </details>
+
+        <div class="hidden"><div id="studentTelegramBox"></div><div id="studentPushBox"></div></div>
+
+        <details class="panel">
+          <summary id="stuPwSummary"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> Hesap Şifremi Güncelle</summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="stuNewPassword">Yeni Şifre</label>
+                <input id="stuNewPassword" type="password" autocomplete="new-password" placeholder="Yeni şifreniz" />
+              </div>
+              <div>
+                <label for="stuNewPasswordConfirm">Yeni Şifre (Tekrar)</label>
+                <input id="stuNewPasswordConfirm" type="password" autocomplete="new-password" placeholder="Yeni şifrenizi doğrulayın" />
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" onclick="updateOwnStudentPassword()">Şifremi Güncelle</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== ÖĞRENCİ › HEDEF, TEKRAR & CHECK-IN ===== -->
+      <div id="studentHomeworkCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödev Planım</h3>
+            <small class="section-desc">Ödevlerin ders ders. Yaptığını işaretle; gecikenler kırmızı.</small>
+          </div>
+        </div>
+        <div id="stuHomeworkBox"></div>
+        <div id="stuCastleBox"></div>
+      </div>
+
+      <!-- ===== YOKLAMA & ETÜT (öğretmen) ===== -->
+      <div id="attCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp?v=5" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
+            <small class="section-desc">Sınıfı seç, gelmeyenleri işaretle, kaydet. Veliye anında bildirim gider.</small>
+          </div>
+        </div>
+        <div id="attBox"></div>
+      </div>
+
+      <!-- ===== İLETİŞİM (öğretmen & öğrenci) ===== -->
+      <div id="commCard" class="card hidden">
+        <div class="section-head">
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-headset.webp" alt="" /><div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=5" alt="" width="30" height="30" />İletişim</h3>
+            <small class="section-desc">Duyurular, mesajlar ve görüşme randevuları.</small>
+          </div></div>
+        </div>
+        <div id="commBox"></div>
+      </div>
+
+      <div id="studentCoachCard" class="card hidden">
+        <div class="section-head">
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-astronaut.webp" alt="" /><div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-hedef.webp?v=5" alt="" width="30" height="30" />Hedef, Yanlış Tekrarı &amp; Check-in</h3>
+            <small class="section-desc">Hedefini belirle, haftanı değerlendir, yanlışlarını tekrar takvimine ekle.</small>
+          </div></div>
+        </div>
+        <div class="row-actions" style="margin:0 0 10px;"><button type="button" class="chip-btn" onclick="openMonthlyReport()">📄 Aylık karnem</button></div>
+        <div class="sub-panel" style="margin-bottom:16px;"><div id="stuBadgesBox"></div></div>
+        <div class="sub-panel" style="margin-bottom:16px;"><div id="stuPracticeBox"></div></div>
+        <div class="sub-panel" style="margin-bottom:16px;"><div id="stuCurriculumBox"></div></div>
+        <div class="sub-panel" style="margin-bottom:16px;"><div id="stuAttendanceBox"></div></div>
+        <div class="sub-panel" style="margin-bottom:16px;">
+          <h4 class="step-title"><span class="step-num">🗓️</span> Haftalık Çalışma Planım</h4>
+          <div id="stuWeeklyPlanBox"></div>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+          <div class="focus-card">
+            <h4 class="step-title" style="color:var(--primary);"><span class="step-num">1</span> Kişisel Hedef Net &amp; Hedef Okul/Bölüm</h4>
+            <div class="grid">
+              <div>
+                <label for="stuTargetGoalLabel">Yıl Sonu Hedef Okul / Bölüm</label>
+                <input id="stuTargetGoalLabel" placeholder="Örn: Ankara Fen Lisesi / İTÜ Bilgisayar" />
+              </div>
+              <div>
+                <label for="stuTargetNetInput">Hedef Net (LGS / TYT)</label>
+                <input id="stuTargetNetInput" type="number" step="0.5" min="0" max="200" placeholder="Örn: 82 veya 105" />
+              </div>
+            </div>
+            <div id="stuTargetGapSummary" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+            <div id="stuTargetBox" class="tg-box"></div>
+            <div id="stuScoreSim" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="mentor-card">
+            <h4 class="step-title" style="color:var(--success);"><span class="step-num" style="background:var(--success);">2</span> Haftalık 2 Dakikalık Öz-Değerlendirme</h4>
+            <div style="margin-bottom:8px;">
+              <label for="stuCheckinBestInput">Bu hafta en iyi yaptığım şey</label>
+              <input id="stuCheckinBestInput" placeholder="Örn: Her gün 25 paragraf çözüp hedefimi tutturdum" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <label for="stuCheckinHardInput">En çok zorlandığım ders / konu</label>
+              <input id="stuCheckinHardInput" placeholder="Örn: Matematik yeni nesil problemler / AYT Fizik" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <label for="stuHabitContractInput">Bu Haftaki Kişisel Alışkanlık Sözüm <small style="font-weight:500;">(gün kutucuklarına tıklayarak işaretle)</small></label>
+              <input id="stuHabitContractInput" placeholder="Örn: Her sabah 20 paragraf + 15 dk kitap" />
+              <div id="stuHabitDaysRow" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;"></div>
+            </div>
+            <div>
+              <label for="stuFeedbackSelfInput">Gelecek hafta hedefim / Öğretmene Notum</label>
+              <input id="stuFeedbackSelfInput" placeholder="Örn: Haftaya 2 branş denemesi ekleyeceğim" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="primary" onclick="saveStudentSelfGrowth()">Hedef, Söz &amp; Öz-Değerlendirmeyi Kaydet</button>
+        </div>
+
+        <div class="sub-panel" style="margin-top:18px;">
+          <h4 class="step-title"><span class="step-num">3</span> Yanlış &amp; Boş Soru Tekrar Döngüsü (24 Saat – 7 Gün – 21 Gün)</h4>
+          <small style="color:var(--muted); display:block; margin-bottom:10px;">
+            Unutma eğrisini kırmak için yanlış yaptığınız konuları ve hata nedenini ekleyip 1. gün, 7. gün ve 21. gün tekrarlarınızı işaretleyin.
+          </small>
+          <div class="grid">
+            <div>
+              <label for="stuMistakeSubjectSelect">Ders</label>
+              <select id="stuMistakeSubjectSelect" onchange="refreshMistakeTopicDatalist()"></select>
+            </div>
+            <div>
+              <label for="stuMistakeReasonSelect">Hata Nedeni</label>
+              <select id="stuMistakeReasonSelect">
+                <option value="Konu Eksikliği">🧠 Konu Eksikliği</option>
+                <option value="Dikkat / İşlem Hatası">⚡ Dikkat / İşlem Hatası</option>
+                <option value="Süre Yetmedi">⏱️ Süre Yetmedi</option>
+                <option value="Yorum / Yeni Nesil">🧩 Yorum / Yeni Nesil</option>
+              </select>
+            </div>
+            <div>
+              <label for="stuMistakeTopicInput">Konu (listeden seç ya da yaz)</label>
+              <input id="stuMistakeTopicInput" list="stuMistakeTopicList" autocomplete="off" placeholder="Örn: Üslü İfadeler" onkeydown="if(event.key==='Enter') addStudentMistakeReviewItem()" />
+              <datalist id="stuMistakeTopicList"></datalist>
+            </div>
+            <div>
+              <label for="stuMistakeCountInput">Kaç soru kaçtı?</label>
+              <input id="stuMistakeCountInput" type="number" min="1" max="50" value="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="stuMistakeSourceInput">Kaynak (isteğe bağlı)</label>
+              <input id="stuMistakeSourceInput" placeholder="Örn: Özdebir LGS-3 / Ödev testi" onkeydown="if(event.key==='Enter') addStudentMistakeReviewItem()" />
+            </div>
+            <div>
+              <label for="stuMistakePhotoInput">📷 Soru fotoğrafı (isteğe bağlı)</label>
+              <input id="stuMistakePhotoInput" type="file" accept="image/*" capture="environment" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="success" style="width:100%;" onclick="addStudentMistakeReviewItem()">+ Tekrar Listesine Ekle</button>
+            </div>
+          </div>
+          <div id="stuDueReviewsBox" class="alert-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
+          <div id="stuTopicWeaknessBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+          <input id="stuMistakePhotoLater" type="file" accept="image/*" capture="environment" class="hidden" onchange="onLaterPhotoChosen(this)" />
+          <div id="stuMistakeReasonSummary" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
+          <div id="stuMistakeReviewTable" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- ===== ÖĞRETMEN › REHBERLİK & RİSK ===== -->
+      <div id="dagilimCard" class="card hidden"><div id="dagilimWrap"></div></div>
+
+      <div id="teacherGuidanceCard" class="card hidden">
+        <div class="section-head">
+          <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-professor.webp" alt="" /><div>
+            <h3>Rehberlik Panosu</h3>
+            <small class="section-desc">Önce bugünün öncelikleri, sonra risk listesi ve konu eksikleri. Öğrenci adına dokun → detay.</small>
+          </div></div>
+          <div class="section-actions">
+            <button type="button" class="primary" onclick="copyWeeklyMentorSummary()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Haftalık Mentör Özeti Kopyala</button>
+          </div>
+        </div>
+
+        <div id="todayActionStrip" class="today-actions"></div>
+
+        <div class="grid search-grid">
+          <div>
+            <label for="guidanceSearchInput">Öğrenci Ara</label>
+            <input id="guidanceSearchInput" placeholder="🔍 Öğrenci adı, no, şube veya mentör..." oninput="syncStudentSearch(this.value)" />
+          </div>
+          <div>
+            <label for="guidanceTrackFilter">Kademe</label>
+            <select id="guidanceTrackFilter" onchange="syncTrackFilter(this.value)">
+              <option value="ALL">Tüm Kademeler (5–12)</option>
+              <option value="ORTA">Ortaokul (5–7)</option>
+              <option value="LGS">Sadece LGS</option>
+              <option value="LISE">Lise (9–11)</option>
+              <option value="YKS">Sadece YKS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-actions" style="margin-top:10px;">
+          <strong style="font-size:0.84rem; color:var(--muted);">Hızlı Durum Filtresi:</strong>
+          <button type="button" id="qFilter_ALL" class="chip-btn active" onclick="setGuidanceQuickFilter('ALL')">Tümü</button>
+          <button type="button" id="qFilter_MISSING" class="chip-btn" onclick="setGuidanceQuickFilter('MISSING')">⏱️ Bugün Eksik</button>
+          <button type="button" id="qFilter_RISK" class="chip-btn" onclick="setGuidanceQuickFilter('RISK')"><img class="si" src="img/si-uyari.webp?v=5" alt="" /> Riskli</button>
+          <button type="button" id="qFilter_PENDING_TASK" class="chip-btn" onclick="setGuidanceQuickFilter('PENDING_TASK')">🎯 Koçluk Adımı Bekleyen</button>
+          <button type="button" id="qFilter_HAS_FEEDBACK" class="chip-btn" onclick="setGuidanceQuickFilter('HAS_FEEDBACK')"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> Öğrenci/Veli Notu Olanlar</button>
+        </div>
+
+        <div id="passwordRequestsAlert" class="alert-box hidden" style="margin-top:12px; margin-bottom:0;"></div>
+
+        <div class="hidden"><div id="missingTodayQuickChips"></div></div>
+
+        <div id="examErrorPatternStrip" class="info-box" style="margin-top:0;"></div>
+
+        <div class="grid" style="margin-top:12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+          <div class="risk-card">
+            <h4 style="color:var(--danger); margin-bottom:8px;"><img class="si" src="img/si-uyari.webp?v=5" alt="" /> Erken Uyarı &amp; Risk Skoru Listesi (0–100)</h4>
+            <div id="earlyWarningList" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="focus-card">
+            <h4 style="color:var(--primary); margin-bottom:8px;"><img class="si" src="img/si-dusus.webp?v=5" alt="" /> Ders Bazlı Zayıf Halka &amp; Net Kaybı</h4>
+            <div id="weakSubjectSummary" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="mentor-card">
+            <h4 style="color:var(--success); margin-bottom:8px;"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Koçluk Adımları &amp; Geri Bildirim</h4>
+            <div id="activeCoachingList" style="font-size:0.86rem;"></div>
+          </div>
+        </div>
+
+        <details class="panel" id="teacherHelpPanel">
+          <summary>🆘 Takıldım Kutusu <span id="tchHelpBadge" class="pill pill-red hidden" style="margin-left:6px;"></span> <small>Öğrencilerin takıldığı sorular</small></summary>
+          <div class="panel-body"><div id="teacherHelpBox"></div></div>
+        </details>
+
+
+        <div class="info-box" style="margin-top:14px; margin-bottom:0;">
+          <h4 style="margin-bottom:6px;"><img class="si" src="img/si-seri.webp?v=5" alt="" /> Sınıfın En Çok Zorlandığı Konular</h4>
+          <small style="color:var(--muted); display:block; margin-bottom:8px;">Öğrencilerin yanlış defterine eklediği konular; kaç öğrencide ve toplam kaç soruda görüldüğüne göre sıralanır. Üzerine gelince öğrenci adları görünür.</small>
+          <div id="guidanceTopicHeatmap" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <!-- ===== ÖĞRETMEN › SORU & DENEME GİRİŞİ ===== -->
+      <div id="teacherHomeworkCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödev Merkezi</h3>
+            <small class="section-desc">Tek yerden ödev ver, kontrol et ve kitaplarını yönet</small>
+          </div>
+        </div>
+        <div id="hwTeacherInfo" class="info-box" style="margin-top:0;"></div>
+        <div id="hwHub" class="hw-hub"></div>
+        <div id="hwKonuLink" class="hint-link hidden" style="display:none">✅ Ödev kontrolü (✓ / Eks / Yok) artık <button type="button" class="link-btn" onclick="switchSectionTab('konu')">Konu Kontrolü</button> sekmesinde.</div>
+        <div id="hwSubNav" class="chip-row hw-subnav"></div>
+        <div id="hwPane_kontrol" class="hidden"><div id="konuCheckWrap"></div></div>
+        <div id="hwPane_check"><div id="hwCheckWrap"></div></div>
+        <div id="hwPane_give" class="hidden"><div id="hwFormWrap"></div></div>
+        <div id="hwPane_track" class="hidden"><div id="hwTrackWrap"></div></div>
+        <div id="hwPane_books" class="hidden"><div id="bookFormWrap"></div><div id="bookListWrap" style="margin-top:10px;"></div></div>
+        <div id="hwPane_students" class="hidden"><div id="branchStudentsWrap"></div></div>
+        <div id="hwPane_curr" class="hidden"><div id="hwCurrWrap"></div></div>
+        <div id="hwPane_pool" class="hidden"><div id="hwPoolWrap"></div></div>
+        <div id="hwPane_test" class="hidden"><div id="teacherAssignBox"></div></div>
+      </div>
+
+      <div id="teacherEntryCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp?v=5" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
+            <small class="section-desc">Geçmiş günü düzelt, deneme sonucu gir (tek tek veya Excel).</small>
+          </div>
+        </div>
+        <div id="teacherEntryCapabilitiesBox" class="info-box help-box"></div>
+
+        <details class="panel" open>
+          <summary><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Geçmiş Gün Kaydını Düzelt</summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="tchEditStudent">Öğrenci (LGS / YKS)</label>
+                <select id="tchEditStudent" onchange="loadTeacherDateEditor()"></select>
+              </div>
+              <div>
+                <label for="tchEditDate">Tarih</label>
+                <input id="tchEditDate" type="date" onchange="loadTeacherDateEditor()" />
+              </div>
+              <div>
+                <label for="tchBookTitle">Okunan Kitap</label>
+                <input id="tchBookTitle" placeholder="Kitap adı" />
+              </div>
+              <div>
+                <label for="tchBookPages">Okunan Sayfa</label>
+                <input id="tchBookPages" type="number" min="0" max="500" value="0" />
+              </div>
+            </div>
+            <div id="tchSubjectInputs" class="grid" style="margin-top:10px;"></div>
+            <div class="row-actions">
+              <button type="button" class="primary" onclick="saveTeacherDateLog()">Seçili Gün Kaydını Güncelle</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel" open>
+          <summary>🧾 Yeni Deneme Sınavı Ekle <small>LGS / TYT / AYT (SAY / EA / SÖZ)</small></summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="examStudentSelect">Öğrenci</label>
+                <select id="examStudentSelect" onchange="onExamStudentChange()"></select>
+              </div>
+              <div id="yksExamTypeWrap" class="hidden">
+                <label for="yksExamTypeSelect">YKS Deneme Oturumu</label>
+                <select id="yksExamTypeSelect" onchange="initExamSubjectForm()">
+                  <option value="TYT">TYT Denemesi (120 Soru)</option>
+                  <option value="AYT">AYT Denemesi (80 Soru)</option>
+                </select>
+              </div>
+              <div id="yksExamFieldWrap" class="hidden">
+                <label for="yksExamFieldSelect">YKS Alan Seçimi (AYT Odak)</label>
+                <select id="yksExamFieldSelect" onchange="initExamSubjectForm()">
+                  <option value="SAY">Sayısal (SAY)</option>
+                  <option value="EA">Eşit Ağırlık (EA)</option>
+                  <option value="SOZ">Sözel (SÖZ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="examName">Deneme Adı</label>
+                <input id="examName" placeholder="Örn: Özdebir TYT-1 veya LGS Prova" />
+              </div>
+              <div>
+                <label for="examDateInput">Deneme Tarihi</label>
+                <input id="examDateInput" type="date" />
+              </div>
+              <div>
+                <label for="examErrorTag">Baskın Hata / Gözlem Etiketi</label>
+                <select id="examErrorTag">
+                  <option value="Genel Değerlendirme">Genel Değerlendirme</option>
+                  <option value="Dikkat / İşlem Hatası">Dikkat / İşlem Hatası</option>
+                  <option value="Konu Eksiği">Konu Eksiği</option>
+                  <option value="Süre Yetmedi">Süre Yetmedi</option>
+                  <option value="Paragraf / Yorum Hatası">Paragraf / Yorum Hatası</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label for="examTopicNote">Ders / Konu Hata Notu (İsteğe Bağlı)</label>
+              <input id="examTopicNote" placeholder="Örn: TYT Matematik Problemler & AYT Fizik Vektörler" />
+            </div>
+            <div id="examSubjectInputs" class="exam-sub-grid"></div>
+            <div class="stats" id="examDraftSummary"></div>
+            <div class="row-actions">
+              <button type="button" class="primary" onclick="addExamResult()">Deneme Kaydet</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary><img class="si" src="img/si-indir.webp?v=5" alt="" /> Excel (.xlsx) ile Toplu Deneme Yükleme &amp; Şablon İndirme</summary>
+          <div class="panel-body">
+            <small class="muted" style="display:block; margin-bottom:8px;">1) Deneme türünü ve sınıfı seçip öğrenci listesi hazır şablonu indirin ya da yayınevinin sonuç listesini (Excel/CSV) doğrudan kullanın. 2) Dosyayı seçin; aktarmadan önce önizleme gösterilir. Sütunlar "Türkçe D / Türkçe Y", "Mat Doğru / Mat Yanlış" gibi farklı biçimlerde olabilir; öğrenci numarası ya da ad soyad ile eşleştirilir. Yalnızca mentörü olduğunuz öğrencilerin satırları aktarılır.</small>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items:end;">
+              <div><label for="examTplKind">Deneme türü</label><select id="examTplKind"><option value="LGS">LGS (8. sınıf)</option><option value="ORTA">Ortaokul (5–7)</option><option value="TYT">TYT (Lise / YKS)</option><option value="AYT-SAY">AYT Sayısal</option><option value="AYT-EA">AYT Eşit Ağırlık</option><option value="AYT-SOZ">AYT Sözel</option></select></div>
+              <div><label for="examTplBranch">Sınıf</label><select id="examTplBranch" onfocus="this.innerHTML = '<option value=&quot;&quot;>Tüm sınıflar</option>' + Array.from(new Set(state.students.map(s => s.branch).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'tr', { numeric: true })).map(b => '<option>' + escapeHtml(b) + '</option>').join('')"><option value="">Tüm sınıflar</option></select></div>
+              <div><button type="button" onclick="downloadExamTemplate()"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Şablonu indir</button></div>
+            </div>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items:end; margin-top:8px;">
+              <div><label for="examImportName">Deneme adı <small style="color:var(--muted);">(dosyada yoksa)</small></label><input id="examImportName" placeholder="Örn: Özdebir LGS-3" /></div>
+              <div><label for="examImportDate">Tarih <small style="color:var(--muted);">(dosyada yoksa)</small></label><input id="examImportDate" type="date" /></div>
+              <div><label for="excelFileInput">Dosya</label><input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="importExamsFromExcel(event)" /></div>
+            </div>
+            <div class="imp-log-box" data-kind="exam"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== ÖĞRETMEN › RAPOR & TELEGRAM ===== -->
+      <div id="teacherReportsWrapper" class="hidden">
+        <details class="card" id="classAnalysisPanel" ontoggle="if (this.open) renderClassAnalysis()">
+          <summary style="cursor:pointer; font-weight:800; color:var(--primary);">🔬 Sınıf Konu &amp; Ders Analizi <small style="font-weight:500; color:var(--muted);">Ortak konu eksikleri, tek tıkla ödev</small></summary>
+          <div id="classAnalysisBox" style="margin-top:10px;"></div>
+        </details>
+        <div id="teacherExportCenterCard" class="card export-center-card">
+          <div class="section-head">
+            <div>
+              <h3 style="color:var(--primary);">📊 Excel &amp; Yazdırma Çıktıları</h3>
+              <small class="section-desc">Haftalık, aylık, tüm zamanlar: soru toplamı, ders dağılımı, deneme netleri.</small>
+            </div>
+            <div class="section-actions">
+              <label for="exportStudentScopeSelect" style="margin:0;">Çıktı Kapsamı:</label>
+              <select id="exportStudentScopeSelect" style="max-width:230px; margin-top:0;">
+                <option value="VISIBLE">Mevcut Görünümdeki Öğrenciler</option>
+                <option value="ALL_STUDENTS">Tüm Kurum Öğrencileri</option>
+              </select>
+              <button type="button" class="link-btn" onclick="copyBatchParentWeeklyDigest()"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> Toplu Veli Haftalık Özeti Kopyala</button>
+              <button type="button" onclick="window.print()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Sayfayı Yazdır / PDF</button>
+            </div>
+          </div>
+
+          <div class="export-grid">
+            <div class="export-option-box">
+              <div>
+                <div class="export-option-title"><span>1. Tam Paket (Soru + Deneme)</span><span class="pill pill-blue">Önerilen</span></div>
+                <div class="export-option-desc">Haftalık, Aylık ve Tüm Zamanlar soru toplamları + ders ders soru sayıları + dönem bazlı ve tüm denemeler (D/Y/Net) tek çalışma kitabında.</div>
+              </div>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL')"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Tam Excel Paketi İndir (.xlsx)</button>
+            </div>
+
+            <div class="export-option-box">
+              <div>
+                <div class="export-option-title"><span>2. Haftalık Soru &amp; Deneme</span><span class="pill pill-green">Son 7 Gün</span></div>
+                <div class="export-option-desc">Son 7 günün genel soru toplamı, tüm derslerin soru dağılımı, kitap sayfası ve son 7 gündeki denemelerin ders bazlı D/Y/Net dökümü.</div>
+              </div>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('WEEK')"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Haftalık Çıktı Al (.xlsx)</button>
+            </div>
+
+            <div class="export-option-box">
+              <div>
+                <div class="export-option-title"><span>3. Aylık Soru &amp; Deneme</span><span class="pill pill-amber">Son 30 Gün</span></div>
+                <div class="export-option-desc">Son 30 günün genel soru toplamı, ders bazlı soru sayıları, aktif gün ortalaması ve son 30 gündeki denemelerin ders ders D/Y/Net analizi.</div>
+              </div>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('MONTH')"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Aylık Çıktı Al (.xlsx)</button>
+            </div>
+
+            <div class="export-option-box">
+              <div>
+                <div class="export-option-title"><span>4. Tüm Zamanlar Arşivi</span><span class="pill pill-blue">Kümülatif</span></div>
+                <div class="export-option-desc">Sisteme girilen ilk günden bugüne tüm soru toplamları, ders ders kümülatif soru sayıları ve tüm denemelerin ders bazlı ortalamaları.</div>
+              </div>
+              <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL_TIME')"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Tüm Zamanlar Çıktısı (.xlsx)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="teacherTelegramAutoCard" class="card">
+          <div class="section-head">
+            <div>
+              <h3>🤖 Telegram Botu &amp; Otomatik Bildirimler <small class="muted">(Süper Admin)</small></h3>
+              <small class="section-desc">Her akşam otomatik: kayıt girmeyen / hedefin altında kalanlara kişisel mesaj, size akşam özeti.</small>
+            </div>
+          </div>
+          <div id="teacherTelegramAutoBox"></div>
+          <div class="hidden"><div id="teacherPushBox"></div></div>
+        </div>
+
+        <div id="teacherTelegramCard" class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp?v=5" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
+              <small class="section-desc">Komut seç, metni kopyala, Telegram/WhatsApp'a yapıştır.</small>
+            </div>
+            <div class="section-actions">
+              <label for="telegramTrackSelect" style="margin:0;">Kademe:</label>
+              <select id="telegramTrackSelect" style="max-width:170px; margin-top:0;" onchange="syncTrackFilter(this.value)">
+                <option value="ALL">Tüm Kademeler</option>
+                <option value="ORTA">Ortaokul (5–7)</option>
+                <option value="LGS">Sadece LGS</option>
+                <option value="LISE">Lise (9–11)</option>
+                <option value="YKS">Sadece YKS</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-actions" style="margin-top:0;">
+            <button type="button" class="chip-btn" onclick="runTelegramBotCommand('/eksikler')">/eksikler (Kayıt Girmeyenler &amp; Risk)</button>
+            <button type="button" class="chip-btn" onclick="runTelegramBotCommand('/rapor')">/rapor (Haftalık Şube &amp; Gelişim Özeti)</button>
+            <button type="button" class="chip-btn" onclick="runTelegramBotCommand('/bugun')">/bugun (Bugünkü Giriş Durumu)</button>
+            <button type="button" class="chip-btn" onclick="runTelegramBotCommand('/veli_ozeti')">/veli_ozeti (Veli / Mentör Özeti)</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input id="telegramCmdInput" placeholder="Komut yazın: /eksikler, /rapor, /bugun veya /veli_ozeti" style="margin-top:0;" onkeydown="if(event.key==='Enter') runTelegramBotCommand()" />
+            <button type="button" class="primary" onclick="runTelegramBotCommand()">Çalıştır</button>
+          </div>
+          <div id="telegramBotConsole" class="bot-console">Hazır. Hızlı özet almak için /eksikler, /rapor, /bugun veya /veli_ozeti butonlarına tıklayın.</div>
+          <div class="row-actions">
+            <button type="button" onclick="copyTelegramBotOutput()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Bot Çıktısını Kopyala</button>
+            <button type="button" class="primary" onclick="recordTelegramDigestDraft()">📌 Telegram Gönderim Kaydı Oluştur</button>
+          </div>
+          <div id="telegramDispatchLogBox" class="info-box" style="margin-top:10px; margin-bottom:0;">
+            <strong>Telegram Bildirim Hazırlığı:</strong> Henüz kayıtlı gönderim taslağı yok.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ÖĞRETMEN › KULLANICI & AYARLAR ===== -->
+      <div id="teacherAdminCard" class="card hidden">
+        <div class="section-head">
+          <div>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp?v=5" alt="" width="30" height="30" />Ayarlar</h3>
+            <small class="section-desc">Başlığa dokun → bölüm açılır.</small>
+          </div>
+        </div>
+        <div id="teacherCapabilitiesBox" class="info-box help-box"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div id="setupChecklist" class="hidden"></div>
+        <div class="settings-divider set-group">📌 Günlük İşler <small>talepler, onaylar, öğrenciler</small></div>
+        <details id="passwordRequestsPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-sifre-tanim.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Şifre Talepleri</span> <small>Öğrenci ve velilerin "Şifremi unuttum" talepleri</small></summary>
+          <div class="panel-body">
+            <small class="muted" style="display:block; margin-bottom:8px;">"Yeni Şifre Oluştur" eski şifreyi geçersiz kılar ve yeni geçici şifreyi bir kez gösterir. Şifreyi öğrenciye veya veliye okulda / telefonla iletin.</small>
+            <div id="passwordRequestsList"></div>
+          </div>
+        </details>
+        <details id="monthlyApprovalPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-karne.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Aylık Karne Onayı</span> <small>Velilere gitmeden önce önizle ve onayla</small></summary>
+          <div class="panel-body"><div id="monthlyApprovalBox"></div></div>
+        </details>
+        <details id="studentListPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-ogr-liste.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Listesi</span> <small>Bilgi, sınıf/mentör, şifre, silme</small></summary>
+          <div class="panel-body">
+            <div id="superAdminStudentList"></div>
+          </div>
+        </details>
+        <details id="studentAddPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Öğrenci Ekle / Güncelle &amp; Şube Yönetimi</span> </summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="newStuGrade">Sınıf düzeyi</label>
+                <select id="newStuGrade" onchange="const t = trackForGrade(this.value); if (t) document.getElementById('newStuTrack').value = t; toggleNewStudentFieldSelector();">
+                  <option value="5">5. sınıf</option><option value="6">6. sınıf</option><option value="7">7. sınıf</option><option value="8" selected>8. sınıf</option><option value="9">9. sınıf</option><option value="10">10. sınıf</option><option value="11">11. sınıf</option><option value="12">12. sınıf</option><option value="13">Mezun</option>
+                </select>
+              </div>
+              <div>
+                <label for="newStuTrack">Kademe</label>
+                <select id="newStuTrack" onchange="toggleNewStudentFieldSelector()">
+                  <option value="ORTA">Ortaokul (5–7)</option>
+                  <option value="LGS" selected>LGS (8)</option>
+                  <option value="LISE">Lise (9–11)</option>
+                  <option value="YKS">YKS (12 / mezun)</option>
+                </select>
+              </div>
+              <div id="newStuFieldWrap" class="hidden">
+                <label for="newStuFieldType">YKS Alanı</label>
+                <select id="newStuFieldType">
+                  <option value="SAY">Sayısal (SAY)</option>
+                  <option value="EA">Eşit Ağırlık (EA)</option>
+                  <option value="SOZ">Sözel (SÖZ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="newStuNo">Öğrenci No</label>
+                <input id="newStuNo" placeholder="Öğrenci no" />
+              </div>
+              <div>
+                <label for="newStuName">Ad Soyad</label>
+                <input id="newStuName" placeholder="Ad soyad" />
+              </div>
+              <div>
+                <label for="newStuBranch">Şube</label>
+                <select id="newStuBranch"></select>
+              </div>
+              <div>
+                <label for="newStuMentor">Mentör Öğretmen</label>
+                <select id="newStuMentor"></select>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="primary" onclick="addOrUpdateStudent()">Öğrenci Ekle / Güncelle</button>
+              <small class="muted">Aynı numara veya ad soyad varsa kayıt güncellenir.</small>
+            </div>
+
+            <div class="sub-panel">
+              <label for="newBranchName">Yeni Şube Ekle (Örn: 8-C veya YKS-12B)</label>
+              <div style="display:flex; gap:6px; margin-top:4px; max-width:420px;">
+                <input id="newBranchName" placeholder="Örn: YKS-12B" style="margin-top:0;" onkeydown="if(event.key==='Enter') addBranch()" />
+                <button type="button" onclick="addBranch()">Ekle</button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details id="studentImportPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-toplu.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Toplu Öğrenci Aktarımı</span> <small>Excel .xlsx veya hızlı satır listesi</small></summary>
+          <div class="panel-body">
+            <small style="color:var(--muted); display:block; margin-bottom:8px;">
+              Her satıra <code>Ad Soyad | No | Şube | Kademe (LGS/YKS) | Alan (SAY/EA/SOZ) | Mentör</code> yazın veya <code>Ad Soyad, Şube, YKS, SAY</code> şeklinde girin.
+            </small>
+            <div class="row-actions" style="margin-top:0; margin-bottom:8px;">
+              <button type="button" onclick="downloadBulkStudentTemplateExcel()">Toplu Öğrenci Excel Şablonu (.xlsx)</button>
+              <input type="file" id="bulkStudentExcelInput" accept=".xlsx,.xls,.csv" style="max-width:300px; margin-top:0;" onchange="importStudentsFromExcel(event)" />
+            </div>
+            <textarea id="bulkStudentTextInput" placeholder="Örn:&#10;Ece Aydın | 105 | 8-A | LGS | LGS | yakup&#10;Kaan Kaya | 203 | YKS-12A | YKS | SAY | yakup&#10;Zehra Demir | 204 | YKS-Mezun | YKS | EA | ayse"></textarea>
+            <div class="row-actions">
+              <button type="button" class="success" onclick="importStudentsFromText()">Önizle ve Denetle</button>
+            </div>
+            <small style="color:var(--muted); display:block;">Excel ya da liste önce önizlemede denetlenir; yalnızca onayladığınız satırlar sisteme eklenir.</small>
+            <div class="imp-log-box" data-kind="student"></div>
+          </div>
+        </details>
+        <div class="settings-divider set-group">🏫 Okul Yönetimi <small>öğretmenler, sınavlar, hedefler, dönem</small></div>
+        <details id="superAdminControls" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-super.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Hesapları</span> </summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="newTchName">Öğretmen Ad Soyad</label>
+                <input id="newTchName" placeholder="Öğretmen adı soyadı" />
+              </div>
+              <div>
+                <label for="newTchUser">Kullanıcı Adı</label>
+                <input id="newTchUser" placeholder="Kullanıcı adı" />
+              </div>
+              <div>
+                <label for="newTchPass">Şifre</label>
+                <input id="newTchPass" type="password" autocomplete="new-password" placeholder="Şifre" />
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="primary" onclick="addTeacherAccount()">Öğretmen Hesabı Ekle</button>
+            </div>
+            <div id="superAdminTeacherList" style="margin-top:12px;"></div>
+          </div>
+        </details>
+        <details id="branchTeacherPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-sinif-ders.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Sınıf Ders Öğretmenleri</span> <small>Her sınıfın her dersine ayrı öğretmen</small></summary>
+          <div class="panel-body"><div id="branchTeacherBox"></div></div>
+        </details>
+        <details id="hwCutoffPanel" class="panel hidden">
+          <summary><span class="sum-emo">⏰</span><span class="sum-t">Son Giriş Saatleri</span> <small>Günlük soru kaydı ve ödev "yaptım" işareti saat kaça kadar girilebilir</small></summary>
+          <div class="panel-body"><div id="hwCutoffWrap"></div></div>
+        </details>
+        <details id="examDatesPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-sinav.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Sınav Tarihleri &amp; Geri Sayımlar</span> <small>LGS / YKS tarihi ve isteğe bağlı "sıradaki deneme" sayacı</small></summary>
+          <div class="panel-body">
+            <h4 style="margin:0 0 6px;">🎓 Asıl Sınav Tarihleri</h4>
+            <div class="grid" style="align-items:end;">
+              <div>
+                <label for="cfgLgsExamDate">LGS Sınav Tarihi</label>
+                <input id="cfgLgsExamDate" type="date" />
+              </div>
+              <div>
+                <label for="cfgYksExamDate">YKS Sınav Tarihi (TYT günü)</label>
+                <input id="cfgYksExamDate" type="date" />
+              </div>
+              <div>
+                <button type="button" class="primary" style="width:100%;" onclick="updateExamDatesFromAdmin()">Tarihleri Kaydet</button>
+              </div>
+            </div>
+            <div id="examDatesStatus" class="info-box" style="margin-top:10px; margin-bottom:14px;"></div>
+
+            <h4 style="margin:0 0 6px;">📝 Sıradaki Deneme Sayacı <small style="font-weight:500; color:var(--muted);">(isteğe bağlı)</small></h4>
+            <small style="color:var(--muted); display:block; margin-bottom:8px;">Açarsanız öğrenci ve veli ekranında asıl sınav sayacının altında "Sıradaki deneme" geri sayımı görünür. Deneme saati geçince kendiliğinden gizlenir.</small>
+            <div id="nextExamEditor"></div>
+            <div class="row-actions" style="margin-top:8px;">
+              <button type="button" class="primary" onclick="saveNextExams()">Deneme Sayaçlarını Kaydet</button>
+            </div>
+          </div>
+        </details>
+        <details id="goalsPanel" class="panel">
+          <summary><img class="sum-ico" src="img/sy-kapsam.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Kapsam ve Günlük Soru Hedefleri</span> </summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="trackFilterSelect">Kademe Filtresi</label>
+                <select id="trackFilterSelect" onchange="syncTrackFilter(this.value)">
+                  <option value="ALL">Tüm Kademeler (5–12)</option>
+                  <option value="ORTA">Ortaokul (5–7)</option>
+                  <option value="LGS">LGS Öğrencileri</option>
+                  <option value="LISE">Lise (9–11)</option>
+                  <option value="YKS">YKS Öğrencileri</option>
+                </select>
+              </div>
+              <div>
+                <label for="teacherScopeSelect">Görünüm Kapsamı</label>
+                <select id="teacherScopeSelect" onchange="renderDashboard()">
+                  <option value="ALL">Tüm Öğrenciler (Görüntüleme)</option>
+                  <option value="MENTOR_ONLY">Sadece Mentör Öğrencilerim</option>
+                </select>
+              </div>
+              <div>
+                <label for="branchFilter">Şube Filtresi</label>
+                <select id="branchFilter" onchange="renderDashboard()">
+                  <option value="ALL">Tüm Şubeler</option>
+                </select>
+              </div>
+              <div>
+                <label for="cfgDailyTarget">LGS Günlük Soru Hedefi</label>
+                <input id="cfgDailyTarget" type="number" min="1" max="1000" value="80" onchange="updateDailyTarget()" />
+              </div>
+              <div>
+                <label for="cfgYksDailyTarget">YKS Günlük Soru Hedefi</label>
+                <input id="cfgYksDailyTarget" type="number" min="1" max="1500" value="150" onchange="updateDailyTarget()" />
+              </div>
+              <div>
+                <label for="cfgOrtaDailyTarget">Ortaokul (5–7) Günlük Hedef</label>
+                <input id="cfgOrtaDailyTarget" type="number" min="1" max="1000" value="50" onchange="updateDailyTarget()" />
+              </div>
+              <div>
+                <label for="cfgLiseDailyTarget">Lise (9–11) Günlük Hedef</label>
+                <input id="cfgLiseDailyTarget" type="number" min="1" max="1500" value="100" onchange="updateDailyTarget()" />
+              </div>
+            </div>
+            <small class="muted" style="display:block; margin-top:8px;">Kademe, kapsam ve şube filtreleri; rehberlik panosu, grafikler, sıralama ve "Mevcut Görünüm" Excel çıktısını birlikte etkiler. Günlük hedefler değiştirildiği anda kaydedilir ve tüm cihazlarda geçerli olur.</small>
+            <div id="studentGoalEditor"></div>
+          </div>
+        </details>
+        <details id="targetProgramPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-hedef-cal.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Hedef Okul &amp; Bölüm Listesi</span> <small>Liselerin / bölümlerin taban puanları</small></summary>
+          <div class="panel-body"><div id="targetProgramBox"></div></div>
+        </details>
+        <details id="termPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-donem.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Dönem Sonu — Sınıf Atlatma</span> <small>Tüm öğrencileri bir üst sınıfa geçir (önce yedek alınır)</small></summary>
+          <div class="panel-body"><div id="termBox"></div></div>
+        </details>
+        <div class="settings-divider set-group">📈 Raporlar &amp; Bildirimler <small>okul geneli, etkinlik, bağlantılar</small></div>
+        <details id="schoolDashPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-okul.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Okul Geneli Pano</span> <small>Sınıf sınıf etkinlik, hedef, ödev, deneme, risk</small></summary>
+          <div class="panel-body"><div id="schoolDashBox"></div></div>
+        </details>
+        <details id="teacherActivityPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-ogt-giris.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Öğretmen Etkinlik Raporu</span> <small>Ödev, kontrol, iletişim, mentörlük</small></summary>
+          <div class="panel-body"><div id="teacherActivityBox"></div></div>
+        </details>
+        <details id="linkStatusPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-telegram.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Telegram &amp; KVKK Durumu</span> <small>Öğrenci ve veli bağlantıları, onaylar</small></summary>
+          <div class="panel-body"><div id="linkStatusBox"></div></div>
+        </details>
+        <details id="notifyDevicesPanel" class="panel hidden" ontoggle="if (this.open) { ndState.rows = null; renderNotifyDevices(); }">
+          <summary><img class="sum-ico" src="img/sy-bildirim.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Bildirim Cihazları</span> <small>Telegram ve telefon bildirimi bağlı tüm cihazlar • kaldır</small></summary>
+          <div class="panel-body"><div id="notifyDevicesBox"></div></div>
+        </details>
+        <details id="featureStatusPanel" class="panel" ontoggle="if (this.open) renderFeatureStatus();">
+          <summary><img class="sum-ico" src="img/sy-saglik.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Aktif Özellikler</span> <small>Sistemde açık ve çalışan özelliklerin canlı listesi</small></summary>
+          <div class="panel-body"><div id="featureStatusBox"></div></div>
+        </details>
+        <details id="presencePanel" class="panel" ontoggle="if (this.open) renderPresencePanel();">
+          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Son Görülme</span> <small>Mentörü olduğunuz öğrencilerin ve velilerinin son giriş zamanı</small></summary>
+          <div class="panel-body"><div id="presenceBox"></div></div>
+        </details>
+        <details id="schoolsPanel" class="panel hidden" ontoggle="if (this.open) renderSchoolsPanel();">
+          <summary><img class="sum-ico" src="img/sy-okul.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Kurumlar</span> <small>Platformdaki okul / kurs merkezleri ve giriş bağlantıları</small></summary>
+          <div class="panel-body"><div id="schoolsBox"></div></div>
+        </details>
+        <details id="clientErrorsPanel" class="panel hidden" ontoggle="if (this.open) renderClientErrors();">
+          <summary><img class="sum-ico" src="img/si-dikkat.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Uygulama Hata Kaydı</span> <small>Kullanıcı ekranlarında oluşan hatalar</small></summary>
+          <div class="panel-body"><div id="clientErrorsBox"></div></div>
+        </details>
+        <div id="sysSetupHeader" class="settings-divider hidden">🛠️ Süper Admin › Sistem &amp; Kurulum <small>Teknik ayarlar — günlük kullanımda gerekmez</small></div>
+        <details id="systemStatusPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-saglik.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Sistem Durumu</span> <small>Gece işleri • Telegram • fotoğraf temizliği</small></summary>
+          <div class="panel-body"><div id="systemStatusBox"></div></div>
+        </details>
+
+        <details id="superAdminBackupsPanel" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-otomatik.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Otomatik Haftalık Yedekler</span> <small>Her pazar 03:00 • son 8 yedek</small></summary>
+          <div class="panel-body"><div id="backupsBox"></div></div>
+        </details>
+
+        <details id="superAdminSettingsTab" class="panel hidden">
+          <summary><img class="sum-ico" src="img/sy-baglanti.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Bağlantı, Güvenli Giriş &amp; Veri Eşitleme</span> </summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div>
+                <label for="cfgSupaUrl">Supabase Proje URL</label>
+                <input id="cfgSupaUrl" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div>
+                <label for="cfgSupaKey">Supabase Publishable / anon Key</label>
+                <input id="cfgSupaKey" placeholder="sb_publishable_... veya anon key" />
+              </div>
+              <div>
+                <label for="cfgChatId">Öğretmen Telegram Chat ID</label>
+                <input id="cfgChatId" placeholder="Telegram Chat ID" />
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="primary" onclick="activateSupabaseConnection()">Ayarları Kaydet ve Senkronize Et</button>
+              <button type="button" onclick="downloadFullSystemBackupJson()">Tam Sistem Yedeği İndir (.json)</button>
+            </div>
+
+            <div class="sub-panel">
+              <h4 class="step-title" style="margin-bottom:6px;"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> Güvenli Giriş (Supabase Auth) &amp; Veri Koruması</h4>
+              <div id="securityStatusBox" style="font-size:0.85rem; margin-bottom:10px;"></div>
+              <ol style="margin:0 0 10px; padding-left:20px; font-size:0.85rem; color:var(--muted);">
+                <li>✓ Veritabanı güvenlik kuralları ve <strong>admin-users</strong> fonksiyonu kurulu (yeni bir projeye kurulum için depodaki <code>supabase/</code> klasörüne bakın).</li>
+                <li>Supabase › Authentication › Users › <em>Add user</em> ile yalnızca kendi hesabınızı açın: e-posta <code>yakup@lgs-yks-takip.example</code>, güçlü bir şifre, <em>Auto Confirm</em> açık. (Bu adres yalnızca sistemin iç kimliğidir; öğrenci ve veliler e-posta kullanmaz.)</li>
+                <li>Çıkış yapıp bu şifreyle tekrar girin, ardından aşağıdaki düğmeyle diğer herkesin hesabını açın ve giriş bilgilerini Excel olarak indirin.</li>
+              </ol>
+              <div class="row-actions" style="margin-top:0;">
+                <button type="button" class="primary" onclick="provisionMissingAccounts()">🔑 Hesabı Olmayanlara Hesap Aç</button>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <h4 class="step-title" style="margin-bottom:6px;">☁️ Koçluk, Veli Notları &amp; Öğrenci Gelişim Verileri Bulut Eşitlemesi</h4>
+              <div id="coachingSyncStatus" style="font-size:0.85rem; margin-bottom:10px;"></div>
+              <ol style="margin:0 0 10px; padding-left:20px; font-size:0.85rem; color:var(--muted);">
+                <li>"SQL'i Kopyala" ile komutu alın, Supabase › <strong>SQL Editor</strong>'de bir kez çalıştırın.</li>
+                <li>"Verileri Yenile" ile bağlantıyı kontrol edin; durum <strong>Hazır</strong> olmalı.</li>
+                <li>Bu tarayıcıda daha önce yazılmış notlar varsa "Yerel Notları Buluta Aktar" ile bir kez gönderin.</li>
+              </ol>
+              <div class="row-actions" style="margin-top:0;">
+                <button type="button" class="link-btn" onclick="copyCoachingMigrationSql()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> SQL'i Kopyala</button>
+                <button type="button" onclick="pushAllCoachingToCloud()">☁️ Yerel Notları Buluta Aktar</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== ORTAK › GRAFİK ===== -->
+      <div id="analyticsChartCard" class="card">
+        <div class="section-head">
+          <div>
+            <h3 id="dailyChartTitle">Günlük Soru Grafiği</h3>
+            <small class="section-desc">Sütuna dokun → o günün ders dağılımı.</small>
+          </div>
+          <div class="section-actions">
+            <div id="analyticsTrackWrap" class="hidden" style="display:flex; gap:6px; align-items:center;">
+              <select id="analyticsTrackSelect" style="width:130px; margin-top:0;" onchange="syncTrackFilter(this.value)" aria-label="Kademe">
+                <option value="ALL">Tüm kademeler</option>
+                <option value="ORTA">Ortaokul (5–7)</option>
+                <option value="LGS">LGS</option>
+                <option value="LISE">Lise (9–11)</option>
+                <option value="YKS">YKS</option>
+              </select>
+            </div>
+            <div id="chartStudentPickerWrap" class="hidden" style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
+              <label for="chartStudentSelect" style="margin:0; white-space:nowrap;">Öğrenci:</label>
+              <select id="chartStudentSelect" style="width:190px; max-width:190px; margin-top:0;" onchange="renderDashboard()"></select>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
+              <select id="periodSelect" style="width:150px; max-width:150px; margin-top:0;" onchange="renderDashboard()" aria-label="Süre">
+                <option value="week">Son 7 gün</option>
+                <option value="14">Son 14 gün</option>
+                <option value="month">Son 30 gün</option>
+                <option value="custom">Özel…</option>
+              </select>
+              <label for="customDaysInput" style="margin:0; white-space:nowrap;">Gün:</label>
+              <input id="customDaysInput" type="number" min="1" max="120" value="10" style="width:68px; max-width:68px; margin-top:0;" oninput="renderDashboard()" />
+            </div>
+          </div>
+        </div>
+        <div id="dgLinkBox" class="hint-link hidden">📊 Öğrenci öğrenci ders dağılımı ve sıralama: <button type="button" class="link-btn" onclick="switchSectionTab('dagilim')">Ders Dağılımı sekmesi →</button></div>
+        <div id="chartContainer"></div>
+      </div>
+
+      <!-- ===== ORTAK › SIRALAMA ===== -->
+      <div id="analyticsRankingCard" class="card">
+        <div class="section-head">
+          <div>
+            <h3>Ders Dağılımı &amp; Sıralama</h3>
+            <small id="rankingHint" class="section-desc"></small>
+          </div>
+          <div class="section-actions">
+            <input id="analyticsSearchInput" class="hidden" placeholder="🔍 Tabloda öğrenci/şube ara..." style="width:200px; margin-top:0;" oninput="syncStudentSearch(this.value)" />
+            <label for="breakdownDateInput" style="margin:0;">Dağılım Tarihi:</label>
+            <input id="breakdownDateInput" type="date" style="max-width:170px; margin-top:0;" onchange="renderDashboard()" />
+          </div>
+        </div>
+        <div id="rankingBox"></div>
+      </div>
+
+      <!-- ===== ORTAK › DENEMELER ===== -->
+      <div id="analyticsExamsCard" class="card">
+        <div class="section-head">
+          <div>
+            <h3>Deneme İstatistikleri &amp; Net Trendi</h3>
+            <small class="section-desc">Ortalamalar, ders bazlı net kaybı ve son iki deneme farkı (ΔNet).</small>
+          </div>
+          <div class="section-actions">
+            <label for="lastNExamsInput" style="margin:0;">Deneme sayısı:</label>
+            <input id="lastNExamsInput" type="number" min="1" max="50" value="3" style="max-width:78px; margin-top:0;" onchange="renderDashboard()" />
+            <button type="button" onclick="exportExamReportExcel()">Deneme Raporu (.xlsx)</button>
+            <button type="button" class="primary" onclick="exportComprehensiveMasterReport('ALL')">Soru + Deneme Tam Çıktı (.xlsx)</button>
+          </div>
+        </div>
+        <div id="stuExamReflectBox" class="hidden" style="margin-bottom:14px;"></div>
+
+        <div id="studentNetTrendBox" class="hidden" style="margin-bottom:16px;"></div>
+
+        <div id="examVisualAnalyticsBox"></div>
+
+        <div class="tabs" style="margin-top:12px;">
+          <button type="button" id="exTab1Btn" class="tab-btn active" onclick="switchExamTab(1)">1. Genel Ortalama, Trend &amp; ΔNet</button>
+          <button type="button" id="exTab2Btn" class="tab-btn" onclick="switchExamTab(2)">2. Ders Bazlı Ortalamalar</button>
+          <button type="button" id="exTab3Btn" class="tab-btn" onclick="switchExamTab(3)">3. Tüm Denemeler (Ayrıntılı)</button>
+        </div>
+
+        <div id="examsBox"></div>
+      </div>
+
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <script>
+<!--@@js-->
+  </script>
+</body>
+</html>

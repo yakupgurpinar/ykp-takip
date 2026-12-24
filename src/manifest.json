@@ -1,0 +1,31 @@
+{
+ "css": [
+  "01-stil.css",
+  "02-stil.css",
+  "03-stil.css",
+  "04-konu-bazli-odev-kontrolu.css",
+  "05-v2-0-yeni-gorunum-rol-ve-bransa-ozel-tem.css"
+ ],
+ "js": [
+  "01-sabitler-dersler-deneme-yapilari-kocluk.js",
+  "02-ortak-fotograf-yukleme-goruntuleme-takil.js",
+  "03-brans-ogretmenleri-kaynak-kitaplar-odev.js",
+  "04-odev-kolayliklari.js",
+  "05-sinif-bazinda-ders-ogretmeni-sube-ders-o.js",
+  "06-donem-sonu-sinif-atlatma-super-admin.js",
+  "07-asama-3-okul-panosu-ogretmen-etkinligi-r.js",
+  "08-ogrenci-giriste-gunluk-soru-penceresi.js",
+  "09-bireysel-kisiye-ozel-odev.js",
+  "10-pano-fotografli-odev-kontrolu-ogretmene.js",
+  "11-v2-0-asama-1-grup-sohbetleri-son-gorulme.js",
+  "12-net-puan-hesaplama.js",
+  "13-supabase-bulut-senkronizasyonu.js",
+  "14-guvenli-giris-supabase-auth-hesap-yoneti.js",
+  "15-bildirim-giris-cikis.js",
+  "16-ogrenci-kocluk-notu-penceresi.js",
+  "17-ogretmen-admin-kullanici-sube-yonetimi.js",
+  "18-ogretmen-gecmis-gun-deneme-girisi.js",
+  "19-grafikler.js",
+  "20-rehberlik-risk-skoru-pano.js"
+ ]
+}
