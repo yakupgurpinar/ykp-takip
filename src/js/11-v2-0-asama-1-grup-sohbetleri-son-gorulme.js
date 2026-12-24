@@ -311,9 +311,10 @@
       if (k) { document.body.setAttribute("data-skin", k); loadSkinFont(SKINS[k].font); }
       else document.body.removeAttribute("data-skin");
       document.body.classList.toggle("dark-theme", k === "admin" || state.theme === "dark");
-      const hdr = getComputedStyle(document.body).getPropertyValue("--header-bg");
-      const m = /#[0-9a-fA-F]{6}/.exec(hdr || "");
-      if (m) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m[0]);
+      // tema rengi (stil yeniden hesaplatmadan): temanın ilk rengi
+      const HDR = { ogrenci: "#FF8A5B", veli: "#1E3A8A", admin: "#0F1218", mat: "#14213D", fen: "#0E3B37", tr: "#7A2E1F", sos: "#3B2F1E", ing: "#312E81", reh: "#5B4B8A", baykus: "#16263F" };
+      const tc = k ? (HDR[k] || SKINS[k].sw[0]) : (document.body.classList.contains("dark-theme") ? "#0b1220" : "#1e3a8a");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);
     }
     function setSkinPref(v) {
       try { localStorage.setItem("ykp_skin", v); } catch (_) {}
@@ -412,14 +413,22 @@
     // =========================================================
     // TARİH & SAAT (Türkiye Saati)
     // =========================================================
+    /* Türkiye tarihi (YYYY-MM-DD). Çok sık çağrıldığı için biçimlendirici tek kez kurulur, sonuç dakika başına önbelleklenir. */
     function todayStr(offsetDays = 0) {
-      const now = new Date();
-      const trNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
-      trNow.setDate(trNow.getDate() + offsetDays);
-      const y = trNow.getFullYear();
-      const m = String(trNow.getMonth() + 1).padStart(2, "0");
-      const d = String(trNow.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      const c = todayStr._c || (todayStr._c = { fmt: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }), min: -1, base: null, memo: new Map() });
+      const min = Math.floor(Date.now() / 60000);
+      if (min !== c.min) {
+        c.min = min; c.memo.clear();
+        const parts = {}; c.fmt.formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+        c.base = [Number(parts.year), Number(parts.month), Number(parts.day)];
+      }
+      const off = Number(offsetDays) || 0;
+      let v = c.memo.get(off);
+      if (v) return v;
+      const dt = new Date(Date.UTC(c.base[0], c.base[1] - 1, c.base[2] + off));
+      v = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+      c.memo.set(off, v);
+      return v;
     }
 
     function diffDaysFromTodayTr(targetIsoDate) {
@@ -447,15 +456,18 @@
 
     function formatTurkishLongDate(isoStr) {
       if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
+      const memo = formatTurkishLongDate._m || (formatTurkishLongDate._m = new Map());
+      if (memo.has(isoStr)) return memo.get(isoStr);
+      const out = formatTurkishLongDateRaw(isoStr);
+      if (memo.size > 800) memo.clear();
+      memo.set(isoStr, out);
+      return out;
+    }
+    function formatTurkishLongDateRaw(isoStr) {
       const [y, m, d] = isoStr.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d));
-      return dt.toLocaleDateString("tr-TR", {
-        timeZone: "UTC",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        weekday: "long"
-      });
+      const f = formatTurkishLongDateRaw._f || (formatTurkishLongDateRaw._f = new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric", weekday: "long" }));
+      return f.format(dt);
     }
 
     async function updateExamDatesFromAdmin() {

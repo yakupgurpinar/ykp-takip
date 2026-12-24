@@ -195,7 +195,8 @@
         else return;
         h.insertBefore(ico, h.firstChild);
       }
-      ico.classList.remove("dlg-ico-in"); void ico.offsetWidth; ico.classList.add("dlg-ico-in");
+      // zorunlu yerleşim hesabı (offsetWidth) yerine bir sonraki karede yeniden başlat
+      ico.classList.remove("dlg-ico-in"); requestAnimationFrame(() => requestAnimationFrame(() => ico.classList.add("dlg-ico-in")));
     }
     if (typeof MutationObserver !== "undefined") {
       new MutationObserver(list => list.forEach(m => { const el = m.target; if (el.classList?.contains("modal-backdrop") && !el.classList.contains("hidden") && String(m.oldValue || "").includes("hidden")) animateModalIcon(el); }))

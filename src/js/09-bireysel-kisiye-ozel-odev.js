@@ -840,7 +840,10 @@
     // Varsayılan: günün kaydı ertesi gün 02:00'ye kadar girilebilir. 00:00–11:59 arası bir saat "ertesi gün" demektir.
     function logCutoff() { const c = state.logCutoff || { time: "02:00", mode: "lock" }; return { time: /^\d{2}:\d{2}$/.test(c.time || "") ? c.time : "", mode: c.mode || "off" }; }
     function logNextDay() { const c = logCutoff(); return c.mode !== "off" && c.time && c.time < "12:00"; }
-    function trNowHM() { return new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hour12: false }); }
+    function trNowHM() {
+      const f = trNowHM._f || (trNowHM._f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+      return f.format(new Date());
+    }
     function logActiveDate() { return logNextDay() && trNowHM() < logCutoff().time ? todayStr(-1) : todayStr(0); }
     function logDeadline() {
       const c = logCutoff(); if (!c.time || c.mode === "off") return null;
