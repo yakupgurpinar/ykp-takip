@@ -127,6 +127,7 @@
     }
 
     async function logout() {
+      try { clearInterval(window._logCutT); if (typeof focusTimerInterval !== "undefined" && focusTimerInterval) { clearInterval(focusTimerInterval); focusTimerInterval = null; } } catch (_) {}
       try { document.body.removeAttribute("data-skin"); document.body.classList.toggle("dark-theme", state.theme === "dark"); } catch (_) {}
       document.getElementById("asTeacherBar")?.remove(); document.body.classList.remove("as-teacher");
       if (document.getElementById("dailyEntryModal") && !document.getElementById("dailyEntryModal").classList.contains("hidden")) closeDailyEntryPrompt();

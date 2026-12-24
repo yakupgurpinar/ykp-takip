@@ -437,12 +437,7 @@
     }
 
     function goToPasswordRequests() {
-      switchSectionTab("admin", "passwordRequestsPanel"); return;
-      const panel = document.getElementById("passwordRequestsPanel");
-      if (panel) {
-        panel.open = true;
-        setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-      }
+      switchSectionTab("admin", "passwordRequestsPanel");
     }
 
     async function handlePasswordRequest(id, approve) {

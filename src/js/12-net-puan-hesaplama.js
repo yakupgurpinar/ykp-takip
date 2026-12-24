@@ -380,16 +380,26 @@
         activeExamTab: 1,
         activeTeacherTab: "guidance",
         activeStudentTab: "stu_entry",
+    //@@demo
         branches: ["8-A", "8-B", "YKS-12A", "YKS-Mezun"],
         students: [s1, s2, s3, s4, y1, y2],
         teachers: [
           { id: "t1", username: "yakup", password: "1q2w3e", name: "Yakup Gürpınar", superAdmin: true },
           { id: "t2", username: "ayse", password: "123", name: "Ayşe Demir", superAdmin: false, subjects: ["Fen Bilimleri"], teachBranches: ["8-A", "8-B"] }
         ],
+    //@@end
+    //@@prod
+        branches: [], students: [], teachers: [], // canlı sürümde örnek hesap yok: veriler buluttan gelir
+    //@@end
         supabase: { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_KEY },
         telegram: { teacherChatId: "", history: [] },
+    //@@demo
         logs: sampleLogs,
         exams: [e0, e1, e2, ye1, ye2]
+    //@@end
+    //@@prod
+        logs: [], exams: []
+    //@@end
       };
     }
 

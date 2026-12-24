@@ -78,7 +78,7 @@
       if (!keepSide || !ov.querySelector(".kb-body")) {
         ov.innerHTML = `<div class="kb-shell">${head}<div class="kb-body"><div class="kb-board" id="kbBoard"></div><aside class="kb-side" id="kbSide"></aside></div></div>`;
         kbRenderCols(); kbRenderSide();
-      } else { ov.querySelector(".kb-head").outerHTML; kbRenderCols(); }
+      } else { kbRenderCols(); }
       ov.dataset.cols = JSON.stringify(cols);
     }
     function kbRenderCols() {
@@ -371,7 +371,7 @@
     // =========================================================
     // v87 • HATA KAYDI • AKTİF ÖZELLİKLER • DÖNEM SONU RAPORU • HIZLI ARAMA (tüm roller)
     // =========================================================
-    const APP_BUILD = { version: 96, date: "2026-12-24", minified: true };
+    const APP_BUILD = { version: 97, date: "2026-12-24", minified: true };
     const errLog = { sent: 0, seen: new Set(), local: [] };
     try { errLog.local = JSON.parse(localStorage.getItem("ykp_err_log") || "[]"); } catch (_) { errLog.local = []; }
     function reportClientError(message, source, stack) {
@@ -505,14 +505,6 @@
     function ensureQuickSearchButton() {
       document.getElementById("qsHeadBtn")?.remove();
       document.getElementById("quickSearchBtn")?.classList.toggle("hidden", !currentUser);
-      if (true) return;
-      const host = document.querySelector("header .header-actions, header .top-actions, header");
-      if (!host) return;
-      const b = document.createElement("button");
-      b.type = "button"; b.id = "qsHeadBtn"; b.className = "qs-head-btn"; b.title = "Hızlı arama (Ctrl+K)"; b.setAttribute("aria-label", "Hızlı arama");
-      b.innerHTML = `<img src="img/si-ara.webp?v=5" alt="" width="22" height="22" />`;
-      b.onclick = () => openQuickSearch();
-      host.appendChild(b);
     }
 
     // ---------- Öğrenci detayında: zayıf konudan kişiye özel ödev ----------

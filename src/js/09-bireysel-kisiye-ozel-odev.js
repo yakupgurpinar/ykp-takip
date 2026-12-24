@@ -598,14 +598,6 @@
     // ---------- 📷 Hızlı fotoğraf kontrolü ----------
     const pcState = { list: [], i: 0, done: 0 };
     function openPhotoCheck() { return kbOpen("hw"); }
-    function openPhotoCheckOld() {
-      pcState.list = pendingPhotoChecks(); pcState.i = 0; pcState.done = 0;
-      if (!pcState.list.length) return showNotice("📷 Onay bekleyen fotoğraflı ödev yok. 👏");
-      const dlg = hwDialog("📷 Hızlı fotoğraf kontrolü", `<div id="pcBody"></div>`);
-      dlg.querySelector(".hw-dlg").classList.add("pc-dlg");
-      document.addEventListener("keydown", pcKey);
-      renderPhotoCheck();
-    }
     function pcKey(e) {
       if (!document.getElementById("pcBody")) return document.removeEventListener("keydown", pcKey);
       const m = { "1": "complete", "2": "partial", "3": "missing" };

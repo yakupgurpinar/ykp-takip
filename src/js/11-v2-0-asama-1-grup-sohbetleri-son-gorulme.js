@@ -225,7 +225,7 @@
       if (slug.length < 2) return alert("Kurum kodu en az 2 karakter olmalı.");
       if (!/^[A-Za-z0-9._-]{3,40}$/.test(adminUser)) return alert("Yönetici kullanıcı adı 3–40 karakter; harf, rakam, . _ - olmalı.");
       if (!usingCloudData()) return alert("Demo modunda kurum eklenemez. Canlı sistemde platform yöneticisi olarak deneyin.");
-      if (!confirm(`"${name}" kurumu (${slug}) ve yöneticisi "${adminUser}" oluşturulsun mu?`)) return;
+      if (!(await uiConfirm(`"${name}" kurumu (${slug}) ve yöneticisi "${adminUser}" oluşturulsun mu?`))) return;
       const btn = document.getElementById("newSchoolBtn"); btn.disabled = true; btn.textContent = "Oluşturuluyor…";
       try {
         const res = await callAdminUsers("create_school", { name, slug, admin_username: adminUser, admin_full_name: adminName });
