@@ -26,6 +26,8 @@ const { chromium } = require("playwright");
     eq("nextReviewStage bitti", nextReviewStage({ addedAt: "2026-12-01", d1: 1, d7: 1, d21: 1 }), null);
     eq("schoolSlugify", schoolSlugify("Başarı Kurs Merkezi!"), "basari-kurs-merkezi");
     eq("SKINS sayısı", Object.keys(SKINS).length, 10);
+    eq("tek dosya sürümü küçültülmemiş olarak işaretli", APP_BUILD.minified, false);
+    eq("ölü kod temizlendi: openPhotoCheckOld yok", typeof window.openPhotoCheckOld, "undefined");
     return out;
   });
   await b.close();
