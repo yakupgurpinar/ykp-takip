@@ -1,22 +1,36 @@
-name: Duman testi
+name: Testler
 on:
   push:
     branches: [main]
   workflow_dispatch:
 jobs:
-  smoke:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Playwright kur
-        run: npm i --no-save playwright@1.49 && npx playwright install --with-deps chromium
+      - name: Araçları kur
+        run: npm i --no-save playwright@1.49.1 esbuild@0.24.2 && npx playwright install --with-deps chromium
       - name: Sözdizimi kontrolü
         run: for f in app-*.js; do node --check "$f"; done
+      - name: Kaynaktan derle
+        run: |
+          python3 tools/build.py
+          python3 tools/build.py --demo
+      - name: Kök dosyalar kaynakla aynı mı?
+        run: |
+          for f in index.html app.css app-1.js app-2.js app-3.js app-4.js; do
+            cmp -s "$f" "dist/$f" || { echo "::error::$f, src/ kaynağından üretilen sürümle aynı değil"; exit 1; }
+          done
+          echo "Kök dosyalar kaynakla aynı ✔"
       - name: Sunucuyu başlat
         run: python3 -m http.server 8080 >/dev/null 2>&1 &
       - name: Duman testi
         run: node tests/smoke.cjs http://localhost:8080/index.html
+      - name: Birim testleri
+        run: node tests/unit.cjs http://localhost:8080/dist-demo/index.html
+      - name: Rol testleri
+        run: node tests/roles.cjs http://localhost:8080/dist-demo/index.html
