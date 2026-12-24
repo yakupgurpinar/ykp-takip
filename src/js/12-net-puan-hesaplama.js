@@ -620,6 +620,7 @@
         Object.entries(sMap).forEach(([key, btnId]) => {
           document.getElementById(btnId)?.classList.toggle("active", key === sTab);
         });
+        document.getElementById("stuMoreTabBtn")?.classList.toggle("active", sTab === "stu_analytics" || sTab === "stu_exams");
 
         document.getElementById("teacherGuidanceCard")?.classList.add("hidden");
         document.getElementById("teacherEntryCard")?.classList.add("hidden");

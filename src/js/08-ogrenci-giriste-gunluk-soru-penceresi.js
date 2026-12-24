@@ -441,6 +441,16 @@
       hwDialog("⋯ Diğer bölümler", `<div class="more-grid">${MORE_TABS.map(([k, ic, l]) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); switchSectionTab('${k}')"><img src="img/nv-${ic}.webp" alt="" width="40" height="40" /><span>${l}</span>${k === "admin" && currentUser?.superAdmin && (pw + kr) ? `<i class="more-badge">${pw + kr}</i>` : (k === "comm" && commUnread() ? `<i class="more-badge">${commUnread()}</i>` : "")}</button>`).join("")}</div>
         ${currentUser?.superAdmin && (pw || kr) ? `<div class="hint-link" style="margin-top:10px;">${pw ? `🔑 ${pw} şifre talebi ` : ""}${kr ? `📄 ${kr} karne onayı ` : ""}bekliyor.</div>` : ""}`);
     }
+    function openStudentMoreTabs() {
+      const cur = state.activeStudentTab;
+      const tile = (k, ic, l, fn) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); ${fn}"><img src="img/${ic}.webp?v=5" alt="" width="40" height="40" /><span>${l}</span></button>`;
+      hwDialog("⋯ Diğer bölümler", `<div class="more-grid">
+        ${tile("stu_analytics", "nv-grafik", "Grafik & Sıralama", "switchSectionTab('stu_analytics')")}
+        ${tile("stu_exams", "nv-deneme", "Denemelerim", "switchSectionTab('stu_exams')")}
+        ${tile("", "sy-sifrem", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')")}
+        ${tile("", "nv-profil", "Görünüm", "openSkinPicker()")}
+      </div>`);
+    }
     function updateSettingsDividers() {
       document.querySelectorAll("#teacherAdminCard .set-group").forEach(d => {
         let n = d.nextElementSibling, any = false;
