@@ -371,7 +371,7 @@
     // =========================================================
     // v87 • HATA KAYDI • AKTİF ÖZELLİKLER • DÖNEM SONU RAPORU • HIZLI ARAMA (tüm roller)
     // =========================================================
-    const APP_BUILD = { version: 100, date: "2026-12-24", minified: true };
+    const APP_BUILD = { version: 101, date: "2026-12-24", minified: true };
     const errLog = { sent: 0, seen: new Set(), local: [] };
     try { errLog.local = JSON.parse(localStorage.getItem("ykp_err_log") || "[]"); } catch (_) { errLog.local = []; }
     function reportClientError(message, source, stack) {

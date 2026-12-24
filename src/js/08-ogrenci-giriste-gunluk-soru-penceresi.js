@@ -529,6 +529,7 @@
         ${item("🔔", linked ? "Bildirimler (açık)" : "Bildirimleri aç", "openHeaderTg()", !linked && authState.active ? `<i class="pm-dot"></i>` : "")}
         ${isT ? item("🔐", "Şifremi değiştir", "openOwnPasswordDialog()") : ""}
         ${isS ? item("🔐", "Şifremi değiştir", "switchSectionTab('stu_entry', 'stuPwSummary')") : ""}
+        ${typeof isPlatformAdmin === "function" && isPlatformAdmin() ? item("🛰️", "Platform Yönetimi" + (authState.schoolName ? " · " + escapeHtml(authState.schoolName) : ""), "openSchoolsPanel()") : ""}
         ${item("🔍", "Hızlı arama <kbd>Ctrl K</kbd>", "openQuickSearch()")}
         ${item(dark ? "☀️" : "🌙", dark ? "Açık tema" : "Koyu tema", "toggleThemeMode(); syncProfileHeader()")}
         ${item("🎨", "Görünüm: " + escapeHtml(skinLabel()), "openSkinPicker()")}

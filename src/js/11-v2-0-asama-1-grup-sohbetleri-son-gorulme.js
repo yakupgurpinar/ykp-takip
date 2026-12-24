@@ -243,17 +243,37 @@
       if (usingCloudData()) {
         box.innerHTML = '<p class="muted">Yükleniyor…</p>';
         const { data, error } = await supaClient.rpc("platform_school_stats");
-        if (error) { box.innerHTML = '<p class="muted">Kurum listesi alınamadı.</p>'; return; }
+        if (error) { box.innerHTML = '<p class="muted">Kurum listesi alınamadı: ' + escapeHtml(error.message) + '</p>'; return; }
         rows = data || [];
       } else {
-        rows = [{ name: "Ykp Kurs Merkezi", slug: "ykp", active: true, created_at: new Date().toISOString(),
-          students: state.students.length, teachers: state.teachers.length, admins: state.teachers.filter(t => t.superAdmin).length }];
+        rows = [{ id: "demo", name: "Ykp Kurs Merkezi", slug: "ykp", active: true, created_at: new Date().toISOString(), is_current: true, i_am_member: true,
+          students: state.students.length, teachers: state.teachers.filter(t => !t.superAdmin).length, admins: 0, admin_names: "" }];
       }
+      platformState.rows = rows;
+      const cur = rows.find(r => r.is_current);
+      if (cur) authState.schoolName = cur.name;
       const base = location.origin + location.pathname;
-      box.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Kurum</th><th>Kod</th><th>Öğrenci</th><th>Öğretmen</th><th>Yönetici</th><th>Durum</th><th>Giriş bağlantısı</th></tr></thead><tbody>${
-        rows.map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td><code>${escapeHtml(r.slug)}</code></td><td>${r.students}</td><td>${r.teachers}</td><td>${r.admins}</td><td>${r.active ? "✅ Açık" : "⛔ Kapalı"}</td><td><button type="button" class="chip-btn" onclick="navigator.clipboard?.writeText('${base}?okul=${escapeHtml(r.slug)}'); this.textContent='Kopyalandı ✓'">Bağlantıyı kopyala</button></td></tr>`).join("")
+      const btn = (label, fn, cls = "chip-btn") => `<button type="button" class="${cls}" onclick="${fn}">${label}</button>`;
+      box.innerHTML = `
+      <div class="info-box" style="margin-bottom:12px;">
+        <strong>🛰️ Aktif kurum: ${escapeHtml(cur?.name || "—")}</strong><br/>
+        <small>Platform yöneticisi olarak her an yalnızca aktif kurumun verilerini görürsünüz (kurumlar birbirine karışmaz). Başka bir kurumu denetlemek ya da orada ders vermek için o kuruma geçin; orada tüm yönetici yetkileriniz geçerlidir.</small>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Kurum</th><th>Öğrenci</th><th>Öğretmen</th><th>Kurum yöneticisi</th><th>Siz</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>${
+        rows.map(r => `<tr${r.is_current ? ' style="background:var(--primary-soft)"' : ""}>
+          <td><strong>${escapeHtml(r.name)}</strong><br/><code>${escapeHtml(r.slug)}</code></td>
+          <td>${r.students}</td><td>${r.teachers}</td>
+          <td>${r.admins ? escapeHtml(r.admin_names || String(r.admins)) : '<span class="pill pill-amber">Atanmamış</span>'}</td>
+          <td>${r.is_current ? '<span class="pill pill-blue">Aktif</span> ' : ""}${r.i_am_member ? '<span class="pill pill-green">Öğretmen</span>' : '<span class="muted">—</span>'}</td>
+          <td>${r.active ? "✅ Açık" : "⛔ Kapalı"}</td>
+          <td><div class="chip-row" style="gap:4px;flex-wrap:wrap;">
+            ${r.is_current ? "" : btn("🔍 Geç / denetle", `platformSwitch('${r.id}')`)}
+            ${btn("🛡️ Yöneticiler", `platformAdmins('${r.id}')`)}
+            ${r.is_current ? "" : (r.i_am_member ? btn("Öğretmenlikten çık", `platformMember('${r.id}', false)`) : btn("👤 Öğretmen ol", `platformMember('${r.id}', true)`))}
+            ${r.is_current ? "" : (r.active ? btn("Kapat", `platformActive('${r.id}', false)`) : btn("Aç", `platformActive('${r.id}', true)`))}
+            ${btn("🔗 Bağlantı", `navigator.clipboard?.writeText('${base}?okul=${escapeHtml(r.slug)}'); this.textContent='Kopyalandı ✓'`)}
+          </div></td></tr>`).join("")
       }</tbody></table></div>
-      <p class="muted" style="margin-top:10px;">Her kurumun öğrenci, öğretmen, ödev, deneme ve mesaj verisi veritabanında ayrı tutulur. Kurum yöneticisi (Süper Admin) yalnızca kendi kurumunu görür; tüm kurumları yalnızca platform yöneticisi görür.</p>
       <details class="panel" style="margin-top:10px;"><summary><span class="sum-t">+ Yeni kurum ekle</span> <small>Kurum ve ilk kurum yöneticisi (Süper Admin) birlikte açılır</small></summary>
         <div class="panel-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
           <div><label for="newSchoolName">Kurum adı</label><input id="newSchoolName" maxlength="120" placeholder="Örn. Başarı Kurs Merkezi" oninput="const k=document.getElementById('newSchoolSlug'); if(!k.dataset.edited) k.value=schoolSlugify(this.value)" /></div>
@@ -264,6 +284,67 @@
         <button type="button" class="btn" id="newSchoolBtn" onclick="createSchool()">Kurumu oluştur</button>
         <small class="muted"> Yöneticinin geçici şifresi bir kez gösterilir; ilk girişte değiştirmesini isteyin.</small></div>
       </details>`;
+    }
+    const platformState = { rows: [] };
+    function platformDemoBlock() { if (usingCloudData()) return false; showNotice("ℹ️ Platform işlemleri demo sürümünde çalışmaz."); return true; }
+    async function platformRpc(fn, args, okMsg) {
+      const { data, error } = await supaClient.rpc(fn, args);
+      if (error) { alert(error.message); return null; }
+      if (okMsg) showNotice(okMsg);
+      return data ?? true;
+    }
+    async function platformSwitch(id) {
+      if (platformDemoBlock()) return;
+      const r = platformState.rows.find(x => x.id === id);
+      if (!(await uiConfirm(`"${r?.name || "Kurum"}" kurumuna geçilsin mi?\n\nUygulama yeniden yüklenecek ve yalnızca bu kurumun verileri görünecek. Geri dönmek için Platform Yönetimi'nden tekrar geçebilirsiniz.`))) return;
+      const n = await platformRpc("platform_switch_school", { p_school: id });
+      if (!n) return;
+      try { localStorage.setItem("ykp_okul", r?.slug || ""); } catch (_) {}
+      showNotice("🏫 " + n + " kurumuna geçildi, yükleniyor…");
+      setTimeout(() => location.reload(), 600);
+    }
+    async function platformMember(id, on) {
+      if (platformDemoBlock()) return;
+      if (await platformRpc("platform_set_membership", { p_school: id, p_on: on }, on ? "👤 Bu kurumda öğretmen olarak tanımlandınız. Kurum yöneticisi size ders/şube atayabilir." : "Kurum öğretmenliğinden çıkarıldınız.")) renderSchoolsPanel();
+    }
+    async function platformActive(id, on) {
+      if (platformDemoBlock()) return;
+      const r = platformState.rows.find(x => x.id === id);
+      if (!on && !(await uiConfirm(`"${r?.name}" kapatılsın mı? Kurum kullanıcıları kurum bağlantısıyla giriş yapamaz.`, { danger: true }))) return;
+      if (await platformRpc("platform_set_school_active", { p_school: id, p_active: on }, on ? "Kurum açıldı." : "Kurum kapatıldı.")) renderSchoolsPanel();
+    }
+    async function platformAdmins(id) {
+      if (platformDemoBlock()) return;
+      const r = platformState.rows.find(x => x.id === id);
+      const { data, error } = await supaClient.rpc("platform_school_teachers", { p_school: id });
+      if (error) return alert(error.message);
+      const list = data || [];
+      hwDialog(`🛡️ ${r?.name || "Kurum"} — kurum yöneticileri`, `
+        <p class="muted" style="margin-top:0;">Kurum yöneticisi (Süper Admin) yalnızca kendi kurumunu yönetir: öğretmen/öğrenci ekler, şube ve ders atar, raporları görür.</p>
+        ${list.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Öğretmen</th><th>Kullanıcı adı</th><th>Yetki</th><th></th></tr></thead><tbody>${list.map(t => `<tr>
+          <td>${escapeHtml(t.full_name || t.username)}${t.has_login ? "" : ' <small class="muted">(hesabı yok)</small>'}</td><td><code>${escapeHtml(t.username)}</code></td>
+          <td>${t.is_super_admin ? '<span class="pill pill-purple">Kurum yöneticisi</span>' : '<span class="muted">Öğretmen</span>'}</td>
+          <td><button type="button" class="chip-btn" onclick="platformSetAdmin('${id}', '${escapeHtml(t.username)}', ${!t.is_super_admin})">${t.is_super_admin ? "Yetkiyi kaldır" : "Yönetici yap"}</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Bu kurumda henüz öğretmen yok.</p>'}
+        <h4 style="margin:14px 0 6px;">Yeni yönetici hesabı aç</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
+          <div><label for="paUser">Kullanıcı adı</label><input id="paUser" maxlength="40" autocomplete="off" /></div>
+          <div><label for="paName">Adı soyadı</label><input id="paName" maxlength="80" /></div>
+        </div>
+        <div class="row-actions"><button type="button" class="primary" onclick="platformCreateAdmin('${id}')">Hesabı aç ve yönetici yap</button></div>`);
+    }
+    async function platformSetAdmin(id, username, on) {
+      if (await platformRpc("platform_set_school_admin", { p_school: id, p_username: username, p_on: on }, on ? `🛡️ ${username} kurum yöneticisi yapıldı.` : `${username} artık öğretmen.`)) { closeHwDialog(); platformAdmins(id); renderSchoolsPanel(); }
+    }
+    async function platformCreateAdmin(id) {
+      const u = document.getElementById("paUser").value.trim(), n = document.getElementById("paName").value.trim() || u;
+      if (!/^[A-Za-z0-9._-]{3,40}$/.test(u)) return alert("Kullanıcı adı 3–40 karakter; harf, rakam, . _ - olmalı.");
+      try {
+        const res = await callAdminUsers("create_user", { role: "teacher", username: u, full_name: n, school_id: id });
+        await platformRpc("platform_set_school_admin", { p_school: id, p_username: u, p_on: true });
+        closeHwDialog();
+        showCredentialsModal(res.credentials || [], `🛡️ ${n} — kurum yöneticisi`);
+        renderSchoolsPanel();
+      } catch (err) { alert(err.message || "Hesap açılamadı."); }
     }
 
     /* ===== v2.0 · Yeni görünüm ===== */

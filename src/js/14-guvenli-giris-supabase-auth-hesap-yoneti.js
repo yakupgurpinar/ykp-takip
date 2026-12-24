@@ -71,6 +71,7 @@
       authState.schoolId = prof.school_id || null;
       authState.platformAdmin = Boolean(prof.is_platform_admin);
       try { localStorage.setItem("ykp_platform_admin", authState.platformAdmin ? "1" : ""); } catch (_) {}
+      if (prof.school_id) { try { const { data: sc } = await supaClient.from("schools").select("name").eq("id", prof.school_id).maybeSingle(); authState.schoolName = sc?.name || ""; } catch (_) {} }
       if (prof.role === "teacher" && prof.is_super_admin) {
         await offerLocalDataMigration(prof.username);
       }
