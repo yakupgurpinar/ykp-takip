@@ -1,0 +1,51 @@
+    /* ===== v2.0 · Yeni görünüm: rol ve branşa özel temalar ===== */
+    body[data-skin] { --radius: var(--skin-radius, 14px); }
+    body[data-skin="ogrenci"]:not(.dark-theme) { --app-font: "Fredoka"; --bg:#F4F6FB; --card:#FFFFFF; --surface-soft:#FFF9EC; --surface-2:#FFF4D6; --text:#1C2541; --muted:#4F5B7A; --primary:#C2410C; --primary-dark:#9A3412; --primary-soft:rgba(255,138,91,.12); --primary-line:rgba(194,65,12,.3); --border:#E6E9F2; --header-bg:linear-gradient(135deg,#FF8A5B,#FFB547); --skin-radius:18px; }
+    body[data-skin="veli"]:not(.dark-theme) { --app-font: "DM Sans"; --bg:#F6F8FB; --card:#FFFFFF; --surface-soft:#F4F7FB; --surface-2:#E7F0FF; --text:#1F2A37; --muted:#526070; --primary:#2563EB; --primary-dark:#1D4ED8; --primary-soft:rgba(37,99,235,.08); --primary-line:rgba(37,99,235,.28); --success:#166534; --border:#E4E8EE; --header-bg:linear-gradient(135deg,#1E3A8A,#2563EB); }
+    body[data-skin="admin"] { --app-font: "Inter"; --bg:#0B0E14; --card:#161A23; --surface-soft:#0F1218; --surface-2:#1F2430; --text:#E6E9EF; --muted:#9CA3B3; --primary:#3B82F6; --primary-dark:#2563EB; --primary-soft:rgba(147,197,253,.1); --primary-line:rgba(147,197,253,.3); --border:#2A3040; --header-bg:linear-gradient(135deg,#0F1218,#232A3A); --skin-radius:12px; }
+    body[data-skin="mat"]:not(.dark-theme) { --app-font: "Space Grotesk"; --bg:#F6F8FC; --card:#FFFFFF; --surface-soft:#F8FAFE; --surface-2:#FFF4DB; --text:#14213D; --muted:#4A5675; --primary:#14213D; --primary-dark:#0B1530; --primary-soft:rgba(252,163,17,.14); --primary-line:rgba(252,163,17,.55); --border:#DCE3F0; --header-bg:linear-gradient(135deg,#14213D,#26386A); --skin-radius:10px; }
+    body[data-skin="fen"]:not(.dark-theme) { --app-font: "Sora"; --bg:#F2F9F7; --card:#FFFFFF; --surface-soft:#F5FBFA; --surface-2:#DDF5F1; --text:#0B2E2B; --muted:#3F5F5B; --primary:#0F766E; --primary-dark:#0E3B37; --primary-soft:rgba(94,234,212,.16); --primary-line:rgba(15,118,110,.32); --border:#D3E7E3; --header-bg:linear-gradient(135deg,#0E3B37,#0F766E); }
+    body[data-skin="tr"]:not(.dark-theme) { --app-font: "Lora"; --bg:#FBF6EE; --card:#FFFDF8; --surface-soft:#FFF7EC; --surface-2:#F7EBDD; --text:#3A2418; --muted:#6A5546; --primary:#7A2E1F; --primary-dark:#5A1F14; --primary-soft:rgba(122,46,31,.08); --primary-line:rgba(122,46,31,.3); --border:#EADFCF; --header-bg:linear-gradient(135deg,#7A2E1F,#A0452F); --skin-radius:12px; }
+    body[data-skin="sos"]:not(.dark-theme) { --app-font: "Merriweather"; --bg:#FAF6EC; --card:#FFFFFF; --surface-soft:#FBF4E4; --surface-2:#FBEFD0; --text:#3B2F1E; --muted:#4B5563; --primary:#7C5A1E; --primary-dark:#3B2F1E; --primary-soft:rgba(233,196,106,.18); --primary-line:rgba(124,90,30,.35); --border:#E5DDC8; --header-bg:linear-gradient(135deg,#3B2F1E,#6B5433); --skin-radius:10px; }
+    body[data-skin="ing"]:not(.dark-theme) { --app-font: "Poppins"; --bg:#F7F7FD; --card:#FFFFFF; --surface-soft:#F4F4FC; --surface-2:#ECEBFB; --text:#1E1B4B; --muted:#4B4A7A; --primary:#5B21B6; --primary-dark:#312E81; --primary-soft:rgba(99,102,241,.1); --primary-line:rgba(91,33,182,.3); --border:#E0E0F5; --header-bg:linear-gradient(135deg,#312E81,#6366F1); --skin-radius:16px; }
+    body[data-skin="reh"]:not(.dark-theme) { --app-font: "Nunito"; --bg:#FAF8FE; --card:#FFFFFF; --surface-soft:#F7F4FD; --surface-2:#F3EFFA; --text:#2A2340; --muted:#5D5675; --primary:#6D28D9; --primary-dark:#4C1D95; --primary-soft:rgba(220,210,245,.45); --primary-line:rgba(109,40,217,.28); --border:#E7E2F2; --header-bg:linear-gradient(135deg,#5B4B8A,#8B78C9); --skin-radius:18px; }
+    body.dark-theme[data-skin="ogrenci"] { --app-font:"Fredoka"; --primary:#FF8A5B; --primary-dark:#F97316; }
+    body.dark-theme[data-skin="veli"] { --app-font:"DM Sans"; }
+    body.dark-theme[data-skin="mat"] { --app-font:"Space Grotesk"; --primary:#FCA311; --primary-dark:#F59E0B; }
+    body.dark-theme[data-skin="fen"] { --app-font:"Sora"; --primary:#5EEAD4; --primary-dark:#2DD4BF; }
+    body.dark-theme[data-skin="tr"] { --app-font:"Lora"; --primary:#F0A48E; --primary-dark:#E07A5F; }
+    body.dark-theme[data-skin="sos"] { --app-font:"Merriweather"; --primary:#E9C46A; --primary-dark:#D4A84A; }
+    body.dark-theme[data-skin="ing"] { --app-font:"Poppins"; --primary:#A5B4FC; --primary-dark:#818CF8; }
+    body.dark-theme[data-skin="reh"] { --app-font:"Nunito"; --primary:#C4B5FD; --primary-dark:#A78BFA; }
+    body[data-skin] .panel, body[data-skin] .card { border-radius: var(--radius); }
+    .skin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+    .skin-opt { border:2px solid var(--border); border-radius:14px; padding:10px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
+    .skin-opt.on { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft); }
+    .skin-opt .sw { display:flex; gap:4px; margin-bottom:8px; } .skin-opt .sw i { flex:1; height:22px; border-radius:6px; }
+    .skin-opt b { display:block; font-size:.95rem; } .skin-opt small { color:var(--muted); }
+
+    /* ===== v2.0 · Öğrenci Bento kartları ===== */
+    .bento { display:grid; grid-template-columns: 1.4fr 0.8fr 1.4fr 1fr; gap:10px; margin-bottom:8px; }
+    .bento-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:108px; }
+    .bento-goal { flex-direction:row; align-items:center; gap:12px; cursor:pointer; }
+    .bento-review { cursor:pointer; }
+    .bento-ring { width:80px; height:80px; flex:none; transform:rotate(-90deg); }
+    .bento-ring circle { fill:none; stroke-width:9; }
+    .bento-ring .trk { stroke:var(--track-bg); } .bento-ring .val { stroke:var(--skin-accent, #14B8A6); stroke-linecap:round; transition:stroke-dasharray .5s; }
+    .bento .big { display:block; font-size:1.3rem; font-weight:800; color:var(--text); line-height:1.2; }
+    .bento small { color:var(--muted); font-size:.78rem; }
+    .bento-cta { display:block; margin-top:4px; font-size:.74rem; font-weight:700; color:var(--primary); }
+    .bento-streak { align-items:center; text-align:center; } .bento-streak .fire { font-size:1.9rem; line-height:1; }
+    .bento-h { font-weight:800; font-size:.88rem; color:var(--text); margin-bottom:4px; }
+    .bento-stages { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .bento-stage { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:10px; background:var(--surface-soft); }
+    .bento-stage b { font-size:.74rem; } .bento-stage span { font-size:1.05rem; }
+    .bento-stage.wait small { color:var(--warn-text); font-weight:700; } .bento-stage.ok small { color:var(--success); font-weight:700; }
+    .bento-btn { margin-top:6px; border:0; border-radius:10px; padding:9px 10px; font-weight:800; background:var(--surface-2); color:var(--text); cursor:pointer; }
+    .bento-btn:hover { background:var(--primary-soft); }
+    .bento-more { font-size:.84rem; } .bento-more > summary { cursor:pointer; color:var(--muted); font-weight:700; margin:2px 0 6px; }
+    @media (max-width: 900px) { .bento { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .bento-goal, .bento-review { grid-column: 1 / -1; } .bento-card { min-height:auto; } .bento-hw { order:2; } .bento-review { order:3; } }
+    body[data-skin="baykus"]:not(.dark-theme) { --app-font:"Nunito"; --bg:#F1F5F9; --card:#FFFFFF; --surface-soft:#F4F8FB; --surface-2:#E6F6F8; --text:#16263F; --muted:#51627A; --primary:#0E7490; --primary-dark:#16263F; --primary-soft:rgba(20,184,166,.1); --primary-line:rgba(14,116,144,.3); --border:#DDE5EE; --header-bg:linear-gradient(135deg,#16263F,#1F3A5F); --skin-accent:#14B8A6; --skin-radius:16px; }
+    body.dark-theme[data-skin="baykus"] { --app-font:"Nunito"; --primary:#2DD4BF; --primary-dark:#14B8A6; --skin-accent:#2DD4BF; }
+    body[data-skin="ogrenci"]{--skin-accent:#FF8A5B} body[data-skin="veli"]{--skin-accent:#22C55E} body[data-skin="admin"]{--skin-accent:#86EFAC} body[data-skin="mat"]{--skin-accent:#FCA311} body[data-skin="fen"]{--skin-accent:#14B8A6} body[data-skin="tr"]{--skin-accent:#C2410C} body[data-skin="sos"]{--skin-accent:#D4A84A} body[data-skin="ing"]{--skin-accent:#6366F1} body[data-skin="reh"]{--skin-accent:#9D174D}
