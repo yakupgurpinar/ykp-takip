@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=97" />
+  <link rel="stylesheet" href="app.css?v=98" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -646,19 +646,22 @@
               <span class="tab-ico"><img src="img/nv-bugun.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Bugün</span><span class="tab-text">Bugünkü Girişim<small class="tab-sub">Soru sayısı, kitap, odak sayacı</small></span>
             </button>
             <button type="button" id="stuTab_coach" class="section-tab-btn" onclick="switchSectionTab('stu_coach')">
-              <span class="tab-ico"><img src="img/nv-hedef.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Hedef</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
+              <span class="tab-ico"><img src="img/nv-hedef.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Tekrar</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
             </button>
             <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
               <span class="tab-ico"><img src="img/nv-odev.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
             </button>
             <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
-              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Mesaj</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
             </button>
-            <button type="button" id="stuTab_analytics" class="section-tab-btn" onclick="switchSectionTab('stu_analytics')">
+            <button type="button" id="stuTab_analytics" class="section-tab-btn stu-more-item" onclick="switchSectionTab('stu_analytics')">
               <span class="tab-ico"><img src="img/nv-grafik.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
             </button>
-            <button type="button" id="stuTab_exams" class="section-tab-btn" onclick="switchSectionTab('stu_exams')">
+            <button type="button" id="stuTab_exams" class="section-tab-btn stu-more-item" onclick="switchSectionTab('stu_exams')">
               <span class="tab-ico"><img src="img/nv-deneme.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+            </button>
+            <button type="button" id="stuMoreTabBtn" class="section-tab-btn" onclick="openStudentMoreTabs()" aria-label="Diğer bölümler">
+              <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span>
             </button>
           </nav>
           <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
@@ -1688,9 +1691,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=97"></script>
-  <script defer src="app-2.js?v=97"></script>
-  <script defer src="app-3.js?v=97"></script>
-  <script defer src="app-4.js?v=97"></script>
+  <script defer src="app-1.js?v=98"></script>
+  <script defer src="app-2.js?v=98"></script>
+  <script defer src="app-3.js?v=98"></script>
+  <script defer src="app-4.js?v=98"></script>
 </body>
 </html>
