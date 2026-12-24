@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=89" />
+  <link rel="stylesheet" href="app.css?v=90" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -1526,6 +1526,10 @@
           <summary><img class="sum-ico" src="img/sy-saglik.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Aktif Özellikler</span> <small>Sistemde açık ve çalışan özelliklerin canlı listesi</small></summary>
           <div class="panel-body"><div id="featureStatusBox"></div></div>
         </details>
+        <details id="presencePanel" class="panel" ontoggle="if (this.open) renderPresencePanel();">
+          <summary><img class="sum-ico" src="img/sy-ogr-takip.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Son Görülme</span> <small>Mentörü olduğunuz öğrencilerin ve velilerinin son giriş zamanı</small></summary>
+          <div class="panel-body"><div id="presenceBox"></div></div>
+        </details>
         <details id="clientErrorsPanel" class="panel hidden" ontoggle="if (this.open) renderClientErrors();">
           <summary><img class="sum-ico" src="img/si-dikkat.webp?v=5" alt="" width="30" height="30" /><span class="sum-t">Uygulama Hata Kaydı</span> <small>Kullanıcı ekranlarında oluşan hatalar</small></summary>
           <div class="panel-body"><div id="clientErrorsBox"></div></div>
@@ -1680,9 +1684,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=89"></script>
-  <script defer src="app-2.js?v=89"></script>
-  <script defer src="app-3.js?v=89"></script>
-  <script defer src="app-4.js?v=89"></script>
+  <script defer src="app-1.js?v=90"></script>
+  <script defer src="app-2.js?v=90"></script>
+  <script defer src="app-3.js?v=90"></script>
+  <script defer src="app-4.js?v=90"></script>
 </body>
 </html>
