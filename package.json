@@ -1,0 +1,15 @@
+{
+  "name": "ykp-takip",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Ykp's Takip — LGS/YKS öğrenci takip sistemi",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "build:demo": "python3 tools/build.py --demo",
+    "test": "node tests/smoke.cjs http://localhost:8080/index.html && node tests/unit.cjs http://localhost:8080/dist-demo/index.html && node tests/roles.cjs http://localhost:8080/dist-demo/index.html"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "playwright": "1.49.1"
+  }
+}
