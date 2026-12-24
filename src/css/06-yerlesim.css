@@ -1,0 +1,44 @@
+
+    /* =========================================================
+       v2.0 · CİHAZA GÖRE YERLEŞİM
+       Telefon ≤640px: alt menü • Tablet 641–1100px: ikonlu yan ray • Bilgisayar >1100px: tam yan menü
+       ========================================================= */
+    /* 📟 Tablet: dikey ikon rayı (yatay kayan şerit yerine) */
+    @media (min-width: 641px) and (max-width: 1100px) {
+      .app-layout { grid-template-columns: 96px minmax(0, 1fr) !important; gap: 14px !important; align-items: start; }
+      .app-sidebar { position: sticky !important; top: 10px !important; align-self: start; max-height: calc(100vh - 20px); overflow-y: auto; scrollbar-width: none;
+        padding: 8px 6px !important; margin: 0 !important; border-radius: 18px !important; }
+      .app-sidebar::-webkit-scrollbar { display: none; }
+      .app-sidebar .sidebar-title, .app-sidebar .sidebar-help { display: none !important; }
+      .section-tabs { flex-direction: column !important; overflow: visible !important; flex-wrap: nowrap !important; gap: 4px !important; }
+      .section-tab-btn { width: 100% !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+        gap: 3px !important; padding: 9px 2px 7px !important; white-space: normal !important; text-align: center; min-height: 66px; }
+      .section-tab-btn .tab-text { display: none !important; }
+      .section-tab-btn .tab-ico img { width: 34px !important; height: 34px !important; margin: 0 !important; }
+      .section-tab-btn .tab-short { display: block !important; font-size: .68rem !important; font-weight: 700; line-height: 1.2 !important; text-align: center; color: var(--muted); max-width: 84px; overflow-wrap: anywhere; }
+      .section-tab-btn.active .tab-short { color: inherit; }
+      #moreTabBtn { display: none !important; }
+      #teacherSectionTabs .more-item:not(.hidden) { display: flex !important; }
+      body.side-collapsed .app-layout { grid-template-columns: 96px minmax(0, 1fr) !important; }
+      /* başlık: sıkışmayı önle */
+      header { flex-wrap: wrap; row-gap: 8px; }
+      .brand small { display: none; }
+      body.logged-in .demo-note { display: none !important; }
+      .welcome-card { padding: 12px 18px; }
+    }
+    /* 📱 Telefon: kompakt başlık */
+    @media (max-width: 640px) {
+      .demo-note { display: none !important; }
+      header { min-height: 0; padding-top: calc(8px + env(safe-area-inset-top)) !important; padding-bottom: 8px !important; }
+      .brand-emblem { width: 36px; height: 36px; }
+      .brand h1 { font-size: 1rem !important; line-height: 1.15; }
+      .brand-sub, .brand small { display: none !important; }
+      .welcome-card { padding: 10px 14px !important; }
+      .welcome-card h2 { font-size: 1.05rem !important; }
+      .card { border-radius: 16px; }
+      .table-wrap, .dg-wrap { -webkit-overflow-scrolling: touch; }
+    }
+    /* 🖥️ Geniş ekran: içerik çok yayılmasın */
+    @media (min-width: 1600px) {
+      .container { max-width: 1560px; margin-left: auto; margin-right: auto; }
+    }
