@@ -8,7 +8,9 @@
 //   create_user        → yeni öğrenci veya öğretmen hesabı (yalnızca Süper Admin)
 //   reset_password     → öğrenci şifresi (mentör veya Süper Admin) / öğretmen şifresi (Süper Admin)
 //   delete_user        → hesabı ve öğrencinin tüm kayıtlarını siler (yalnızca Süper Admin)
-//   provision_missing  → hesabı olmayan tüm profillere hesap açar (yalnızca Süper Admin)
+//   provision_missing  → hesabı olmayan tüm profillere hesap açar (yalnızca Süper Admin, kendi kurumu)
+//   create_school      → yeni kurum + ilk kurum yöneticisi (yalnızca platform yöneticisi)
+// Tüm işlemler kurum sınırı içinde kalır; platform yöneticisi tüm kurumlara erişir.
 //
 // Şifreler hiçbir yerde saklanmaz; yalnızca yanıt olarak bir kez döner.
 // Kademeler: ORTA (5–7), LGS (8), LISE (9–11), YKS (12 / mezun); grade = sınıf düzeyi (13 = mezun)
@@ -59,6 +61,8 @@ type Profile = {
   grade?: number | null;
   auth_id?: string | null;
   login_email?: string | null;
+  school_id?: string | null;
+  is_platform_admin?: boolean | null;
 };
 
 // Auth kullanıcısı oluşturur ve profile bağlar
@@ -110,6 +114,8 @@ Deno.serve(async (req) => {
   const { data: me } = await admin.from("profiles").select("*").eq("auth_id", userData.user.id).maybeSingle<Profile>();
   if (!me || me.role !== "teacher") return json({ error: "Bu işlem için öğretmen yetkisi gerekir." }, 403);
   const isSuper = Boolean(me.is_super_admin);
+  const isPlatform = Boolean(me.is_platform_admin);
+  const sameSchool = (t: Profile | null | undefined) => !!t && (isPlatform || t.school_id === me.school_id);
 
   let body: Record<string, unknown>;
   try {
@@ -128,11 +134,13 @@ Deno.serve(async (req) => {
       if (!isSuper) return json({ error: "Hesap açma ve öğrenci kaydı yalnızca Süper Admin tarafından yapılır." }, 403);
 
       const { data: existing } = await admin.from("profiles").select("*").eq("username", username).maybeSingle<Profile>();
+      if (existing && !sameSchool(existing)) return json({ error: "Bu kullanıcı adı başka bir kurumda kullanılıyor. Farklı bir kullanıcı adı seçin." }, 409);
       if (existing?.auth_id) return json({ error: `${username} için zaten bir hesap var. Gerekirse şifresini sıfırlayın.` }, 409);
       if (existing && existing.role !== role) return json({ error: "Bu kullanıcı adı başka bir rolde kullanılıyor." }, 409);
 
+      const schoolId = isPlatform && typeof body.school_id === "string" && body.school_id ? body.school_id : me.school_id;
       const profile: Profile = role === "teacher"
-        ? { username, role, full_name: String(body.full_name ?? username), is_super_admin: false }
+        ? { username, role, full_name: String(body.full_name ?? username), is_super_admin: false, school_id: schoolId }
         : {
           username,
           role,
@@ -144,6 +152,7 @@ Deno.serve(async (req) => {
           grade: Number.isInteger(Number(body.grade)) && Number(body.grade) >= 5 && Number(body.grade) <= 13 ? Number(body.grade) : null,
           mentor_username: String(body.mentor_username ?? me.username),
           is_super_admin: false,
+          school_id: schoolId,
         };
       const { error: upErr } = await admin.from("profiles").upsert(profile, { onConflict: "username" });
       if (upErr) throw new Error("Profil kaydedilemedi: " + upErr.message);
@@ -156,7 +165,7 @@ Deno.serve(async (req) => {
     if (action === "reset_password") {
       const username = String(body.username ?? "").trim();
       const { data: target } = await admin.from("profiles").select("*").eq("username", username).maybeSingle<Profile>();
-      if (!target) return json({ error: "Kullanıcı bulunamadı." }, 404);
+      if (!target || !sameSchool(target)) return json({ error: "Kullanıcı bulunamadı." }, 404);
 
       const isMentor = target.role === "student" && String(target.mentor_username ?? "").toLowerCase() === me.username.toLowerCase();
       if (!(isSuper || isMentor)) return json({ error: "Bu kullanıcının şifresini yalnızca mentörü veya Süper Admin sıfırlayabilir." }, 403);
@@ -179,6 +188,7 @@ Deno.serve(async (req) => {
       if (username === me.username) return json({ error: "Kendi hesabınızı silemezsiniz." }, 400);
       const { data: target } = await admin.from("profiles").select("*").eq("username", username).maybeSingle<Profile>();
       if (!target) return json({ ok: true });
+      if (!sameSchool(target)) return json({ error: "Kullanıcı bulunamadı." }, 404);
       if (target.role === "student") {
         await admin.from("daily_logs").delete().eq("student_username", username);
         await admin.from("exam_results").delete().eq("student_username", username);
@@ -192,7 +202,9 @@ Deno.serve(async (req) => {
     // --- provision_missing --------------------------------------------
     if (action === "provision_missing") {
       if (!isSuper) return json({ error: "Bu işlem yalnızca Süper Admin içindir." }, 403);
-      const { data: missing, error } = await admin.from("profiles").select("*").is("auth_id", null);
+      let q = admin.from("profiles").select("*").is("auth_id", null);
+      if (!isPlatform) q = q.eq("school_id", me.school_id);
+      const { data: missing, error } = await q;
       if (error) throw new Error(error.message);
       const credentials = [];
       const failures = [];
@@ -204,6 +216,33 @@ Deno.serve(async (req) => {
         }
       }
       return json({ credentials, failures });
+    }
+
+    // --- create_school --------------------------------------------------
+    if (action === "create_school") {
+      if (!isPlatform) return json({ error: "Kurum ekleme yalnızca platform yöneticisine açıktır." }, 403);
+      const name = String(body.name ?? "").trim();
+      const slug = String(body.slug ?? "").trim().toLowerCase();
+      const adminUser = String(body.admin_username ?? "").trim();
+      const adminName = String(body.admin_full_name ?? adminUser).trim();
+      if (name.length < 2 || name.length > 120) return json({ error: "Kurum adı 2–120 karakter olmalı." }, 400);
+      if (!/^[a-z0-9-]{2,40}$/.test(slug)) return json({ error: "Kurum kodu küçük harf, rakam ve tire içermeli (2–40)." }, 400);
+      if (!/^[A-Za-z0-9._-]{3,40}$/.test(adminUser)) return json({ error: "Yönetici kullanıcı adı 3–40 karakter; harf, rakam, . _ - olmalı." }, 400);
+      const { data: taken } = await admin.from("profiles").select("username").ilike("username", adminUser).maybeSingle();
+      if (taken) return json({ error: "Bu yönetici kullanıcı adı zaten kullanılıyor." }, 409);
+      const { data: school, error: sErr } = await admin.from("schools").insert({ name, slug }).select().single();
+      if (sErr || !school) return json({ error: /duplicate|unique/i.test(sErr?.message ?? "") ? "Bu kurum kodu zaten kullanılıyor." : "Kurum oluşturulamadı: " + (sErr?.message ?? "") }, 409);
+      const profile: Profile = { username: adminUser, role: "teacher", full_name: adminName, is_super_admin: true, school_id: school.id };
+      const { error: pErr } = await admin.from("profiles").insert(profile);
+      if (pErr) { await admin.from("schools").delete().eq("id", school.id); throw new Error("Yönetici profili kaydedilemedi: " + pErr.message); }
+      try {
+        const cred = await createAuthForProfile(admin, profile);
+        return json({ school, credentials: [cred] });
+      } catch (e) {
+        await admin.from("profiles").delete().eq("username", adminUser);
+        await admin.from("schools").delete().eq("id", school.id);
+        throw e;
+      }
     }
 
     return json({ error: "Bilinmeyen işlem." }, 400);
