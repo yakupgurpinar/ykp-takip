@@ -7,7 +7,8 @@ const { chromium } = require("playwright");
     { role: "student", vp: [390, 844], skin: "ogrenci", must: ["#studentTodayFocusStrip .bento", "#studentSectionTabs"] },
     { role: "parent", vp: [390, 844], skin: "veli", must: [] },
     { role: "teacher", vp: [1280, 800], skin: "fen", must: ["#teacherSectionTabs"] },
-    { role: "admin", vp: [1280, 800], skin: "admin", must: ["#teacherSectionTabs"] }
+    { role: "admin", vp: [1280, 800], skin: "admin", must: ["#teacherSectionTabs"] },
+    { role: "teacher", vp: [834, 1112], skin: "fen", must: ["#teacherSectionTabs"], rail: true }
   ];
   for (const c of cases) {
     const p = await b.newPage({ viewport: { width: c.vp[0], height: c.vp[1] } }); const errors = [];
@@ -18,8 +19,10 @@ const { chromium } = require("playwright");
     const r = await p.evaluate(must => ({
       skin: document.body.dataset.skin || "",
       loggedIn: document.body.classList.contains("logged-in"),
-      missing: must.filter(sel => !document.querySelector(sel))
+      missing: must.filter(sel => !document.querySelector(sel)),
+      sideW: Math.round(document.querySelector(".app-sidebar")?.getBoundingClientRect().width || 0)
     }), c.must);
+    if (c.rail && !(r.sideW > 60 && r.sideW <= 110)) r.missing.push("tablet yan ray (genişlik " + r.sideW + ")");
     // sekmeleri gez
     const tabErr = await p.evaluate(async () => {
       const btns = [...document.querySelectorAll(".section-tabs:not(.hidden) .section-tab-btn[onclick*=switchSectionTab]")];
