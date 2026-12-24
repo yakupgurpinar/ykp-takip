@@ -24,7 +24,11 @@ def assemble(variant):
         if m:
             mode = None if m.group(1) == "end" else m.group(1); continue
         if mode is None or mode == variant: out.append(ln)
-    return "\n".join(out)
+    html = "\n".join(out)
+    return html
+
+def set_minified(html, flag):
+    return html.replace("minified: true }", "minified: %s }" % ("true" if flag else "false"), 1)
 
 def version(html):
     m = re.search(r"APP_BUILD = \{ version: (\d+)", html); return m.group(1) if m else "0"
@@ -62,9 +66,10 @@ def split(html, outdir, ver, minify=True, N=4):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if "--single" in a:
-        out = a[a.index("--single") + 1]; open(out, "w", encoding="utf-8").write(assemble("demo" if "--demo" in a else "prod")); print("yazıldı:", out)
+        out = a[a.index("--single") + 1]; open(out, "w", encoding="utf-8").write(set_minified(assemble("demo" if "--demo" in a else "prod"), False)); print("yazıldı:", out)
     elif "--demo" in a:
         os.makedirs(os.path.join(ROOT, "dist-demo"), exist_ok=True)
-        open(os.path.join(ROOT, "dist-demo", "index.html"), "w", encoding="utf-8").write(assemble("demo")); print("dist-demo/index.html")
+        open(os.path.join(ROOT, "dist-demo", "index.html"), "w", encoding="utf-8").write(set_minified(assemble("demo"), False)); print("dist-demo/index.html")
     else:
-        h = assemble("prod"); split(h, os.path.join(ROOT, "dist"), version(h), minify=os.environ.get("NOMIN") != "1")
+        mini = os.environ.get("NOMIN") != "1"
+        h = set_minified(assemble("prod"), mini); split(h, os.path.join(ROOT, "dist"), version(h), minify=mini)
