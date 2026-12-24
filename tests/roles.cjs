@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
   const url = process.argv[2] || "http://localhost:8080/index.html";
   const b = await chromium.launch(); const fails = [];
   const cases = [
-    { role: "student", vp: [390, 844], skin: "ogrenci", must: ["#studentTodayFocusStrip .bento", "#studentSectionTabs"] },
+    { role: "student", vp: [390, 844], skin: "ogrenci", must: ["#studentTodayFocusStrip .bento", "#studentSectionTabs"], tabs: 5 },
     { role: "parent", vp: [390, 844], skin: "veli", must: [] },
     { role: "teacher", vp: [1280, 800], skin: "fen", must: ["#teacherSectionTabs"] },
     { role: "admin", vp: [1280, 800], skin: "admin", must: ["#teacherSectionTabs"] },
@@ -20,8 +20,10 @@ const { chromium } = require("playwright");
       skin: document.body.dataset.skin || "",
       loggedIn: document.body.classList.contains("logged-in"),
       missing: must.filter(sel => !document.querySelector(sel)),
+      visTabs: [...document.querySelectorAll(".section-tabs:not(.hidden) .section-tab-btn")].filter(b => b.offsetParent).length,
       sideW: Math.round(document.querySelector(".app-sidebar")?.getBoundingClientRect().width || 0)
     }), c.must);
+    if (c.tabs && r.visTabs !== c.tabs) r.missing.push("alt menü " + r.visTabs + " sekme (beklenen " + c.tabs + ")");
     if (c.rail && !(r.sideW > 60 && r.sideW <= 110)) r.missing.push("tablet yan ray (genişlik " + r.sideW + ")");
     // sekmeleri gez
     const tabErr = await p.evaluate(async () => {
