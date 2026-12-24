@@ -42,3 +42,11 @@
     @media (min-width: 1600px) {
       .container { max-width: 1560px; margin-left: auto; margin-right: auto; }
     }
+
+    /* 📱 Öğrenci alt menüsü: 5 sekme (Bugün • Ödev • Tekrar • Mesaj • Diğer) */
+    #stuMoreTabBtn { display: none; }
+    @media (max-width: 640px) {
+      #stuMoreTabBtn { display: flex; order: 9; }
+      #studentSectionTabs .stu-more-item { display: none !important; }
+      #stuTab_entry { order: 1; } #stuTab_homework { order: 2; } #stuTab_coach { order: 3; } #stuTab_comm { order: 4; }
+    }
