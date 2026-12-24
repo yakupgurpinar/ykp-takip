@@ -184,7 +184,7 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 25%, transparent);
     }
     .section-tab-btn.active:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
     .section-tab-btn.active .tab-sub { color: rgba(255, 255, 255, 0.82); }
@@ -264,7 +264,7 @@
     .brand-emblem { border-radius:12px; box-shadow:0 0 0 2px rgba(255,255,255,.25), 0 6px 16px rgba(56,189,248,.35); }
     .sr-emblem { border-radius:12px; background:#0f1b30; }
     .lx-hero { position:relative; margin:0 -26px 20px !important; padding:30px 22px 22px !important; border-bottom:none !important; color:#e0f2fe;
-      background: radial-gradient(120% 90% at 50% 0%, #1e3a8a 0%, #0f1b38 55%, #0b1224 100%); overflow:hidden; }
+      background: radial-gradient(120% 90% at 50% 0%, var(--primary-dark) 0%, #0f1b38 55%, #0b1224 100%); overflow:hidden; }
     .lx-stars { position:absolute; inset:0; pointer-events:none; opacity:.55;
       background-image: radial-gradient(1.4px 1.4px at 12% 22%, #a5f3fc 50%, transparent 51%), radial-gradient(1.2px 1.2px at 78% 18%, #c4b5fd 50%, transparent 51%), radial-gradient(1.6px 1.6px at 88% 64%, #67e8f9 50%, transparent 51%), radial-gradient(1px 1px at 24% 74%, #e0e7ff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 52% 90%, #a78bfa 50%, transparent 51%), radial-gradient(1px 1px at 64% 40%, #bae6fd 50%, transparent 51%),
         linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
@@ -308,7 +308,7 @@
       display: flex; flex-direction: column; align-items: center; text-align: center;
       margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
     }
-    .hero-app { display:inline-block; margin-top:10px; padding:4px 14px; border-radius:999px; background:linear-gradient(90deg,#1d4ed8,#059669); color:#fff; font-weight:800; letter-spacing:.02em; font-size:0.95rem; }
+    .hero-app { display:inline-block; margin-top:10px; padding:4px 14px; border-radius:999px; background:linear-gradient(90deg,var(--primary-dark),#059669); color:#fff; font-weight:800; letter-spacing:.02em; font-size:0.95rem; }
     .brand-sub { font-size:0.62em; font-weight:600; opacity:.75; margin-left:6px; }
     .login-brand-hero h2 { margin: 12px 0 4px; font-size: 1.28rem; color: var(--primary); }
     .login-brand-hero .hero-role { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
