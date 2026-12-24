@@ -30,3 +30,8 @@ end $function$;
 select 'tamam' as sonuc,
   (select pg_get_constraintdef(oid) from pg_constraint where conname = 'branches_pkey') as subeler,
   (select pg_get_constraintdef(oid) from pg_constraint where conname = 'class_teachers_pkey') as sinif_ogretmenleri;
+
+-- İç yardımcı fonksiyonlar dışarıdan çağrılamasın
+revoke execute on function public.school_of_user(text), public.default_school(), public.set_school_id(), public.same_school(text), public.student_in_audience(text,text,text,text,uuid) from public, anon, authenticated;
+revoke execute on function public.platform_school_stats(), public.my_school(), public.is_platform_admin() from public, anon;
+grant execute on function public.platform_school_stats(), public.my_school(), public.is_platform_admin() to authenticated;
