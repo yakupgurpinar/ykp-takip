@@ -142,3 +142,6 @@
     @keyframes lgRise { 0% { transform: translate3d(0,0,0); opacity: 0; } 10% { opacity: .38; } 85% { opacity: .3; } 100% { transform: translate3d(24px,-115vh,0); opacity: 0; } }
     @media (max-width: 640px) { .lg2 .lg-rise span { font-size: 11px; } }
     @media (prefers-reduced-motion: reduce) { .lg2 .lg-rise { display: none; } }
+    /* v2.15: tema düğmesinin her noktası tıklanabilsin (başlık alanı üstüne binmesin) */
+    .lg2 .lg-theme { z-index: 30 !important; display: grid; place-items: center; touch-action: manipulation; }
+    .lg2 .lg-theme > span { pointer-events: none; line-height: 1; }
