@@ -94,3 +94,73 @@
     .dg-kpi b { white-space: normal; overflow: visible; font-size: 1.6rem; } .dg-kpi small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dg-spark { width: 92px; }
     @media (min-width: 901px) and (max-width: 1280px) { .dg-kpi b { font-size: 1.3rem; } .dg-donut { width: 58px; height: 58px; } .dg-spark { width: 70px; } .dg-kpi-ico { width: 40px; height: 40px; font-size: 1.2rem; } }
+
+    /* v106: ferah KPI kartları diğer sayfalarda (Yoklama, Deneme) + Ödev Merkezi özet kartları */
+    .dg-kpi-ico.k4 { background: #DCFCE7; } .dg-kpi-ico.k5 { background: #FEE2E2; }
+    body.dark-theme .dg-kpi-ico.k4 { background: rgba(34,197,94,.18); } body.dark-theme .dg-kpi-ico.k5 { background: rgba(239,68,68,.18); }
+    #attBox > .dg-kpis, #examsKpi > .dg-kpis { margin-top: 4px; margin-bottom: 14px; }
+    .hw-hub { gap: 12px; }
+    .hw-hub .hub-c { padding: 14px 16px; border-radius: 18px; min-height: 76px; box-shadow: 0 8px 22px rgba(15,23,42,.05); gap: 12px; }
+    .hw-hub .hub-c img.si-lg { width: 40px; height: 40px; padding: 7px; border-radius: 12px; box-sizing: border-box; flex: none; }
+    .hw-hub .hub-blue img.si-lg { background: #DBEAFE; } .hw-hub .hub-violet img.si-lg { background: #EDE9FE; }
+    .hw-hub .hub-amber img.si-lg { background: #FFEDD5; } .hw-hub .hub-green img.si-lg { background: #DCFCE7; } .hw-hub .hub-star img.si-lg { background: #FEF9C3; }
+    body.dark-theme .hw-hub .hub-c img.si-lg { background: rgba(255,255,255,.08); }
+    .hw-hub .hub-c b { font-size: 1.5rem; font-weight: 900; }
+    .hw-hub .hub-c:not(.zero) b { background: linear-gradient(90deg, var(--grad-a, #2563EB), var(--grad-b, #7C3AED)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    @media (max-width: 640px) { .hw-hub .hub-c { min-height: 0; padding: 10px 12px; } .hw-hub .hub-c b { font-size: 1.15rem; } .hw-hub .hub-c img.si-lg { width: 30px; height: 30px; padding: 5px; } }
+
+    /* v106: yükleme iskeleti — ilk senkron bitene kadar boş kutular yerine nabız gibi atan yer tutucular */
+    body.logged-in:not(.synced-once) :is(#attBox, #examsBox, #hwCheckWrap, #hwTrackWrap, #commBox, #parentHomeworkBox, #parentExamsBox, #parentAttendanceBox, #parentCommBox, #studentHomeworkBox, #studentTodayFocusStrip, #earlyWarningList, #classAnalysisBox):empty {
+      min-height: 120px; border-radius: 18px;
+      background:
+        linear-gradient(90deg, transparent 0, rgba(255,255,255,.55) 50%, transparent 100%) 0 0 / 40% 100% no-repeat,
+        linear-gradient(var(--surface-2, #eef2f7) 0 0) 18px 18px / 46% 14px no-repeat,
+        linear-gradient(var(--surface-2, #eef2f7) 0 0) 18px 44px / 70% 12px no-repeat,
+        linear-gradient(var(--surface-2, #eef2f7) 0 0) 18px 68px / 58% 12px no-repeat,
+        var(--card, #fff);
+      border: 1px solid var(--border, #e2e8f0); animation: ferahSkel 1.3s ease-in-out infinite; }
+    body.logged-in:not(.synced-once) #hwHub:empty { min-height: 76px; border-radius: 18px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-soft) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; }
+    body.dark-theme.logged-in:not(.synced-once) :is(#attBox, #examsBox, #hwCheckWrap, #hwTrackWrap, #commBox, #parentHomeworkBox, #parentExamsBox, #parentAttendanceBox, #parentCommBox, #studentHomeworkBox, #studentTodayFocusStrip, #earlyWarningList, #classAnalysisBox):empty {
+      background:
+        linear-gradient(90deg, transparent 0, rgba(255,255,255,.06) 50%, transparent 100%) 0 0 / 40% 100% no-repeat,
+        linear-gradient(rgba(255,255,255,.07) 0 0) 18px 18px / 46% 14px no-repeat,
+        linear-gradient(rgba(255,255,255,.07) 0 0) 18px 44px / 70% 12px no-repeat,
+        linear-gradient(rgba(255,255,255,.07) 0 0) 18px 68px / 58% 12px no-repeat,
+        var(--card); }
+    @keyframes ferahSkel { from { background-position: -40% 0, 18px 18px, 18px 44px, 18px 68px, 0 0; } to { background-position: 140% 0, 18px 18px, 18px 44px, 18px 68px, 0 0; } }
+    .skel-lines { display: grid; gap: 10px; padding: 6px 0; }
+    .skel-lines i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-soft) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; }
+    .skel-lines i:nth-child(1) { width: 62%; } .skel-lines i:nth-child(2) { width: 84%; } .skel-lines i:nth-child(3) { width: 48%; }
+    @media (prefers-reduced-motion: reduce) { .skel-lines i, body.logged-in:not(.synced-once) :is(#attBox, #examsBox, #hwHub):empty { animation: none !important; } }
+
+    /* v106: öğrenci özet kartı — haftalık hedef halkası + kalan görev + seri */
+    .bento-hero { display: flex; align-items: center; gap: 16px; padding: 14px 18px; margin-bottom: 12px; border-radius: 22px; color: #fff;
+      background: linear-gradient(120deg, var(--grad-a, #2563EB), var(--grad-b, #7C3AED)); box-shadow: 0 12px 30px color-mix(in srgb, var(--grad-a, #2563EB) 30%, transparent); }
+    .bento-hero .bh-ring { position: relative; width: 64px; height: 64px; flex: none; }
+    .bento-hero .bh-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .bento-hero .bh-ring .trk { fill: none; stroke: rgba(255,255,255,.25); stroke-width: 7; }
+    .bento-hero .bh-ring .val { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+    .bento-hero .bh-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: .9rem; font-weight: 900; }
+    .bento-hero .bh-txt { flex: 1; min-width: 0; }
+    .bento-hero small { display: block; opacity: .85; font-weight: 700; font-size: .78rem; }
+    .bento-hero .bh-txt b { font-size: 1.3rem; font-weight: 900; white-space: nowrap; }
+    .bento-hero .bh-txt b em { font-style: normal; font-size: .85rem; font-weight: 600; opacity: .85; }
+    .bento-hero .bh-sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.3); }
+    .bento-hero .bh-stat { text-align: center; min-width: 64px; }
+    .bento-hero .bh-num { display: block; font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
+    .bento-hero .bh-stat.ok .bh-num { color: #BBF7D0; }
+    .bento-hero .bh-stat.fire { position: relative; }
+    .bento-hero .bh-flame { position: absolute; top: -10px; right: 2px; font-size: 1.1rem; }
+    .bento-hero .bh-flame.hot { animation: bhFlame 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+    @keyframes bhFlame { 0%,100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.18) rotate(4deg); } }
+    @media (max-width: 640px) { .bento-hero { gap: 10px; padding: 12px; } .bento-hero .bh-ring { width: 52px; height: 52px; } .bento-hero .bh-txt b { font-size: 1.05rem; } .bento-hero .bh-num { font-size: 1.3rem; } .bento-hero .bh-stat { min-width: 50px; } }
+    @media (prefers-reduced-motion: reduce) { .bento-hero .bh-flame.hot { animation: none; } }
+    .dg-kpi small { white-space: normal; overflow: visible; text-overflow: clip; }
+    .hw-hub .hub-star b { font-size: 1rem !important; background: none !important; color: inherit !important; }
+    @media (max-width: 480px) {
+      .bento-hero { gap: 8px; padding: 10px 12px; }
+      .bento-hero .bh-ring { width: 46px; height: 46px; } .bento-hero .bh-ring b { font-size: .7rem; }
+      .bento-hero small { font-size: .68rem; white-space: nowrap; }
+      .bento-hero .bh-txt b { font-size: .95rem; } .bento-hero .bh-txt b em { display: block; font-size: .68rem; }
+      .bento-hero .bh-stat { min-width: 44px; } .bento-hero .bh-num { font-size: 1.15rem; } .bento-hero .bh-flame { top: -8px; right: -2px; font-size: .9rem; }
+    }
