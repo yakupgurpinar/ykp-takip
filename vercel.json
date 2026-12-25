@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "echo kurulum-gerekmez",
-  "buildCommand": "mkdir -p public && cp -r index.html app.css app-1.js app-2.js app-3.js app-4.js sw.js manifest.webmanifest favicon.ico version.txt icons img public/",
+  "buildCommand": "mkdir -p public && cp -r index.html app.css app-1.js app-2.js app-3.js app-4.js app-lazy.js sw.js manifest.webmanifest favicon.ico version.txt icons img public/",
   "outputDirectory": "public",
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
