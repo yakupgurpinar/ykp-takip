@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=101" />
+  <link rel="stylesheet" href="app.css?v=104" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -268,15 +268,38 @@
   <div class="container">
 
     <!-- ================= GİRİŞ EKRANI ================= -->
-    <section id="loginSection" class="card login-card">
+    <section id="loginSection" class="card login-card lg2">
+      <div class="lg-bg" aria-hidden="true">
+        <div class="lg-grid"></div>
+        <svg class="lg-sh" style="left:6%;top:18%" width="70" height="70" viewBox="0 0 70 70" fill="none" stroke="#A855F7" stroke-width="2.2"><ellipse cx="35" cy="35" rx="30" ry="11"/><ellipse cx="35" cy="35" rx="30" ry="11" transform="rotate(60 35 35)"/><ellipse cx="35" cy="35" rx="30" ry="11" transform="rotate(120 35 35)"/><circle cx="35" cy="35" r="4" fill="#A855F7"/></svg>
+        <svg class="lg-sh" style="left:15%;top:7%" width="56" height="56" viewBox="0 0 56 56" fill="rgba(45,212,191,.15)" stroke="#2DD4BF" stroke-width="2"><path d="M28 4 52 28 28 52 4 28Z"/><path d="M4 28h48M28 4v48"/></svg>
+        <svg class="lg-sh lg-hide-m" style="right:7%;top:28%" width="110" height="110" viewBox="0 0 100 100" fill="rgba(168,85,247,.10)" stroke="#8B5CF6" stroke-width="2"><path d="M50 5 90 28v44L50 95 10 72V28Z"/><path d="M50 5v90M10 28l80 44M90 28 10 72" opacity=".6"/></svg>
+        <svg class="lg-sh" style="right:10%;top:66%" width="64" height="56" viewBox="0 0 64 56" fill="none" stroke="#38BDF8" stroke-width="2.2"><path d="M32 4 60 52H4Z"/><circle cx="32" cy="4" r="4" fill="#38BDF8"/><circle cx="60" cy="52" r="4" fill="#A855F7"/><circle cx="4" cy="52" r="4" fill="#38BDF8"/></svg>
+        <svg class="lg-sh" style="left:8%;top:70%" width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="#FB923C" stroke-width="2.2"><circle cx="29" cy="29" r="9"/><path d="M29 2v14M29 42v14M2 29h14M42 29h14"/></svg>
+        <i class="lg-spark" style="left:24%;top:30%"></i><i class="lg-spark" style="left:78%;top:14%;animation-delay:1s"></i><i class="lg-spark" style="left:70%;top:82%;animation-delay:2s"></i><i class="lg-spark" style="left:30%;top:88%;animation-delay:.5s"></i>
+        <span class="lg-f" style="left:4%;top:42%;--d:0s;--c:#2563EB">π ≈ 3,14159</span>
+        <span class="lg-f" style="left:5%;top:56%;--d:-3s;--c:#7C3AED">E = mc²</span>
+        <span class="lg-f lg-hide-m" style="left:3%;top:86%;--d:-6s;--c:#0D9488">a² + b² = c²</span>
+        <span class="lg-f" style="right:4%;top:48%;--d:-2s;--c:#0891B2">&lt;/&gt;</span>
+        <span class="lg-f lg-hide-m" style="right:18%;top:8%;--d:-8s;--c:#DB2777">F = m · a</span>
+        <span class="lg-f lg-hide-m" style="right:3%;top:84%;--d:-5s;--c:#4F46E5">if (çalış) başar();</span>
+        <span class="lg-f" style="left:30%;top:4%;--d:-9s;--c:#EA580C">∑ xᵢ</span>
+        <span class="lg-f lg-hide-m" style="left:12%;top:30%;--d:-11s;--c:#059669">H₂O</span>
+        <span class="lg-f lg-hide-m" style="right:26%;top:92%;--d:-4s;--c:#2563EB">∫ f(x) dx</span>
+        <span class="lg-f lg-bin lg-hide-m" style="left:24%;top:94%;--d:-7s">01011001 01001011 01010000</span>
+        <svg class="lg-dna lg-hide-m" style="right:2%;top:6%" width="46" height="150" viewBox="0 0 46 150" fill="none"><path d="M8 0C8 25 38 25 38 50S8 75 8 100s30 25 30 50" stroke="#38BDF8" stroke-width="3"/><path d="M38 0C38 25 8 25 8 50s30 25 30 50-30 25-30 50" stroke="#A855F7" stroke-width="3"/><path d="M12 12h22M12 38h22M12 62h22M12 88h22M12 112h22M12 138h22" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="lg-beaker lg-hide-m" style="left:26%;top:72%" width="54" height="64" viewBox="0 0 54 64" fill="none"><path d="M19 4h16M22 4v18L8 52a6 6 0 0 0 5 9h28a6 6 0 0 0 5-9L32 22V4" stroke="#0D9488" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 46h30l3 6a5 5 0 0 1-4 7H13a5 5 0 0 1-4-7Z" fill="rgba(45,212,191,.35)"/><circle class="lg-bub" cx="24" cy="44" r="2.5" fill="#2DD4BF"/><circle class="lg-bub b2" cx="30" cy="48" r="2" fill="#2DD4BF"/></svg>
+        <svg class="lg-net" viewBox="0 0 1280 800" preserveAspectRatio="none"><line x1="980" y1="90" x2="1150" y2="190"/><line x1="1150" y1="190" x2="1280" y2="150"/><line x1="1150" y1="190" x2="1210" y2="360"/><line x1="0" y1="560" x2="140" y2="640"/><line x1="140" y1="640" x2="80" y2="800"/><line x1="140" y1="640" x2="300" y2="760"/><circle cx="1150" cy="190" r="5"/><circle cx="980" cy="90" r="4"/><circle cx="140" cy="640" r="5"/><circle cx="1210" cy="360" r="4"/></svg>
+      </div>
+      <button type="button" class="lg-theme no-ico" onclick="toggleThemeMode()" aria-label="Açık / koyu tema"><span class="lg-sun">☀️</span><span class="lg-moon">🌙</span></button>
       <div class="login-brand-hero lx-hero">
-        <div class="lx-stars" aria-hidden="true"></div>
-        <div class="lx-emblem-wrap"><img class="lx-emblem" src="img/emblem-400.webp" width="168" height="168" alt="Ykp's Takip amblemi: geometrik baykuş, fen, matematik ve kod sembolleri" /></div>
+        <div id="lgSchool" class="lg-school hidden"></div>
+        <div class="lx-emblem-wrap"><span class="lg-orbit o1" aria-hidden="true"><i></i></span><span class="lg-orbit o2" aria-hidden="true"><i></i></span><span class="lg-orbit o3" aria-hidden="true"><i></i></span><img class="lx-emblem" src="img/owl-hero.webp" width="210" height="203" alt="Ykp's Takip baykuşu: geometrik baykuş, fen, matematik ve kod sembolleri" /></div>
         <div class="lx-title">Ykp's Takip</div>
         <div class="lx-tagline">Günlük soru • deneme • ödev • yoklama — 5–12. sınıf öğrenci takip sistemi</div>
         <div class="lx-author"><b>Yakup Gürpınar</b> · Fen ve Matematik Öğretmeni &amp; Bilgisayar Mühendisliği Öğrencisi</div>
-        <div class="discipline-row">
-          <span class="disc disc-sci">⚛️ Fen Bilimleri</span>
+        <div class="discipline-row no-ico">
+          <span class="disc disc-sci">🔬 Fen Bilimleri</span>
           <span class="disc disc-math">π Matematik</span>
           <span class="disc disc-cs">&lt;/&gt; Bilgisayar Mühendisliği</span>
         </div>
@@ -285,11 +308,13 @@
       <div id="installHint" class="info-box hidden install-only-browser" style="margin:0 auto 14px; max-width:560px;"></div>
 
       <div class="tabs login-tabs" role="tablist">
-        <button type="button" class="tab-btn role-tab role-stu active" role="tab" aria-selected="true" onclick="switchLoginTab('student')"><span class="role-ico role-img"><img src="img/mascot-astronaut.webp" alt="" /></span><span class="role-name">Öğrenci</span></button>
-        <button type="button" class="tab-btn role-tab role-par" role="tab" aria-selected="false" onclick="switchLoginTab('parent')"><span class="role-ico role-img"><img src="img/mascot-tablet.webp" alt="" /></span><span class="role-name">Veli</span></button>
-        <button type="button" class="tab-btn role-tab role-tch" role="tab" aria-selected="false" onclick="switchLoginTab('teacher')"><span class="role-ico role-img"><img src="img/mascot-professor.webp" alt="" /></span><span class="role-name">Öğretmen</span></button>
+        <button type="button" class="tab-btn role-tab role-stu" role="tab" aria-selected="false" onclick="pickLoginRole('student')"><span class="role-ico role-img"><img src="img/owl-ogrenci.webp" alt="" /></span><span class="role-name">Öğrenci</span><span class="lg-saved hidden">✓ Kayıtlı</span><span class="lg-go">Giriş Yap →</span></button>
+        <button type="button" class="tab-btn role-tab role-par" role="tab" aria-selected="false" onclick="pickLoginRole('parent')"><span class="role-ico role-img"><img src="img/owl-veli.webp" alt="" /></span><span class="role-name">Veli</span><span class="lg-saved hidden">✓ Kayıtlı</span><span class="lg-go">Giriş Yap →</span></button>
+        <button type="button" class="tab-btn role-tab role-tch" role="tab" aria-selected="false" onclick="pickLoginRole('teacher')"><span class="role-ico role-img"><img src="img/owl-ogretmen.webp" alt="" /></span><span class="role-name">Öğretmen</span><span class="lg-saved hidden">✓ Kayıtlı</span><span class="lg-go">Giriş Yap →</span></button>
       </div>
 
+      <div id="lgFormBox" class="lg-form hidden">
+      <div id="lgFormTitle" class="lg-form-title"></div>
       <div id="studentLoginForm">
         <p class="login-hint">Öğrenci numaranız ve şifrenizle giriş yapın.</p>
         <div style="margin-bottom:10px;">
@@ -310,11 +335,11 @@
         <p class="login-hint">Veli girişi, çocuğunuzun öğrenci numarası ve şifresiyle yapılır. Veriler izleyici modunda görüntülenir.</p>
         <div style="margin-bottom:10px;">
           <label for="parStudentNo">Öğrenci Numarası</label>
-          <input id="parStudentNo" inputmode="numeric" placeholder="Örn: 101" onkeydown="if(event.key==='Enter') loginParent()" />
+          <input id="parStudentNo" autocomplete="username" inputmode="numeric" placeholder="Örn: 101" onkeydown="if(event.key==='Enter') loginParent()" />
         </div>
         <div>
           <label for="parPassword">Öğrenci Şifresi</label>
-          <input id="parPassword" type="password" placeholder="Öğrencinin şifresi" onkeydown="if(event.key==='Enter') loginParent()" />
+          <input id="parPassword" type="password" autocomplete="current-password" placeholder="Öğrencinin şifresi" onkeydown="if(event.key==='Enter') loginParent()" />
         </div>
         <div class="row-actions">
           <button type="button" class="primary" style="width:100%;" onclick="loginParent()">Veli Girişi Yap</button>
@@ -336,8 +361,9 @@
           <button type="button" class="primary" style="width:100%;" onclick="loginTeacher()">Öğretmen Girişi Yap</button>
         </div>
       </div>
+      </div>
 
-      <div class="login-remember">🔐 Çıkış yapana kadar bu cihazda oturumunuz açık kalır; uygulamayı her açtığınızda doğrudan panele girersiniz. Ortak kullanılan cihazlarda işiniz bitince <b>Çıkış Yap</b>'a basın.</div>
+      <div class="login-remember">🔐 Bir kez giriş yaptıktan sonra kartına dokunman yeterli; şifre sorulmaz. Ortak kullanılan cihazlarda işin bitince <b>Çıkış Yap</b>'a bas — çıkış yapınca kart tekrar şifre ister.</div>
       <div class="login-links"><button type="button" class="text-link" onclick="openHelpGuide('all')"><img class="si" src="img/si-bilgi.webp?v=5" alt="" /> Nasıl kullanılır?</button> • <button type="button" class="text-link" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> KVKK Aydınlatma Metni</button></div>
 
       <div id="passwordRequestForm" class="hidden">
@@ -607,7 +633,7 @@
       <!-- ================= ÖĞRETMEN / ÖĞRENCİ: YAN MENÜ + ANA ALAN ================= -->
       <div id="appLayout" class="app-layout">
         <aside id="roleSectionTabsCard" class="card nav-tabs-card app-sidebar" aria-label="Bölümler">
-          <div class="sidebar-title">Bölümler <button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
+          <div class="sidebar-title"><span class="sb-brand"><img class="sb-logo" src="img/owl-hero.webp" alt="" width="44" height="43" /><span class="sb-txt"><b>YKP'S TAKİP</b><small id="sbRoleLabel">Panel</small></span></span><button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
               <span class="tab-ico"><img src="img/nv-dagilim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
@@ -664,7 +690,7 @@
               <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span>
             </button>
           </nav>
-          <div class="sidebar-help">💡 İpucu: Seçtiğiniz bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersiniz.</div>
+          <div class="sidebar-help sb-tip no-ico"><img src="img/owl-ogretmen.webp" alt="" width="54" height="60" /><div><b id="sbTipTitle">Haftalık Öneri</b><span id="sbTipText">Seçtiğin bölüm hatırlanır; bir sonraki girişte aynı yerden devam edersin.</span></div></div>
         </aside>
 
         <main class="app-main">
@@ -1691,9 +1717,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=101"></script>
-  <script defer src="app-2.js?v=101"></script>
-  <script defer src="app-3.js?v=101"></script>
-  <script defer src="app-4.js?v=101"></script>
+  <script defer src="app-1.js?v=104"></script>
+  <script defer src="app-2.js?v=104"></script>
+  <script defer src="app-3.js?v=104"></script>
+  <script defer src="app-4.js?v=104"></script>
 </body>
 </html>
