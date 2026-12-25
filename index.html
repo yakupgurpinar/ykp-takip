@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=109" />
+  <link rel="stylesheet" href="app.css?v=110" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -445,8 +445,8 @@
 
         <nav id="parentTabs" class="parent-tabs" role="tablist">
           <button type="button" id="pTabBtn_ozet" class="active" onclick="switchParentTab('ozet')"><img src="img/nv-grafik.webp?v=5" alt="" width="26" height="26" /><span>Özet</span></button>
-          <button type="button" id="pTabBtn_odev" onclick="switchParentTab('odev')"><img src="img/nv-odev.webp?v=5" alt="" width="26" height="26" /><span>Ödevler</span></button>
-          <button type="button" id="pTabBtn_mesaj" onclick="switchParentTab('mesaj')"><img src="img/nv-iletisim.webp?v=5" alt="" width="26" height="26" /><span>Mesajlar</span><span id="pTabMsgBadge" class="more-badge hidden"></span></button>
+          <button type="button" id="pTabBtn_odev" onclick="switchParentTab('odev')"><img src="img/nv-odev.webp?v=6" alt="" width="26" height="26" /><span>Ödevler</span></button>
+          <button type="button" id="pTabBtn_mesaj" onclick="switchParentTab('mesaj')"><img src="img/nv-iletisim.webp?v=6" alt="" width="26" height="26" /><span>Mesajlar</span><span id="pTabMsgBadge" class="more-badge hidden"></span></button>
         </nav>
         <div id="pTab_ozet" class="ptab">
         <!-- 1) Öğrenci kimlik kartı + ana göstergeler -->
@@ -577,7 +577,7 @@
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödevler</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=6" alt="" width="30" height="30" />Ödevler</h3>
               <small class="section-desc">Ödev kontrolü, tüm derslerin ödev tablosu ve haftalık koçluk adımı.</small>
             </div>
           </div>
@@ -606,7 +606,7 @@
         </div>
         <div id="pTab_mesaj" class="ptab hidden">
         <div class="card">
-          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=5" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
+          <div class="section-head"><div><h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=6" alt="" width="30" height="30" />Mesajlar, Duyurular &amp; Randevular <span id="parentCommBadge" class="pill pill-red hidden"></span></h3><small class="section-desc">Öğretmenlere yazın, randevu alın, duyuruları okuyun.</small></div></div>
           <div id="parentCommBox"></div>
         </div>
         <!-- 6) Veli iletişim & not merkezi -->
@@ -662,31 +662,31 @@
           <div class="sidebar-title"><span class="sb-brand"><img class="sb-logo" src="img/owl-hero.webp" alt="" width="44" height="43" /><span class="sb-txt"><b>YKP'S TAKİP</b><small id="sbRoleLabel">Panel</small></span></span><button type="button" class="side-collapse" title="Menüyü daralt / genişlet" aria-label="Menüyü daralt" onclick="toggleSideCollapse()">«</button></div>
           <nav id="teacherSectionTabs" class="section-tabs hidden">
             <button type="button" id="secTab_dagilim" class="section-tab-btn" onclick="switchSectionTab('dagilim')">
-              <span class="tab-ico"><img src="img/nv-dagilim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
+              <span class="tab-ico"><img src="img/nv-dagilim.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Dağılım</span><span class="tab-text">Ders Dağılımı<small class="tab-sub">Kademeye göre soru tablosu</small></span>
             </button>
             <button type="button" id="secTab_guidance" class="section-tab-btn more-item active" onclick="switchSectionTab('guidance')">
-              <span class="tab-ico"><img src="img/nv-rehberlik.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
+              <span class="tab-ico"><img src="img/nv-rehberlik.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Rehberlik</span><span class="tab-text">Rehberlik &amp; Risk<small class="tab-sub">Erken uyarı, risk skoru, eksik girişler</small></span>
             </button>
             <button type="button" id="secTab_homework" class="section-tab-btn" onclick="switchSectionTab('homework')">
-              <span class="tab-ico"><img src="img/nv-odev.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Merkezi<small class="tab-sub">Ödev ver • kontrol et • kitaplar</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Merkezi<small class="tab-sub">Ödev ver • kontrol et • kitaplar</small></span>
             </button>
             <button type="button" id="secTab_comm" class="section-tab-btn more-item" onclick="switchSectionTab('comm')">
-              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">İletişim</span><span class="tab-text">İletişim <span id="commTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyuru, veli mesajları, görüşme takvimi</small></span>
             </button>
             <button type="button" id="secTab_att" class="section-tab-btn more-item" onclick="switchSectionTab('att')">
-              <span class="tab-ico"><img src="img/nv-yoklama.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
+              <span class="tab-ico"><img src="img/nv-yoklama.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Yoklama</span><span class="tab-text">Yoklama &amp; Etüt<small class="tab-sub">Ders / etüt yoklaması, devam özeti</small></span>
             </button>
             <button type="button" id="secTab_entry" class="section-tab-btn" onclick="switchSectionTab('entry')">
-              <span class="tab-ico"><img src="img/nv-soru.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
+              <span class="tab-ico"><img src="img/nv-soru.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Giriş</span><span class="tab-text">Soru &amp; Deneme Girişi<small class="tab-sub">Geçmiş gün düzeltme, deneme ekleme</small></span>
             </button>
             <button type="button" id="secTab_reports" class="section-tab-btn more-item" onclick="switchSectionTab('reports')">
-              <span class="tab-ico"><img src="img/nv-rapor.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
+              <span class="tab-ico"><img src="img/nv-rapor.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Rapor</span><span class="tab-text">Rapor &amp; Telegram<small class="tab-sub">Excel çıktıları, özet metinler</small></span>
             </button>
             <button type="button" id="secTab_analytics" class="section-tab-btn" onclick="switchSectionTab('analytics')">
-              <span class="tab-ico"><img src="img/nv-deneme.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik, Sıralama &amp; Deneme<small class="tab-sub">Günlük ritim, sıralama, net trendi</small></span>
             </button>
             <button type="button" id="secTab_admin" class="section-tab-btn more-item" onclick="switchSectionTab('admin')">
-              <span class="tab-ico"><img src="img/nv-ayarlar.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
+              <span class="tab-ico"><img src="img/nv-ayarlar.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Ayarlar</span><span class="tab-text">Kullanıcı &amp; Ayarlar <span id="pwReqBadge" class="pill pill-red tab-badge hidden">0</span><small class="tab-sub">Öğrenci, öğretmen, şube, hedefler</small></span>
             </button>
             <button type="button" id="moreTabBtn" class="section-tab-btn" onclick="openMoreTabs()">
               <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span><span id="moreTabBadge" class="more-badge hidden"></span>
@@ -701,16 +701,16 @@
               <span class="tab-ico"><img src="img/nv-hedef.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Tekrar</span><span class="tab-text">Hedef, Tekrar &amp; Check-in<small class="tab-sub">Hedef net, yanlış tekrar döngüsü</small></span>
             </button>
             <button type="button" id="stuTab_homework" class="section-tab-btn" onclick="switchSectionTab('stu_homework')">
-              <span class="tab-ico"><img src="img/nv-odev.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
+              <span class="tab-ico"><img src="img/nv-odev.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Ödev</span><span class="tab-text">Ödev Planım <span id="stuHwTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Ders ders kitap ödevlerin</small></span>
             </button>
             <button type="button" id="stuTab_comm" class="section-tab-btn" onclick="switchSectionTab('stu_comm')">
-              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Mesaj</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
+              <span class="tab-ico"><img src="img/nv-iletisim.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Mesaj</span><span class="tab-text">İletişim <span id="stuCommTabBadge" class="pill pill-red tab-badge hidden"></span><small class="tab-sub">Duyurular, öğretmenlerine mesaj</small></span>
             </button>
             <button type="button" id="stuTab_analytics" class="section-tab-btn stu-more-item" onclick="switchSectionTab('stu_analytics')">
               <span class="tab-ico"><img src="img/nv-grafik.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Grafik</span><span class="tab-text">Grafik &amp; Sıralama<small class="tab-sub">Günlük ritmin ve sınıf sıran</small></span>
             </button>
             <button type="button" id="stuTab_exams" class="section-tab-btn stu-more-item" onclick="switchSectionTab('stu_exams')">
-              <span class="tab-ico"><img src="img/nv-deneme.webp?v=5" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
+              <span class="tab-ico"><img src="img/nv-deneme.webp?v=6" alt="" width="32" height="32" /></span><span class="tab-short">Deneme</span><span class="tab-text">Denemelerim<small class="tab-sub">Netler, ΔNet, ders ortalamaları</small></span>
             </button>
             <button type="button" id="stuMoreTabBtn" class="section-tab-btn" onclick="openStudentMoreTabs()" aria-label="Diğer bölümler">
               <span class="tab-ico"><span class="more-dots">⋯</span></span><span class="tab-short">Diğer</span>
@@ -866,7 +866,7 @@
       <div id="studentHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödev Planım</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=6" alt="" width="30" height="30" />Ödev Planım</h3>
             <small class="section-desc">Ödevlerin ders ders. Yaptığını işaretle; gecikenler kırmızı.</small>
           </div>
         </div>
@@ -878,7 +878,7 @@
       <div id="attCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp?v=5" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-yoklama.webp?v=6" alt="" width="30" height="30" />Yoklama &amp; Etüt Takibi</h3>
             <small class="section-desc">Sınıfı seç, gelmeyenleri işaretle, kaydet. Veliye anında bildirim gider.</small>
           </div>
         </div>
@@ -889,7 +889,7 @@
       <div id="commCard" class="card hidden">
         <div class="section-head">
           <div class="sec-with-mascot"><img class="sec-mascot" src="img/mascot-headset-s.webp" decoding="async" alt="" /><div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=5" alt="" width="30" height="30" />İletişim</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-iletisim.webp?v=6" alt="" width="30" height="30" />İletişim</h3>
             <small class="section-desc">Duyurular, mesajlar ve görüşme randevuları.</small>
           </div></div>
         </div>
@@ -1086,7 +1086,7 @@
       <div id="teacherHomeworkCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=5" alt="" width="30" height="30" />Ödev Merkezi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=6" alt="" width="30" height="30" />Ödev Merkezi</h3>
             <small class="section-desc">Tek yerden ödev ver, kontrol et ve kitaplarını yönet</small>
           </div>
         </div>
@@ -1108,7 +1108,7 @@
       <div id="teacherEntryCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp?v=5" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-soru.webp?v=6" alt="" width="30" height="30" />Soru &amp; Deneme Girişi</h3>
             <small class="section-desc">Geçmiş günü düzelt, deneme sonucu gir (tek tek veya Excel).</small>
           </div>
         </div>
@@ -1287,7 +1287,7 @@
         <div id="teacherTelegramCard" class="card">
           <div class="section-head">
             <div>
-              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp?v=5" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
+              <h3 class="h-with-ico"><img class="h-ico" src="img/nv-rapor.webp?v=6" alt="" width="30" height="30" />Özet Metin Hazırla</h3>
               <small class="section-desc">Komut seç, metni kopyala, Telegram/WhatsApp'a yapıştır.</small>
             </div>
             <div class="section-actions">
@@ -1326,7 +1326,7 @@
       <div id="teacherAdminCard" class="card hidden">
         <div class="section-head">
           <div>
-            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp?v=5" alt="" width="30" height="30" />Ayarlar</h3>
+            <h3 class="h-with-ico"><img class="h-ico" src="img/nv-ayarlar.webp?v=6" alt="" width="30" height="30" />Ayarlar</h3>
             <small class="section-desc">Başlığa dokun → bölüm açılır.</small>
           </div>
         </div>
@@ -1743,9 +1743,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=109"></script>
-  <script defer src="app-2.js?v=109"></script>
-  <script defer src="app-3.js?v=109"></script>
-  <script defer src="app-4.js?v=109"></script>
+  <script defer src="app-1.js?v=110"></script>
+  <script defer src="app-2.js?v=110"></script>
+  <script defer src="app-3.js?v=110"></script>
+  <script defer src="app-4.js?v=110"></script>
 </body>
 </html>
