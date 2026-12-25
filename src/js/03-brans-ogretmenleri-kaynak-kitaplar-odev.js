@@ -310,7 +310,7 @@
         const HW_MAIN = { kontrol: ["nv-yoklama", "Öğrenci × ödev tablosu"], give: ["nv-odev", "Sınıfa ya da öğrenciye"], books: ["nv-kutuphane", "Kaynak kitaplar"] };
         const okTabs = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test" && k !== "kontrol")) && (k !== "students" || (canGive && !currentUser.superAdmin)));
         const mains = okTabs.filter(([k]) => HW_MAIN[k]), rest = okTabs.filter(([k]) => !HW_MAIN[k]);
-        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=6" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
+        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=7" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
           + (rest.length ? `<div class="hw-more"><span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}</div>` : "");
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
