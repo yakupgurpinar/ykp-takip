@@ -269,7 +269,7 @@
       const head = `<tr><th class="bc-stu bc-sorth" onclick="state.stuOrder = state.stuOrder === 'branch' ? 'name' : 'branch'; saveState(); renderKonuCheck()" title="Sıralamayı değiştir">Öğrenci / Şube <span class="bc-sortpill">${state.stuOrder === "branch" ? "Şube + ad" : "A→Z"} ⇅</span></th>${cols.map((c, ci) => `<th class="bc-col" data-ci="${ci}">
           <div class="bc-ct" title="${escapeHtml(bookTitle(c.book_id) + " • " + c.title)}"><b>${escapeHtml(bookTitle(c.book_id))}</b> • ${escapeHtml(kcClean(c.title))}</div>
           <small class="bc-due">${c.pending ? "yeni sütun" : (c.due ? "son gün " + ddmm(c.due) : "")}</small>
-          <div class="bc-cbtns"><button type="button" class="bc-give" onclick="bcGiveAll(${ci})" title="Ödevi olmayan tüm öğrencilere ver">Tümüne Ver</button><button type="button" class="bc-allok" onclick="bcColStatus(${ci}, 'complete')" title="Ödevi olan herkesi Yaptı yap">✓ Hepsi</button><button type="button" class="bc-clear" onclick="bcColStatus(${ci}, '')" title="Bu sütundaki işaretleri temizle (Atandı'ya döner)">Temizle</button></div>
+          <div class="bc-cbtns"><button type="button" class="bc-give" onclick="bcGiveAll(${ci})" title="Ödevi olmayan tüm öğrencilere ver">Tümüne Ver</button><button type="button" class="bc-allok" onclick="bcColStatus(${ci}, 'complete')" title="Ödevi olan herkesi Yaptı yap">✓ Hepsi</button><button type="button" class="bc-clear" onclick="bcColStatus(${ci}, '')" title="Bu sütundaki işaretleri temizle (Atandı'ya döner)">Temizle</button><button type="button" class="bc-cancel" onclick="bcCancelCol(${ci})" title="Bu ödevi iptal et: öğrencilerin listesinden kaldırılır (Geri al ile geri getirilebilir)">✕ İptal</button></div>
         </th>`).join("")}</tr>`;
       const body = studs.map((s, ri) => `<tr><td class="bc-stu"><b>${escapeHtml(s.name || s.username)}</b><span class="bc-br">${escapeHtml(s.branch || "")}</span></td>${grid[ri].map(({ h, st }, ci) => {
           const [l, cls] = BC_LBL[st]; const row = h ? hwStatusRow(h, s.username) : null;
@@ -357,6 +357,31 @@
       bcState.pending = bcState.pending.filter(p => p.k !== col.k);
       renderKonuCheck();
       showNotice(`📗 ${lacking.length} öğrenciye ödev verildi (${rows.length} kayıt).`);
+    }
+    // Ödev sütununu iptal et: sütundaki (yetkili olduğum şubelerdeki) ödevler ve işaretleri kaldırılır; Geri al ile geri gelir.
+    async function bcCancelCol(ci) {
+      const d = window._bcLast; const col = d?.cols[ci]; if (!col) return;
+      if (col.pending && !col.hws.length) { bcState.pending = bcState.pending.filter(p => p.k !== col.k); renderKonuCheck(); return showNotice("Yeni sütun kaldırıldı."); }
+      const brOf = h => h.branch || (state.students || []).find(x => x.username === h.student_username)?.branch || "";
+      const hws = col.hws.filter(h => saFull() || (brOf(h) ? canTeachIn(bcState.subject, brOf(h)) : canTeachSubject(h.subject)));
+      if (!hws.length) return alert("Bu ödevi iptal etme yetkiniz yok (başka öğretmenin şubesi).");
+      const ids = new Set(hws.map(h => h.id));
+      const sts = (state.homeworkStatus || []).filter(x => ids.has(x.homework_id));
+      const done = sts.filter(x => x.teacher_status || x.done).length;
+      const bookTitle = (state.books || []).find(b => b.id === col.book_id)?.title || "Kitap";
+      if (!await uiConfirm(`"${bookTitle} • ${kcClean(col.title)}" ödevi iptal edilsin mi?\n\n${hws.length} ödev kaydı${done ? ` ve ${done} öğrenci işareti (yaptım/kontrol)` : ""} kaldırılacak; öğrenci ve velilerin listesinden çıkar. Yanlışlıkla yaparsanız "↩ Geri al" ile geri getirebilirsiniz.`)) return;
+      const keep = hws.map(h => ({ ...h }));
+      if (!(await bcDeleteHws([...ids]))) return;
+      state.homeworkStatus = (state.homeworkStatus || []).filter(x => !ids.has(x.homework_id));
+      saveState();
+      bcPushUndo(async () => {
+        const rows = keep.map(({ created_at, ...r }) => r);
+        if (!(await bcInsertHws(rows))) return;
+        const by = {}; sts.forEach(x => { if (x.teacher_status) (by[x.teacher_status] = by[x.teacher_status] || []).push([x.homework_id, x.student_username]); });
+        for (const [st, pairs] of Object.entries(by)) await setHomeworkChecksBulk(pairs, st);
+      }, "ödev iptali");
+      renderKonuCheck();
+      showNotice(`✕ Ödev iptal edildi (${hws.length} kayıt). Geri almak için "↩ Geri al".`);
     }
     async function bcColStatus(ci, status) {
       const d = window._bcLast; const col = d?.cols[ci]; if (!col) return;
