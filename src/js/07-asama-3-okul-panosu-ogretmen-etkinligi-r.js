@@ -569,7 +569,7 @@
         const colAvg = s => avg(g.brs.filter(b => curSubjectsFor(b).includes(s)).map(b => curProgress(b, s).pct));
         const all = avg(g.brs.map(rowAvg).filter(x => x !== null)) ?? 0;
         return `<section class="cv-card">
-          <div class="cv-head"><img src="img/${g.ic}.webp?v=5" alt="" width="40" height="40" /><div><b>${g.t}</b><small>${g.d} • ${g.brs.length} sınıf • ${subs.length} ders</small></div>
+          <div class="cv-head"><img src="img/${g.ic}.webp?v=6" alt="" width="40" height="40" /><div><b>${g.t}</b><small>${g.d} • ${g.brs.length} sınıf • ${subs.length} ders</small></div>
             <div class="cv-ring cv-${cls(all)}" style="--p:${all}"><span>%${all}</span></div></div>
           <div class="table-wrap"><table class="cv-table"><thead><tr><th class="cv-st">Sınıf</th>${subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(SUBJECT_SHORT[s] || s)}</th>`).join("")}<th>Ort.</th></tr></thead>
           <tbody>${g.brs.map(b => { const ra = rowAvg(b); return `<tr><td class="cv-st"><b>${escapeHtml(b)}</b><small>${state.students.filter(x => x.branch === b).length} öğr.</small></td>${subs.map(s => cell(b, s)).join("")}<td class="cv-avg cv-${cls(ra ?? 0)}">${ra === null ? "—" : "%" + ra}</td></tr>`; }).join("")}</tbody>

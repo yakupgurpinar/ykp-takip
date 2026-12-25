@@ -212,7 +212,7 @@
       const shown = dgState.tab ? groups.filter(g => g.k === dgState.tab) : groups;
       box.innerHTML = `
         <div class="dg-head">
-          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=5" alt="" width="30" height="30" />Ders Dağılımı</h3>
+          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=6" alt="" width="30" height="30" />Ders Dağılımı</h3>
             <small class="section-desc">Kademeye göre ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -487,7 +487,7 @@
     }
     function openStudentMoreTabs() {
       const cur = state.activeStudentTab;
-      const tile = (k, ic, l, fn) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); ${fn}"><img src="img/${ic}.webp?v=5" alt="" width="40" height="40" /><span>${l}</span></button>`;
+      const tile = (k, ic, l, fn) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); ${fn}"><img src="img/${ic}.webp?v=6" alt="" width="40" height="40" /><span>${l}</span></button>`;
       hwDialog("⋯ Diğer bölümler", `<div class="more-grid">
         ${tile("stu_analytics", "nv-grafik", "Grafik & Sıralama", "switchSectionTab('stu_analytics')")}
         ${tile("stu_exams", "nv-deneme", "Denemelerim", "switchSectionTab('stu_exams')")}

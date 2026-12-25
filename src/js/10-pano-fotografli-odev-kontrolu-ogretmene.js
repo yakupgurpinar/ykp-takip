@@ -371,7 +371,7 @@
     // =========================================================
     // v87 • HATA KAYDI • AKTİF ÖZELLİKLER • DÖNEM SONU RAPORU • HIZLI ARAMA (tüm roller)
     // =========================================================
-    const APP_BUILD = { version: 109, date: "2026-12-25", minified: true };
+    const APP_BUILD = { version: 110, date: "2026-12-25", minified: true };
     // Görünen sürüm adı: v2.NN (iç numara 108 → v2.08); önbellek adresleri iç numarayı kullanır
     APP_BUILD.label = "2." + String(APP_BUILD.version - 100).padStart(2, "0");
     const errLog = { sent: 0, seen: new Set(), local: [] };
@@ -447,7 +447,7 @@
       const list = featureList();
       const on = list.filter(f => f.ok === true).length;
       const groups = [...new Set(list.map(f => f.g))];
-      const ico = n => `img/${n}.webp?v=5`;
+      const ico = n => `img/${n}.webp?v=6`;
       box.innerHTML = `
         <div class="fs-head"><div class="fs-ring" style="--p:${Math.round(on / list.length * 100)}"><b>${on}/${list.length}</b></div><div><b>Sistemde aktif özellikler</b><div style="font-size:0.84rem; color:var(--muted);">Sürüm v${APP_BUILD.label} • ${escapeHtml(formatTurkishLongDate(APP_BUILD.date))}. Yeşil: çalışıyor ve kontrol edildi; sarı: elle yapılacak adım.</div></div></div>
         ${groups.map(g => `<div class="fs-g">${escapeHtml(g)}</div><div class="fs-grid">${list.filter(f => f.g === g).map(f => `
