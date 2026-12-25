@@ -23,6 +23,11 @@ const { chromium } = require("playwright");
       visTabs: [...document.querySelectorAll(".section-tabs:not(.hidden) .section-tab-btn")].filter(b => b.offsetParent).length,
       sideW: Math.round(document.querySelector(".app-sidebar")?.getBoundingClientRect().width || 0)
     }), c.must);
+    if (process.argv.includes("--lazy")) {
+      const lz = await p.evaluate(() => typeof __lzDone === "undefined" ? "yok" : __lzDone);
+      const want = c.role === "teacher" || c.role === "admin";
+      if (lz !== want) r.missing.push("tembel yükleme " + lz + " (beklenen " + want + ")");
+    }
     if (c.tabs && r.visTabs !== c.tabs) r.missing.push("alt menü " + r.visTabs + " sekme (beklenen " + c.tabs + ")");
     if (c.rail && !(r.sideW > 60 && r.sideW <= 110)) r.missing.push("tablet yan ray (genişlik " + r.sideW + ")");
     // sekmeleri gez
