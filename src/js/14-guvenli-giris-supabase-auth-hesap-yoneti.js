@@ -619,7 +619,7 @@
           </div>
         </div>
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveTelegramSettings()"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Ayarları Kaydet</button>
+          <button type="button" class="primary" onclick="saveTelegramSettings()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Ayarları Kaydet</button>
           <button type="button" onclick="telegramSetupBot()">${botReady ? "🔄 Botu Yeniden Kur" : "🤖 Botu Kur"}</button>
           <button type="button" class="link-btn" onclick="telegramSendTest()">📨 Şimdi test özeti gönder</button>
         </div>` : ""}

@@ -526,7 +526,7 @@
       if (!due.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       box.classList.remove("hidden");
       const today = todayStr(0);
-      box.innerHTML = `<strong><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Bugün tekrar zamanı gelen ${due.length} yanlışın var</strong>
+      box.innerHTML = `<strong><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Bugün tekrar zamanı gelen ${due.length} yanlışın var</strong>
         <div style="font-size:0.8rem; margin-top:2px;">Fotoğrafa bakmadan önce soruyu yeniden çözmeyi dene; sonra "Tekrar ettim" de.</div>
         <div class="due-list">${due.map(({ m, st }) => `
           <div class="due-row">
@@ -636,7 +636,7 @@
         </div>
         <div class="row-actions" style="margin-top:8px;">
           <button type="button" class="chip-btn" onclick="fillPlanFromWeakTopics('${scope}','${escapeHtml(stu.id)}')">🎯 Konu eksiklerimden doldur</button>
-          <button type="button" class="chip-btn" onclick="copyLastWeekPlan('${scope}','${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Geçen haftayı kopyala</button>
+          <button type="button" class="chip-btn" onclick="copyLastWeekPlan('${scope}','${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Geçen haftayı kopyala</button>
         </div>` : "";
 
       box.innerHTML = `
@@ -892,7 +892,7 @@
       ov.setAttribute("aria-label", "Veli görüşme raporu");
       ov.innerHTML = `
         <div class="report-toolbar">
-          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır / PDF olarak kaydet</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır / PDF olarak kaydet</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page">${buildParentMeetingReportHtml(stu)}</div>`;

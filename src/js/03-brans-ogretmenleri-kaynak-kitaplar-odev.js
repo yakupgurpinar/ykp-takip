@@ -310,7 +310,7 @@
         const HW_MAIN = { kontrol: ["nv-yoklama", "Öğrenci × ödev tablosu"], give: ["nv-odev", "Sınıfa ya da öğrenciye"], books: ["nv-kutuphane", "Kaynak kitaplar"] };
         const okTabs = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test" && k !== "kontrol")) && (k !== "students" || (canGive && !currentUser.superAdmin)));
         const mains = okTabs.filter(([k]) => HW_MAIN[k]), rest = okTabs.filter(([k]) => !HW_MAIN[k]);
-        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=7" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
+        nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=8" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
           + (rest.length ? `<div class="hw-more"><span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}</div>` : "");
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
@@ -489,7 +489,7 @@
     function hwModeSwitchHtml() {
       return `<div class="chip-row" style="margin-bottom:10px;">
         <button type="button" class="chip-btn ${hwCheckMode === "grid" ? "hw-tab-on" : ""}" onclick="hwCheckMode='grid'; renderHomeworkCheck();">🏫 Sınıf listesi</button>
-        <button type="button" class="chip-btn ${hwCheckMode === "single" ? "hw-tab-on" : ""}" onclick="hwCheckMode='single'; renderHomeworkCheck();"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Ödev ödev</button>
+        <button type="button" class="chip-btn ${hwCheckMode === "single" ? "hw-tab-on" : ""}" onclick="hwCheckMode='single'; renderHomeworkCheck();"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödev ödev</button>
       </div>`;
     }
 
@@ -536,7 +536,7 @@
             <option value="all" ${range === "all" ? "selected" : ""}>Tümü (son 20)</option></select></div>
         </div>
         <div class="g-legend">Hücreye dokundukça değişir: <span class="g-cell g-none">?</span> Kontrol edilmedi → <span class="g-cell g-complete">✔</span> Tamamladı → <span class="g-cell g-partial">½</span> Eksik → <span class="g-cell g-missing">✘</span> Yapmadı → ? • <i class="g-dot"></i> öğrenci "yaptım" dedi • <i class="g-dot g-dot-p"></i> veli kontrol etti • 📷 öğrencinin fotoğrafı</div>
-        <div class="row-actions" style="margin:4px 0 8px;"><button type="button" class="chip-btn" onclick="exportHwGridExcel()"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Excel'e aktar</button><button type="button" class="chip-btn" onclick="printHwGrid()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır / PDF</button></div>
+        <div class="row-actions" style="margin:4px 0 8px;"><button type="button" class="chip-btn" onclick="exportHwGridExcel()"><img class="si" src="img/si-indir.webp?v=8" alt="" /> Excel'e aktar</button><button type="button" class="chip-btn" onclick="printHwGrid()"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır / PDF</button></div>
         ${!cols.length ? `<div style="color:var(--muted); padding:10px;">Bu seçimde ödev yok. "Gösterilen ödevler"i "Tümü" yapmayı deneyin.</div>` : `
         <div class="g-wrap"><table class="g-table">
           <thead>
@@ -728,7 +728,7 @@
           ${hwWeakSuggestHtml(book, units)}
           <div class="chip-row">${units.map(u => { const n = hws.filter(x => x.unit === u.name).length; const on = hwDraft.units.has(u.name);
             return `<button type="button" class="chip-btn ${on ? "hw-tab-on" : ""}" onclick="toggleHwUnit(this.dataset.u)" data-u="${escapeHtml(u.name)}">${weakSet.has(trLow(u.name)) ? "🎯 " : ""}${escapeHtml(u.name)}${n ? ` <small style="color:var(--success);">✓${n}</small>` : ""}</button>`; }).join("") || `<span style="color:var(--muted); font-size:0.84rem;">Bu kitapta ünite yok.</span>`}</div>
-          <div style="display:flex; gap:6px; margin-top:6px; max-width:480px;"><input id="hwNewUnit" placeholder="Listede yok mu? Yeni ünite/konu" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="chip-btn" onclick="addCustomUnitToBook()"><img class="si" src="img/si-ekle.webp?v=5" alt="" /> Ekle</button></div>
+          <div style="display:flex; gap:6px; margin-top:6px; max-width:480px;"><input id="hwNewUnit" placeholder="Listede yok mu? Yeni ünite/konu" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="chip-btn" onclick="addCustomUnitToBook()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ekle</button></div>
         </div></div>
 
         <div class="hw-step"><div class="hw-step-n">4</div><div class="hw-step-body">
@@ -750,7 +750,7 @@
 
         <div class="hw-summary">
           <div><strong>${nHw} ödev</strong> • ${book.student_username ? escapeHtml(audienceLabel(book)) : `${hwDraft.classes.size} sınıf, ${studentsN} öğrenci`} • ${escapeHtml(book.title)} • ${hwDraft.units.size ? escapeHtml([...hwDraft.units].join(", ")) : "ünite seçilmedi"} • son gün ${escapeHtml(vals.due ? formatTurkishLongDate(vals.due) : "—")}</div>
-          <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Ödevi Ver</button>
+          <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödevi Ver</button>
         </div>
         ${book.student_username ? "" : hwTemplatePanelHtml()}` : ""}`;
       wrap.insertAdjacentHTML("beforeend", hwTemplateListHtml());
@@ -1062,7 +1062,7 @@
             <span class="sr-quick">${[7, 14, 30, 60, 90].map(d => `<button type="button" onclick="document.getElementById('srDaysSel').value=${d}; srRerender(); this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on')); this.classList.add('on')" class="${d === nd ? "on" : ""}">${d}</button>`).join("")}</span>
             <label>Son <select id="srExamsSel" onchange="srRerender()">${[1, 3, 5, 10].map(d => `<option value="${d}" ${d === ne ? "selected" : ""}>${d}</option>`).join("")}</select> deneme</label>
           </div>
-          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır / PDF</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır / PDF</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page sr-page">${buildStudentWeeklyReportHtml(stu)}</div>`;

@@ -595,13 +595,13 @@
           const doneBtnHtml = freshStu.actionTask
             ? (freshStu.actionCompleted
               ? `<span class="pill pill-green" style="margin-left:8px;">Tamamlandı (${escapeHtml(freshStu.actionCompletedAt || "Onaylı")})</span>`
-              : `<button type="button" class="success" style="padding:5px 11px; font-size:0.8rem; margin-left:8px;" onclick="markStudentActionCompleted(false, document.getElementById('inlineStudentFeedbackInput')?.value?.trim() || '')"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Tamamladım</button>`)
+              : `<button type="button" class="success" style="padding:5px 11px; font-size:0.8rem; margin-left:8px;" onclick="markStudentActionCompleted(false, document.getElementById('inlineStudentFeedbackInput')?.value?.trim() || '')"><img class="si" src="img/si-onay.webp?v=8" alt="" /> Tamamladım</button>`)
             : "";
           actionBanner.innerHTML = `
             <div><strong>🎯 Haftalık Koçluk Adımın:</strong> ${escapeHtml(freshStu.actionTask || freshStu.specialNote)}${freshStu.actionDueDate ? ` <em>(Hedef Tarih: ${escapeHtml(freshStu.actionDueDate)})</em>` : ""} ${doneBtnHtml}</div>
             <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
               <input id="inlineStudentFeedbackInput" value="${escapeHtml(freshStu.studentFeedback || "")}" placeholder="Öğretmene tek satırlık geri bildirim / takıldığım yer..." style="max-width:440px; margin-top:0;" />
-              <button type="button" class="link-btn" onclick="sendInlineStudentFeedback()"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> Öğretmene Not İlet</button>
+              <button type="button" class="link-btn" onclick="sendInlineStudentFeedback()"><img class="si" src="img/si-mesaj.webp?v=8" alt="" /> Öğretmene Not İlet</button>
             </div>
           `;
         } else {

@@ -597,7 +597,7 @@
       box.classList.remove("hidden");
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <h4 style="margin:0;"><img class="si" src="img/si-yukselis.webp?v=5" alt="" /> ${escapeHtml(isTeacher ? stu.name : "Net Gelişimim")}${isTeacher ? " — Net Gelişimi" : ""}</h4>
+          <h4 style="margin:0;"><img class="si" src="img/si-yukselis.webp?v=8" alt="" /> ${escapeHtml(isTeacher ? stu.name : "Net Gelişimim")}${isTeacher ? " — Net Gelişimi" : ""}</h4>
           ${isTeacher ? `<small class="muted">Öğrenciyi "Grafik" kartındaki öğrenci seçiminden değiştirebilirsiniz.</small>` : (Number(stu.targetNet) > 0 ? "" : `<button type="button" class="link-btn" onclick="switchSectionTab('stu_coach')">🎯 Hedef netimi belirle</button>`)}
         </div>
         ${buildNetTrendHtml(stu, exams, { idSuffix: isTeacher ? "Tch" : "Stu", compare: isTeacher })}`;
@@ -660,7 +660,7 @@
       box.innerHTML = `
         <div class="exam-visual-grid">
           <div class="exam-visual-box">
-            <h4 style="margin-bottom:8px; font-size:0.92rem;"><img class="si" src="img/si-dusus.webp?v=5" alt="" /> Son ${n} Deneme Ortalama Net Kaybı (Ders Bazlı)</h4>
+            <h4 style="margin-bottom:8px; font-size:0.92rem;"><img class="si" src="img/si-dusus.webp?v=8" alt="" /> Son ${n} Deneme Ortalama Net Kaybı (Ders Bazlı)</h4>
             ${lossBarsHtml}
           </div>
           <div class="exam-visual-box">

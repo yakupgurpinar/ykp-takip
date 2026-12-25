@@ -115,7 +115,7 @@
                   <div style="font-size:0.88rem;">${escapeHtml(h.answer_text || "")}</div>
                 </div>
               </div>
-              <div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="closeHelpRequest('${escapeHtml(h.id)}')"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Anladım, kapat</button></div>` : ""}
+              <div class="row-actions" style="margin-top:6px;"><button type="button" class="chip-btn" onclick="closeHelpRequest('${escapeHtml(h.id)}')"><img class="si" src="img/si-onay.webp?v=8" alt="" /> Anladım, kapat</button></div>` : ""}
           </div>`).join("") : ""}`;
       refreshHelpTopicList();
       hydratePathThumbs(box);
@@ -394,7 +394,7 @@
         <label for="asgKey" style="margin-top:8px;">Cevap anahtarı <small style="color:var(--muted);">(${isYksFam(selTrack) ? "A–E" : "A–D"}; boşluklar önemsiz; iptal edilen soru için X)</small></label>
         <input id="asgKey" placeholder="Örn: ABCDA BBCDA CDABA DCBAB" autocomplete="off" style="font-family:ui-monospace, Menlo, monospace; letter-spacing:0.08em;" oninput="this.nextElementSibling.textContent = cleanKey(this.value).length + ' / ' + (document.getElementById('asgCount').value || 0) + ' cevap'" />
         <small style="color:var(--muted);">0 / 20 cevap</small>
-        <div class="row-actions"><button type="button" class="primary" onclick="createAssignment()"><img class="si" src="img/si-paylas.webp?v=5" alt="" /> Ödevi Ata</button></div>`;
+        <div class="row-actions"><button type="button" class="primary" onclick="createAssignment()"><img class="si" src="img/si-paylas.webp?v=8" alt="" /> Ödevi Ata</button></div>`;
         const t = document.getElementById("asgTitle"); if (t) t.value = keep.title;
       }
       document.getElementById("asgListWrap").innerHTML = `
@@ -417,7 +417,7 @@
             </details>
             <div class="row-actions" style="margin-top:6px;">
               <button type="button" class="chip-btn" onclick="toggleAssignmentActive('${escapeHtml(a.id)}')">${a.active === false ? "Teslimi yeniden aç" : "Teslimi kapat"}</button>
-              <button type="button" class="chip-btn" onclick="deleteAssignment('${escapeHtml(a.id)}')"><img class="si" src="img/si-sil.webp?v=5" alt="" /> Sil</button>
+              <button type="button" class="chip-btn" onclick="deleteAssignment('${escapeHtml(a.id)}')"><img class="si" src="img/si-sil.webp?v=8" alt="" /> Sil</button>
             </div>
           </div>`;
         }).join("") : `<div style="color:var(--muted); font-size:0.86rem;">Henüz ödev atanmadı.</div>`}`;
@@ -503,10 +503,10 @@
       const students = state.students.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "tr"));
       box.innerHTML = `
         <small style="color:var(--muted); display:block; margin-bottom:8px;">Her pazar 03:00'te tüm veriler (öğrenciler, günlük kayıtlar, denemeler, koçluk notları, ödevler) otomatik yedeklenir; son 8 yedek saklanır. Yanlışlıkla silinen bir öğrencinin verisini buradan geri yükleyebilirsiniz.</small>
-        <div class="row-actions" style="margin-top:0;"><button type="button" class="primary" onclick="makeBackupNow()"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Şimdi yedek al</button></div>
+        <div class="row-actions" style="margin-top:0;"><button type="button" class="primary" onclick="makeBackupNow()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Şimdi yedek al</button></div>
         <div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Tür</th><th>İçerik</th><th></th></tr></thead><tbody>
           ${backupsCache.map(b => `<tr><td>${escapeHtml(fmtDateTimeTr(b.created_at))}</td><td>${b.kind === "auto" ? "Otomatik" : "Elle"}</td><td style="font-size:0.78rem;">${escapeHtml(Object.entries(b.counts || {}).map(([k, v]) => `${k}: ${v}`).join(" • ") || "—")}</td>
-            <td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="downloadBackup(${b.id})"><img class="si" src="img/si-indir.webp?v=5" alt="" /> JSON</button> <button type="button" class="chip-btn" onclick="runBackupRestoreTest(${b.id})" title="Canlı veriye dokunmadan geri yüklenebilirliği dener">🧪 Prova</button></td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">Henüz yedek yok.</td></tr>`}
+            <td style="white-space:nowrap;"><button type="button" class="chip-btn" onclick="downloadBackup(${b.id})"><img class="si" src="img/si-indir.webp?v=8" alt="" /> JSON</button> <button type="button" class="chip-btn" onclick="runBackupRestoreTest(${b.id})" title="Canlı veriye dokunmadan geri yüklenebilirliği dener">🧪 Prova</button></td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">Henüz yedek yok.</td></tr>`}
         </tbody></table></div>
         ${backupsCache.length ? `
         <h4 style="margin:12px 0 6px;">Bir öğrencinin verisini geri yükle</h4>

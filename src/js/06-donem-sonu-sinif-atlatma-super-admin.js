@@ -231,8 +231,8 @@
             : `<tr data-st="bad" class="imp-err"><td><input type="checkbox" disabled /></td><td>${i.idx + 2}</td><td>${escapeHtml(i.nm || i.no)}</td><td colspan="4"></td><td><span class="ls-no">✘ ${lab[i.status]}${i.dupOf ? ` (${i.dupOf}. satır ile aynı)` : ""}</span></td></tr>`).join("")}
         </tbody></table></div>
         <div class="row-actions">
-          <button type="button" id="impGoBtn" class="primary" onclick="commitExamImport()"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Onayla ve <span>0</span> denemeyi aktar</button>
-          <button type="button" class="chip-btn" onclick="impDownloadBackup('exam')"><img class="si" src="img/si-indir.webp?v=5" alt="" /> Mevcut kayıtları yedekle (.json)</button>
+          <button type="button" id="impGoBtn" class="primary" onclick="commitExamImport()"><img class="si" src="img/si-onay.webp?v=8" alt="" /> Onayla ve <span>0</span> denemeyi aktar</button>
+          <button type="button" class="chip-btn" onclick="impDownloadBackup('exam')"><img class="si" src="img/si-indir.webp?v=8" alt="" /> Mevcut kayıtları yedekle (.json)</button>
           ${items.length - ok.length || ok.some(i => i.warn.length) ? `<button type="button" class="chip-btn" onclick="impExamReport()">Hata/uyarı raporu (.csv)</button>` : ""}
           <button type="button" onclick="closeHwDialog()">Vazgeç</button>
         </div>`);
@@ -326,7 +326,7 @@
             ${topics.length ? `<table class="ls-table"><thead><tr><th>Konu</th><th>Öğrenci</th><th>Yanlış</th><th>En sık neden</th><th></th></tr></thead><tbody>
               ${topics.map(t => { const reason = Object.entries(t.reasons).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
                 return `<tr><td><b>${escapeHtml(t.topic)}</b><br><small style="color:var(--muted);">${escapeHtml(t.subject)}</small></td><td title="${escapeHtml([...t.students].join(", "))}">${t.students.size}/${studs.length}</td><td>${t.wrong}</td><td style="font-size:0.78rem;">${escapeHtml(reason)}</td>
-                  <td>${canTeachIn(t.subject, cls) ? `<button type="button" class="chip-btn" data-s="${escapeHtml(t.subject)}" data-t="${escapeHtml(t.topic)}" onclick="assignTopicToClass('${escapeHtml(cls)}', this.dataset.s, this.dataset.t)"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Ödev ver</button>` : ""}</td></tr>`; }).join("")}
+                  <td>${canTeachIn(t.subject, cls) ? `<button type="button" class="chip-btn" data-s="${escapeHtml(t.subject)}" data-t="${escapeHtml(t.topic)}" onclick="assignTopicToClass('${escapeHtml(cls)}', this.dataset.s, this.dataset.t)"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödev ver</button>` : ""}</td></tr>`; }).join("")}
             </tbody></table>` : `<div style="color:var(--muted); font-size:0.86rem;">Öğrenciler yanlış defterine konu ekledikçe burada sınıfın ortak eksikleri listelenir.</div>`}
           </div>
         </div>`;
@@ -732,7 +732,7 @@
               <div><label for="msDur">Süre (dk)</label><input id="msDur" type="number" min="5" max="120" value="20" /></div>
               <div><label for="msPlace">Yer</label><input id="msPlace" value="Okul" maxlength="80" placeholder="Okul / Online / Telefon" /></div>
             </div>
-            <div class="row-actions"><button type="button" class="primary" onclick="createMeetingSlots()"><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Uygun saatleri aç</button></div>
+            <div class="row-actions"><button type="button" class="primary" onclick="createMeetingSlots()"><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Uygun saatleri aç</button></div>
             <small style="color:var(--muted);">Açtığınız saatleri mentörü ya da ders öğretmeni olduğunuz öğrencilerin velileri görür ve randevu alır; randevu alınınca size Telegram'dan haber gelir. Görüşme günü sabah 08:00'de iki tarafa hatırlatma gider.</small>
           </div>
           ${Object.entries(byDay).map(([day, ss]) => `<div class="comm-day"><div class="comm-day-t">${escapeHtml(day)}</div>${ss.map(s => { const st = state.students.find(x => x.username === s.student_username);
@@ -816,9 +816,9 @@
       const myBooked = isTeacher ? commState().slots.filter(s => lowerU(s.teacher_username) === lowerU(currentUser.username) && s.status === "booked" && new Date(s.starts_at) > new Date()).length : 0;
       box.innerHTML = `<div class="chip-row comm-tabs">
           <button type="button" class="chip-btn ${tab === "ann" ? "hw-tab-on" : ""}" onclick="state.commTab='ann'; renderCommAll();">📣 Duyurular ${ua ? `<span class="pill pill-red">${ua}</span>` : ""}</button>
-          <button type="button" class="chip-btn ${tab === "msg" ? "hw-tab-on" : ""}" onclick="state.commTab='msg'; renderCommAll();"><img class="si" src="img/si-mesaj.webp?v=5" alt="" /> Mesajlar ${um ? `<span class="pill pill-red">${um}</span>` : ""}</button>
+          <button type="button" class="chip-btn ${tab === "msg" ? "hw-tab-on" : ""}" onclick="state.commTab='msg'; renderCommAll();"><img class="si" src="img/si-mesaj.webp?v=8" alt="" /> Mesajlar ${um ? `<span class="pill pill-red">${um}</span>` : ""}</button>
           <button type="button" class="chip-btn ${tab === "grp" ? "hw-tab-on" : ""}" onclick="state.commTab='grp'; renderCommAll();">👥 Gruplar ${chatUnreadTotal() ? `<span class="pill pill-red">${chatUnreadTotal()}</span>` : ""}</button>
-          <button type="button" class="chip-btn ${tab === "meet" ? "hw-tab-on" : ""}" onclick="state.commTab='meet'; renderCommAll();"><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Görüşmeler ${myBooked ? `<span class="pill pill-blue">${myBooked}</span>` : ""}</button>
+          <button type="button" class="chip-btn ${tab === "meet" ? "hw-tab-on" : ""}" onclick="state.commTab='meet'; renderCommAll();"><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Görüşmeler ${myBooked ? `<span class="pill pill-blue">${myBooked}</span>` : ""}</button>
         </div>
         <div class="comm-pane">${tab === "grp" ? renderGroupsPane(isTeacher) : tab === "msg" ? renderMsgPane(isTeacher) : (tab === "meet" ? renderMeetPane(isTeacher) : renderAnnPane(isTeacher))}</div>`;
     }

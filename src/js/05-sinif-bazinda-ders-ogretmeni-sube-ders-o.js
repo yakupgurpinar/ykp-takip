@@ -250,7 +250,7 @@
         <div class="help-sign"><img src="img/mascot-signature.webp" alt="Yakup Gürpınar — Fen • Matematik • Bilişim" /><div><b>Ykp's Takip</b><div>Yakup Gürpınar tarafından öğrencilerin günlük çalışmasını, ödevlerini ve sınav hazırlığını kolayca takip etmek için geliştirildi.</div></div></div>
         ${role === "all" ? "" : `<div class="chip-row" style="margin-bottom:8px;">${["student", "parent", "teacher"].map(k => `<button type="button" class="chip-btn ${k === role ? "hw-tab-on" : ""}" onclick="openHelpGuide('${k}')">${HELP_GUIDES[k].title}</button>`).join("")}</div>`}
         ${keys.map(k => `<div class="help-block"><h4>${HELP_GUIDES[k].title}</h4><ol>${HELP_GUIDES[k].items.map(([t, d]) => `<li><b>${escapeHtml(t)}:</b> ${escapeHtml(d)}</li>`).join("")}</ol></div>`).join("")}
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=5" alt="" /> KVKK Aydınlatma Metni</button></div>`);
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="openKvkkText()"><img class="si" src="img/si-kilit.webp?v=8" alt="" /> KVKK Aydınlatma Metni</button></div>`);
       ov.querySelector(".hw-dlg").style.maxWidth = "680px";
     }
 
@@ -289,7 +289,7 @@
         <div class="row-actions" style="margin-top:6px;">
           ${branches.length > 1 ? `<select style="max-width:160px;" onchange="state.linkBranch=this.value; renderLinkStatusPanel();"><option value="">Tüm sınıflar</option>${branches.map(b => `<option ${b === br ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select>` : ""}
           <label style="display:flex; gap:6px; align-items:center; margin:0; font-weight:600;"><input type="checkbox" style="width:auto; min-height:0;" ${onlyMissing ? "checked" : ""} onchange="state.linkOnlyMissing=this.checked; renderLinkStatusPanel();" /> Yalnızca eksikler</label>
-          <button type="button" class="chip-btn" onclick="copyLinkReminder()"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Eksiklere hatırlatma metnini kopyala</button>
+          <button type="button" class="chip-btn" onclick="copyLinkReminder()"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Eksiklere hatırlatma metnini kopyala</button>
         </div>
         <div class="table-wrap"><table class="ls-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th>Öğrenci bildirim<br/><small>Telegram / 📱</small></th><th>Veli bildirim<br/><small>Telegram / 📱</small></th><th>Öğrenci KVKK</th><th>Veli KVKK</th></tr></thead>
           <tbody>${shown.map(r => `<tr><td><b>${escapeHtml(r.s.name)}</b> <small style="color:var(--muted);">${escapeHtml(r.s.studentNo || "")}</small></td><td>${escapeHtml(r.s.branch || "")}</td><td>${ok(r.st)}</td><td>${ok(r.pt)}</td><td>${kv(r.sk)}</td><td>${kv(r.pk)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">${onlyMissing ? "Eksik yok 👏" : "Öğrenci yok."}</td></tr>`}</tbody>
@@ -357,7 +357,7 @@
             <small style="color:var(--muted);">Anahtarı kimseyle (sohbet, e-posta) paylaşmayın; sistem anahtarı hiçbir zaman ekranda göstermez.</small>
           </div>
         </div>
-        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()"><img class="si" src="img/si-yenile.webp?v=5" alt="" /> Yenile</button></div>`;
+        <div class="row-actions"><button type="button" class="chip-btn" onclick="renderSystemStatus()"><img class="si" src="img/si-yenile.webp?v=8" alt="" /> Yenile</button></div>`;
     }
 
     async function runPhotoCleanupNow() {
@@ -438,7 +438,7 @@
         <div id="sieSummary" class="sie-summary"></div>
         <small style="color:var(--muted); display:block; margin-top:6px;">Sınıf değişince öğrenci yeni sınıfın ödevlerini görür ve yeni sınıfın ders öğretmenlerine bağlanır; eski ödev geçmişi ve tüm kayıtları korunur. Mentör değişince öğrenciyi yeni mentör takip eder. Öğrenci numarası değişirse öğrenci ve veli yeni numarayla giriş yapar; şifre değişmez.</small>
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Kaydet</button>
+          <button type="button" class="primary" onclick="saveStudentInfo('${escapeHtml(s.id)}')"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
           ${canTeacherEditStudent(s) ? `<button type="button" class="chip-btn" onclick="resetStudentPassword('${escapeHtml(s.id)}')">🔑 ${authState.active && !s.hasAuth ? "Hesap aç" : "Şifre sıfırla"}</button>` : ""}
           <button type="button" class="chip-btn" onclick="openStudentWeeklyReport('${escapeHtml(s.id)}')">📄 Rapor</button>
           <button type="button" onclick="document.getElementById('studentInfoEditor')?.remove()">Vazgeç</button>
@@ -552,7 +552,7 @@
                   <td>${escapeHtml(teacherName(s.mentorUsername))}</td>
                   <td>${authState.active ? (s.hasAuth ? '<span class="pill pill-green">🔒 Hesap aktif</span>' : '<span class="pill pill-amber">Hesap yok</span>') : `<code>${escapeHtml(s.password || "123")}</code>`}</td>
                   <td style="white-space:nowrap;">
-                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=5" alt="" /> Düzenle</button>` : ""}
+                    ${isSA ? `<button type="button" class="link-btn" onclick="openStudentInfoEditor('${sid}')"><img class="si" src="img/si-duzenle.webp?v=8" alt="" /> Düzenle</button>` : ""}
                     ${canEdit ? `<button type="button" class="link-btn" onclick="resetStudentPassword('${sid}')">${authState.active && !s.hasAuth ? "Hesap Aç" : "Şifre Sıfırla"}</button>` : ""}
                     ${isSA ? `<button type="button" class="link-btn" onclick="openStudentWeeklyReport('${sid}')">📄 Rapor</button> <button type="button" class="danger" style="padding:5px 9px; min-height:30px;" onclick="deleteStudentAccount('${sid}')">Sil</button>` : ""}
                   </td>

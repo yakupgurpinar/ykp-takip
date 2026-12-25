@@ -172,7 +172,7 @@
     }
 
     const SI_MAP = {"🖨️":"yazdir","🖨":"yazdir","🔍":"ara","🔎":"ara","💾":"kaydet","🗑️":"sil","🗑":"sil","🔄":"yenile","📥":"indir","⬇️":"indir","⬇":"indir","📤":"paylas","✏️":"duzenle","✏":"duzenle","➕":"ekle","✅":"onay","❌":"red","⚠️":"uyari","⚠":"uyari","🔔":"bildirim","💬":"mesaj","📎":"ek","🔗":"baglanti","⚙️":"ayar","⚙":"ayar","📅":"takvim","🗓️":"takvim","🗓":"takvim","⭐":"yildiz","🏆":"kupa","🔥":"seri","ℹ️":"bilgi","🔒":"kilit","🔓":"acik-kilit","🔐":"kilit","⏰":"bekliyor","⏳":"bekliyor","👁️":"goster","👁":"goster","📈":"yukselis","📉":"dusus","📦":"arsiv","📋":"kopyala","❗":"dikkat","❓":"bilgi","📍":"konum","🙈":"gizle","🟢":"cevrimici"};
-    function si(name, cls = "") { return `<img class="si ${cls}" src="img/si-${name}.webp?v=5" alt="" />`; }
+    function si(name, cls = "") { return `<img class="si ${cls}" src="img/si-${name}.webp?v=8" alt="" />`; }
     function siFor(emoji) { const k = String(emoji || "").replace(/\uFE0F/g, ""); const n = SI_MAP[emoji] || SI_MAP[k]; return n ? si(n) : null; }
     const DLG_EMOJI_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|\p{Emoji_Modifier})*)\s*/u;
     function dlgIconize(title) {
@@ -524,7 +524,7 @@
 
     function hwHeaderStreakPill() {
       const n = hwStreakList().length;
-      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchSectionTab('konu')"><img class="si" src="img/si-uyari.webp?v=5" alt="" /> ${n} öğrenci üst üste ödev yapmadı</button>` : "";
+      return n ? `<button type="button" class="pill pill-red" style="border:none; cursor:pointer;" onclick="switchSectionTab('konu')"><img class="si" src="img/si-uyari.webp?v=8" alt="" /> ${n} öğrenci üst üste ödev yapmadı</button>` : "";
     }
 
     function hwStreakBoxHtml() {
@@ -615,7 +615,7 @@
       ov.id = "reportOverlay";
       ov.className = "report-overlay";
       ov.innerHTML = `
-        <div class="report-toolbar"><button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır / PDF</button><button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button></div>
+        <div class="report-toolbar"><button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır / PDF</button><button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button></div>
         <div class="report-page hw-print">
           <div class="sr-head"><div class="sr-head-l"><div><div class="sr-eyebrow">Ödev Kontrol Çizelgesi</div><h1>${escapeHtml(g.cls)}${g.subj ? " • " + escapeHtml(g.subj) : ""}</h1><div class="sr-meta">${g.students.length} öğrenci • ${g.cols.length} ödev</div></div></div>
           <div class="sr-head-r"><div>${escapeHtml(formatTurkishLongDate(todayStr(0)))}</div><small>${escapeHtml(currentUser?.name || "")}</small></div></div>
@@ -700,7 +700,7 @@
           <div class="wp-progress"><span style="width:${Math.round(doneN / list.length * 100)}%"></span></div>
           <small style="color:var(--muted);">📷 Ödevini bitirince sayfanın fotoğrafını ekle; hem "yaptım" işaretlenir hem velin ve öğretmenin görür.</small>
         </div>
-        ${(() => { const sp = open.filter(h => h.student_username); return sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=5" alt="" /> Sana özel ödevler (${sp.length})</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : ""; })()}
+        ${(() => { const sp = open.filter(h => h.student_username); return sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=8" alt="" /> Sana özel ödevler (${sp.length})</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : ""; })()}
         ${Object.entries(bySub).sort().map(([sub, hs]) => `
           <h4 style="margin:12px 0 4px;">${escapeHtml(sub)} <small style="color:var(--muted); font-weight:500;">${hs.filter(h => hwDone(h, stu.username)).length}/${hs.length}</small></h4>
           ${hs.sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999"))).map(h => {
@@ -750,12 +750,12 @@
       const list = myHomeworks(stu)
         .filter(h => !h.due_date || (h.due_date >= todayStr(-7) && h.due_date <= todayStr(7)) || (!hwParentChecked(h, stu.username) && h.due_date < today && h.due_date >= todayStr(-14)))
         .sort((a, b) => String(a.due_date || "9999").localeCompare(String(b.due_date || "9999")));
-      if (!list.length) { const sp = myHomeworks(stu).filter(h => h.student_username && !hwDone(h, stu.username)); box.innerHTML = (sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=5" alt="" /> Çocuğunuza özel ödevler</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : "") + `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
+      if (!list.length) { const sp = myHomeworks(stu).filter(h => h.student_username && !hwDone(h, stu.username)); box.innerHTML = (sp.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=8" alt="" /> Çocuğunuza özel ödevler</b>${sp.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("")}</div>` : "") + `<div style="color:var(--muted); font-size:0.86rem;">Bu hafta kontrol edilecek kitap ödevi yok.</div>` + hwReportCardHtml(stu); return; }
       const waiting = list.filter(h => !hwParentChecked(h, stu.username)).length;
       list.sort((a, b) => (b.student_username ? 1 : 0) - (a.student_username ? 1 : 0));
       const spAll = myHomeworks(stu).filter(h => h.student_username);
       const spOpen = spAll.filter(h => !hwDone(h, stu.username));
-      const spBox = spAll.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=5" alt="" /> Öğretmenin çocuğunuza özel verdiği ödevler</b> <small class="muted">${spAll.length - spOpen.length}/${spAll.length} tamamlandı</small>${spOpen.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("") || `<div class="ih-stu-item"><span>Hepsi yapıldı 👏</span></div>`}</div>` : "";
+      const spBox = spAll.length ? `<div class="ih-stu-box"><b><img class="si" src="img/si-yildiz.webp?v=8" alt="" /> Öğretmenin çocuğunuza özel verdiği ödevler</b> <small class="muted">${spAll.length - spOpen.length}/${spAll.length} tamamlandı</small>${spOpen.map(h => `<div class="ih-stu-item"><span>${escapeHtml(h.subject)} • ${escapeHtml(h.title)}</span><small>${h.due_date ? "⏰ " + ddmm(h.due_date) : ""}</small>${h.note ? `<div class="ih-note">💬 ${escapeHtml(h.note)}</div>` : ""}</div>`).join("") || `<div class="ih-stu-item"><span>Hepsi yapıldı 👏</span></div>`}</div>` : "";
       const withPhoto = list.filter(h => hwStatusRow(h, stu.username)?.photo_path && !hwParentChecked(h, stu.username)).length;
       box.innerHTML = spBox + `<small style="color:var(--muted); display:block; margin-bottom:6px;">Çocuğunuzun eklediği ödev fotoğrafına bakıp ya da defterini birlikte kontrol edip "Kontrol ettim"e basın; öğretmen de görür. Teslimden 2 gün önce ve bir önceki akşam 20:30'da Telegram'dan hatırlatma gelir.</small>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${waiting ? `<span class="pill pill-amber">${waiting} ödev veli kontrolü bekliyor</span>` : `<span class="pill pill-green">Tüm ödevler kontrol edildi 👏</span>`}${withPhoto ? `<span class="pill pill-blue">📷 ${withPhoto} fotoğraf onayınızı bekliyor</span>` : ""}</div>
@@ -799,7 +799,7 @@
       const lateAll = Object.values(bySub).reduce((a, o) => a + o.late.length, 0);
       const streak = hwFailStreak(stu);
       return `<div class="info-box" style="margin-top:8px;">
-        <strong><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Kitap Ödevleri:</strong> ${list.filter(h => hwDone(h, stu.username)).length}/${list.length} tamam${lateAll ? ` • <span style="color:var(--danger); font-weight:700;">${lateAll} geciken</span>` : ""}${streak.n >= 2 ? ` • <span class="pill pill-red">Son ${streak.n} ödevi üst üste yapmadı</span>` : ""}
+        <strong><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Kitap Ödevleri:</strong> ${list.filter(h => hwDone(h, stu.username)).length}/${list.length} tamam${lateAll ? ` • <span style="color:var(--danger); font-weight:700;">${lateAll} geciken</span>` : ""}${streak.n >= 2 ? ` • <span class="pill pill-red">Son ${streak.n} ödevi üst üste yapmadı</span>` : ""}
         <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${Object.entries(bySub).map(([k, o]) => `<span class="pill ${o.late.length ? "pill-red" : (o.done === o.total ? "pill-green" : "pill-amber")}" title="${escapeHtml(o.late.join(", "))}">${escapeHtml(k)} ${o.done}/${o.total}</span>`).join("")}</div>
         ${lateAll ? `<div style="font-size:0.8rem; margin-top:6px;">Geciken: ${Object.entries(bySub).filter(([, o]) => o.late.length).map(([k, o]) => `<b>${escapeHtml(k)}</b> – ${escapeHtml(o.late.join(", "))}`).join(" • ")}</div>` : ""}
         <div style="margin-top:8px;">${hwReportCardHtml(stu)}</div>

@@ -532,7 +532,7 @@
 
     /** Boş durum kutusu (ikon + başlık + açıklama + isteğe bağlı aksiyon) */
     function emptyStateHtml(icon, title, text = "", actionHtml = "") {
-      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/owl-motivasyon.webp?v=5" alt="" onerror="this.remove()" /><span class="es-badge">${siFor(icon) || icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
+      return `<div class="empty-state"><div class="es-ico es-owl-wrap"><img class="es-owl" src="img/owl-motivasyon.webp?v=8" alt="" onerror="this.remove()" /><span class="es-badge">${siFor(icon) || icon}</span></div><strong>${escapeHtml(title)}</strong>${text ? `<p>${escapeHtml(text)}</p>` : ""}${actionHtml}</div>`;
     }
 
     /** Öğrencinin son 7 gününe ait özet metrikler */

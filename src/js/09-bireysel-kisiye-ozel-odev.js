@@ -72,7 +72,7 @@
         <label style="margin-top:8px;">Öğrenciye not <small class="muted">(öğrenci ve veli görür)</small></label>
         <textarea id="ihNote" rows="2" maxlength="300" placeholder="Örn: Bu konuda zorlandığını gördüm, şu 2 testi çöz.">${escapeHtml(ihState.note)}</textarea>
         <div class="row-actions">
-          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()"><img class="si" src="img/si-yildiz.webp?v=5" alt="" /> ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
+          <button type="button" class="primary" ${!books.length || !sel.length ? "disabled" : ""} onclick="saveIndividualHw()"><img class="si" src="img/si-yildiz.webp?v=8" alt="" /> ${sel.length > 1 ? sel.length + " öğrenciye" : "Öğrenciye"} ödev ver</button>
           <button type="button" onclick="ihSaveTpl()">📌 Şablon olarak kaydet</button>
         </div>
         ${!books.length ? `<small class="muted">Bu derste bu sınıfa tanımlı kitap yok. Önce Ödev Planı › Kitaplar'dan kitap ekleyin.</small>` : ""}`;
@@ -140,7 +140,7 @@
       const done = mine.filter(h => hwStatusRow(h, stu.username)?.teacher_status === "complete" || (!hwStatusRow(h, stu.username)?.teacher_status && hwDone(h, stu.username))).length;
       const sugg = ihSuggestions(stu);
       box.innerHTML = `<div class="ih-detail">
-        <div class="ih-detail-head"><b><img class="si" src="img/si-yildiz.webp?v=5" alt="" /> Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Bu öğrenciye ödev ver</button></div>
+        <div class="ih-detail-head"><b><img class="si" src="img/si-yildiz.webp?v=8" alt="" /> Kişiye özel ödev</b>${mine.length ? `<small>Tamamlama: ${done}/${mine.length}</small>` : ""}<button type="button" class="primary" onclick="openIndividualHw('${escapeHtml(stu.id)}')"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Bu öğrenciye ödev ver</button></div>
         ${sugg.length ? `<div class="ih-sugg"><b>💡 Önerilen</b>${sugg.map(x => `<button type="button" class="chip-btn" onclick="openIndividualHw('${escapeHtml(stu.id)}', { subject: '${escapeHtml(x.subject)}', topic: '${escapeHtml(x.topic).replace(/'/g, "\\'")}', note: '${escapeHtml(x.note).replace(/'/g, "\\'")}' })">${escapeHtml(x.label)}</button>`).join("")}</div>` : `<small class="muted">Eksik/yapılmadı işaretli ödev ya da deneme yanlışı olmadığı için öneri yok.</small>`}
       </div>`;
     }
@@ -161,7 +161,7 @@
           bar = document.createElement("button"); bar.type = "button"; bar.id = "asTeacherBar"; bar.className = "as-teacher-btn";
           bar.title = "Öğretmen görünümündesiniz — Yönetici görünümüne dön"; bar.setAttribute("aria-label", bar.title);
           bar.onclick = () => setAdminMode("admin");
-          bar.innerHTML = `<img src="img/nv-rol.webp?v=5" alt="" /><i>👤</i><span class="atb-tip">Yöneticiye dön</span>`;
+          bar.innerHTML = `<img src="img/nv-rol.webp?v=8" alt="" /><i>👤</i><span class="atb-tip">Yöneticiye dön</span>`;
           const anchor = document.getElementById("quickSearchBtn") || document.getElementById("profileBtn");
           if (anchor?.parentNode) anchor.parentNode.insertBefore(bar, anchor); else document.body.appendChild(bar);
         }
@@ -245,7 +245,7 @@
           <div class="bcx-subj">${subjOwl(subject, 54)}<div><small>Ders</small><select class="bcx-sel" aria-label="Ders" onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select></div></div>
           <div class="bcx-acts">
             ${pn ? `<button type="button" class="bcx-photo" onclick="openPhotoCheck()">${si("goster")} Foto kontrol <b>${pn}</b></button>` : ""}
-            <button type="button" class="primary bcx-add" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=5" alt="" /> Ödev sütunu</button>
+            <button type="button" class="primary bcx-add" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev sütunu</button>
           </div>
         </div>
         <div class="bcx-filters">
@@ -264,7 +264,7 @@
         </div>
       </div>`;
       if (!studs.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu derste öğrenciniz yok", "Ders/şube ataması Ayarlar › Branş Öğretmeni'nden yapılır."); return; }
-      if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=5" alt="" /> Ödev sütunu ekle</button>`); return; }
+      if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev sütunu ekle</button>`); return; }
       const bookTitle = id => (state.books || []).find(b => b.id === id)?.title || "Kitap";
       const head = `<tr><th class="bc-stu bc-sorth" onclick="state.stuOrder = state.stuOrder === 'branch' ? 'name' : 'branch'; saveState(); renderKonuCheck()" title="Sıralamayı değiştir">Öğrenci / Şube <span class="bc-sortpill">${state.stuOrder === "branch" ? "Şube + ad" : "A→Z"} ⇅</span></th>${cols.map((c, ci) => `<th class="bc-col" data-ci="${ci}">
           <div class="bc-ct" title="${escapeHtml(bookTitle(c.book_id) + " • " + c.title)}"><b>${escapeHtml(bookTitle(c.book_id))}</b> • ${escapeHtml(kcClean(c.title))}</div>
@@ -413,7 +413,7 @@
     }
     const BK_HUE = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
     const SUBJ_OWL = [[/fen|fizik/i, "fen"], [/kimya/i, "kimya"], [/biyoloji/i, "biyoloji"], [/geometri/i, "geometri"], [/mat/i, "matematik"], [/türkçe|paragraf|edebiyat/i, "turkce"], [/bilişim|kodlama|yazılım/i, "kodlama"], [/astronomi/i, "astronomi"]];
-    function subjOwl(sub, size = 22) { const m = SUBJ_OWL.find(([re]) => re.test(String(sub || ""))); return `<img class="sub-owl" src="img/sub-${m ? m[1] : "genel"}.webp?v=5" alt="" width="${size}" height="${size}" />`; }
+    function subjOwl(sub, size = 22) { const m = SUBJ_OWL.find(([re]) => re.test(String(sub || ""))); return `<img class="sub-owl" src="img/sub-${m ? m[1] : "genel"}.webp?v=8" alt="" width="${size}" height="${size}" />`; }
     function renderBookList() {
       const box = document.getElementById("bookListWrap");
       if (!box) return;
@@ -441,10 +441,10 @@
               <div class="bk-meta">${used.size}/${units.length} ünite ödevlendirildi • ${hws.length} ödev${b.created_by ? " • ekleyen: " + escapeHtml(teacherName(b.created_by)) : ""}</div>
               <div class="bk-units">${units.map(u => `<span class="pill ${used.has(u.name) ? "pill-green" : "bk-u"}">${escapeHtml(u.name)}</span>`).join("") || `<small class="muted">Ünite yok.</small>`}</div>
               <div class="row-actions">
-                <button type="button" class="primary" onclick="bkGiveFrom('${id}')"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Bu kitaptan ödev ver</button>
-                <button type="button" onclick="bkCheckFrom('${id}')"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Kontrol et</button>
-                <button type="button" class="chip-btn" onclick="this.closest('.bk-body').querySelector('.bk-edit').classList.toggle('hidden')"><img class="si" src="img/si-duzenle.webp?v=5" alt="" /> Üniteleri düzenle</button>
-                <button type="button" class="chip-btn bk-del" onclick="deleteBook('${id}')"><img class="si" src="img/si-sil.webp?v=5" alt="" /> Kitabı sil</button>
+                <button type="button" class="primary" onclick="bkGiveFrom('${id}')"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Bu kitaptan ödev ver</button>
+                <button type="button" onclick="bkCheckFrom('${id}')"><img class="si" src="img/si-onay.webp?v=8" alt="" /> Kontrol et</button>
+                <button type="button" class="chip-btn" onclick="this.closest('.bk-body').querySelector('.bk-edit').classList.toggle('hidden')"><img class="si" src="img/si-duzenle.webp?v=8" alt="" /> Üniteleri düzenle</button>
+                <button type="button" class="chip-btn bk-del" onclick="deleteBook('${id}')"><img class="si" src="img/si-sil.webp?v=8" alt="" /> Kitabı sil</button>
               </div>
               <div class="bk-edit hidden">
                 <textarea id="bkUnits_${id}" rows="5">${escapeHtml(units.map(u => u.name).join("\n"))}</textarea>
@@ -565,7 +565,7 @@
       try { risky = state.students.filter(s => typeof computeStudentRiskProfile === "function" && (saFull() || lowerU(s.mentorUsername) === lowerU(currentUser.username) || myTeachBranches().includes(s.branch))).map(s => ({ s, r: computeStudentRiskProfile(s) })).filter(x => x.r.score >= 25).sort((a, b) => b.r.score - a.r.score); } catch (_) {}
       const item = (ic, n, t, fn, cls) => `<button type="button" class="mb-item ${n ? cls : "mb-ok"}" onclick="${fn}"><span class="mb-ic">${ic}</span><b>${n}</b><span>${t}</span></button>`;
       const badgeN = pend.length + photos.length + due.length + unread + risky.length;
-      btn.innerHTML = `<img src="img/nv-bugun.webp?v=5" alt="" />${badgeN ? `<i class="brief-badge">${badgeN > 99 ? "99+" : badgeN}</i>` : ""}`;
+      btn.innerHTML = `<img src="img/nv-bugun.webp?v=8" alt="" />${badgeN ? `<i class="brief-badge">${badgeN > 99 ? "99+" : badgeN}</i>` : ""}`;
       btn.classList.toggle("has", badgeN > 0);
       el.innerHTML = `<div class="mb-head"><b>☀️ Bugün</b><small>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}</small></div>
         <div class="mb-grid">
@@ -710,7 +710,7 @@
       const me = currentUser?.role === "student" ? state.students.find(s => s.username === currentUser.username) : null;
       const a = document.getElementById("stuHeatBox"); if (a) a.innerHTML = me ? weekHeatHtml(me) : "";
       const par = currentUser?.role === "parent" ? getLinkedStudentForParent() : null;
-      const b = document.getElementById("parHeatBox"); if (b) b.innerHTML = par ? `<b class="hm-title"><img class="si" src="img/si-takvim.webp?v=5" alt="" /> Çalışma takvimi</b>${weekHeatHtml(par)}` : "";
+      const b = document.getElementById("parHeatBox"); if (b) b.innerHTML = par ? `<b class="hm-title"><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Çalışma takvimi</b>${weekHeatHtml(par)}` : "";
     }
 
     // ---------- 🏰 Konu kalesi ----------
@@ -894,7 +894,7 @@
           <div><button type="button" class="primary" onclick="saveLogCutoff()">Kaydet</button></div>
         </div>
         <small class="muted"><b>00:00–11:59</b> arası bir saat seçerseniz günün kaydı <b>ertesi gün o saate kadar</b> girilebilir (varsayılan: ertesi gün 02:00). Örn. 19.12'nin kaydı 20.12 saat 02:00'ye kadar girilir; 02:00'den sonra form 20.12'ye geçer. <b>12:00–23:59</b> arası seçerseniz kayıt aynı gün o saatte kapanır. Öğrenci kayıt ekranında kalan süreyi görür.</small>
-        <h4 class="cut-h"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Ödev "yaptım" işareti</h4>
+        <h4 class="cut-h"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödev "yaptım" işareti</h4>
         ` + `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end;">
           <div><label for="hcTime">Son giriş saati (teslim günü)</label><input id="hcTime" type="time" value="${escapeHtml(c.time || "21:00")}" /></div>
           <div><label for="hcMode">Saat geçince</label><select id="hcMode">
@@ -937,7 +937,7 @@
     // =========================================================
     const OWL_ICO = {"🎯":"nv-hedef","📷":"si-goster","📸":"si-goster","📝":"si-duzenle","🔑":"sy-sifre-tanim","📄":"nv-rapor","🧾":"nv-rapor","⚠":"si-uyari","🚨":"si-uyari","📊":"nv-grafik","⏰":"si-bekliyor","⏱":"si-bekliyor","⏳":"si-bekliyor","🕒":"si-bekliyor","📌":"si-konum","📍":"si-konum","🔁":"si-yenile","🔄":"si-yenile","♻":"si-yenile","📗":"nv-kutuphane","📚":"nv-kutuphane","📖":"nv-kutuphane","📘":"nv-kutuphane","👏":"nv-motivasyon","💪":"nv-motivasyon","🙏":"nv-motivasyon","🚀":"nv-motivasyon","🦸":"nv-motivasyon","💙":"nv-motivasyon","⭐":"si-yildiz","🌟":"si-yildiz","🫰":"si-yildiz","👪":"nv-veli","👨‍👩‍👧":"nv-veli","📅":"si-takvim","🗓":"si-takvim","🔒":"si-kilit","🔐":"si-kilit","🛡":"si-kilit","🔓":"si-acik-kilit","➕":"si-ekle","🤝":"nv-rol","📈":"si-yukselis","📉":"si-dusus","🔻":"si-dusus","📋":"nv-odev","💬":"si-mesaj","✉":"si-mesaj","📨":"si-mesaj","📱":"sy-bildirim","📲":"sy-bildirim","🔊":"sy-bildirim","🔍":"si-ara","🔎":"si-ara","🏫":"nv-sinif","🎓":"nv-sinif","🔔":"si-bildirim","🔕":"si-bildirim","🏆":"nv-kupa","🎉":"nv-kupa","🏅":"nv-madalya","🥇":"nv-madalya","🥈":"nv-madalya s2","🥉":"nv-madalya s3","💡":"si-bilgi","ℹ":"si-bilgi","❓":"si-bilgi","👤":"nv-profil","🎒":"sy-ogr-takip","☀":"nv-bugun","🧪":"sub-kimya","🔬":"sub-fen","⚛":"sub-fizik","🧮":"sub-matematik","🔥":"si-seri","🆘":"nv-soru","⚡":"sy-otomatik","🤖":"sy-otomatik","🧩":"nv-konu","🗺":"nv-konu","🏰":"ic-konu","☁":"si-cevrimici","🟢":"si-cevrimici","📶":"si-cevrimici","📴":"si-cevrimdisi","📵":"si-cevrimdisi","✏":"si-duzenle","📣":"nv-duyuru","👥":"nv-toplu","💓":"sy-saglik","🩺":"sy-saglik","🧠":"nv-psikolojik","🧑‍🏫":"sy-ogt-giris","👩‍🏫":"sy-ogt-giris","❌":"si-red","🧭":"nv-rehberlik","💾":"si-kaydet","📥":"si-indir","⬇":"si-indir","📤":"si-paylas","✍":"nv-gunluk","📒":"sy-karne","🧹":"si-sil","🗑":"si-sil","🦉":"owl","⚙":"si-ayar","🛠":"si-ayar","👁":"si-goster","👀":"si-goster","✈":"sy-telegram","👍":"si-onay","✅":"si-onay","🧗":"nv-hedef","🏁":"nv-hedef","🖨":"si-yazdir","📎":"si-ek","🔗":"si-baglanti","📦":"si-arsiv","❗":"si-dikkat","🙈":"si-gizle","📭":"nv-iletisim","🌱":"nv-gunluk"};
     const EMO_RE = /(?:\p{Extended_Pictographic}|[\u2139\u2B50])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*/gu;
-    function owlIcoSrc(name) { return name === "owl" ? "img/owl-motivasyon.webp?v=5" : `img/${name}.webp?v=7`; }
+    function owlIcoSrc(name) { return name === "owl" ? "img/owl-motivasyon.webp?v=8" : `img/${name}.webp?v=8`; }
     function owlIcoFor(emo) {
       const k = String(emo).replace(/\uFE0F/g, "");
       return OWL_ICO[emo] || OWL_ICO[k] || null;

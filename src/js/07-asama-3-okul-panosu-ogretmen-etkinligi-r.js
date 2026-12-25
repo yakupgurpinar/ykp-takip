@@ -418,13 +418,13 @@
       if (on) {
         return `<div class="push-box on">${head}
           <div class="ws-line good"><span class="ws-ico">✅</span><span>Bu cihazda açık. Telegram'a giden tüm hatırlatma, ödev ve mesaj bildirimleri buraya da gelir.${otherDevices > 1 ? ` <small class="muted">(${otherDevices} cihaz)</small>` : ""}</span></div>
-          <div class="row-actions"><button type="button" class="chip-btn" onclick="testPush()"><img class="si" src="img/si-bildirim.webp?v=5" alt="" /> Deneme gönder</button><button type="button" onclick="disablePush('${role}')">🔕 Bu cihazda kapat</button></div></div>`;
+          <div class="row-actions"><button type="button" class="chip-btn" onclick="testPush()"><img class="si" src="img/si-bildirim.webp?v=8" alt="" /> Deneme gönder</button><button type="button" onclick="disablePush('${role}')">🔕 Bu cihazda kapat</button></div></div>`;
       }
       const note = pushState.permission === "denied"
         ? `<small class="muted" style="display:block; margin-top:4px;">⚠️ Bu tarayıcıda bildirimler engellenmiş. Adres çubuğundaki kilit simgesinden "Bildirimler: İzin ver" seçip tekrar deneyin.</small>`
         : (env.ios && !env.standalone ? `<small class="muted" style="display:block; margin-top:4px;">iPhone'da önce "Ana Ekrana Ekle" gerekir; düğme adımları gösterir.</small>` : "");
       return `<div class="push-box">${head}
-        <button type="button" class="primary" onclick="enablePush('${role}')"><img class="si" src="img/si-bildirim.webp?v=5" alt="" /> Bu cihazda bildirimleri aç</button>${otherDevices ? ` <small class="muted">Başka ${otherDevices} cihazda açık.</small>` : ""}${note}</div>`;
+        <button type="button" class="primary" onclick="enablePush('${role}')"><img class="si" src="img/si-bildirim.webp?v=8" alt="" /> Bu cihazda bildirimleri aç</button>${otherDevices ? ` <small class="muted">Başka ${otherDevices} cihazda açık.</small>` : ""}${note}</div>`;
     }
     function renderPushBoxes() {
       const map = { parent: "parentPushBox", student: "studentPushBox", teacher: "teacherPushBox" };
@@ -569,7 +569,7 @@
         const colAvg = s => avg(g.brs.filter(b => curSubjectsFor(b).includes(s)).map(b => curProgress(b, s).pct));
         const all = avg(g.brs.map(rowAvg).filter(x => x !== null)) ?? 0;
         return `<section class="cv-card">
-          <div class="cv-head"><img src="img/${g.ic}.webp?v=7" alt="" width="40" height="40" /><div><b>${g.t}</b><small>${g.d} • ${g.brs.length} sınıf • ${subs.length} ders</small></div>
+          <div class="cv-head"><img src="img/${g.ic}.webp?v=8" alt="" width="40" height="40" /><div><b>${g.t}</b><small>${g.d} • ${g.brs.length} sınıf • ${subs.length} ders</small></div>
             <div class="cv-ring cv-${cls(all)}" style="--p:${all}"><span>%${all}</span></div></div>
           <div class="table-wrap"><table class="cv-table"><thead><tr><th class="cv-st">Sınıf</th>${subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(SUBJECT_SHORT[s] || s)}</th>`).join("")}<th>Ort.</th></tr></thead>
           <tbody>${g.brs.map(b => { const ra = rowAvg(b); return `<tr><td class="cv-st"><b>${escapeHtml(b)}</b><small>${state.students.filter(x => x.branch === b).length} öğr.</small></td>${subs.map(s => cell(b, s)).join("")}<td class="cv-avg cv-${cls(ra ?? 0)}">${ra === null ? "—" : "%" + ra}</td></tr>`; }).join("")}</tbody>
@@ -1221,7 +1221,7 @@
         <div class="report-toolbar">
           <select style="max-width:170px; margin:0;" onchange="openMonthlyReport('${escapeHtml(stu.id)}', this.value)">${months.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>${escapeHtml(ymLabel(m))}</option>`).join("")}</select>
           <span style="color:#e2e8f0; font-size:12px; margin-right:auto; align-self:center;">PDF için yazdırma penceresinde “PDF olarak kaydet” seçin.</span>
-          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır / PDF</button>
+          <button type="button" class="primary" onclick="printParentMeetingReport()"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır / PDF</button>
           <button type="button" onclick="closeParentMeetingReport()">✕ Kapat</button>
         </div>
         <div class="report-page sr-page km-page">${buildMonthlyReportHtml(stu, ym)}</div>`;
@@ -1310,8 +1310,8 @@
         ${pending.map(b => `<div class="mr-card">
           <div><b>${escapeHtml(ymLabel(ymOf(b.month)))} karnesi</b> <span class="pill pill-amber">⏳ Onay bekliyor</span><div class="mr-meta">${b.recipients} öğrencinin velisine gidecek • hazırlandı: ${escapeHtml(fmtDT(b.prepared_at))}</div></div>
           <div class="row-actions" style="margin:0;">
-            <button type="button" class="chip-btn" onclick="loadMonthlyPreview('${escapeHtml(b.month)}')"><img class="si" src="img/si-goster.webp?v=5" alt="" /> Mesajları önizle</button>
-            <button type="button" class="primary" onclick="decideMonthly('${escapeHtml(b.month)}', true)"><img class="si" src="img/si-onay.webp?v=5" alt="" /> Onayla ve gönder</button>
+            <button type="button" class="chip-btn" onclick="loadMonthlyPreview('${escapeHtml(b.month)}')"><img class="si" src="img/si-goster.webp?v=8" alt="" /> Mesajları önizle</button>
+            <button type="button" class="primary" onclick="decideMonthly('${escapeHtml(b.month)}', true)"><img class="si" src="img/si-onay.webp?v=8" alt="" /> Onayla ve gönder</button>
             <button type="button" onclick="decideMonthly('${escapeHtml(b.month)}', false)">⏭️ Bu ay gönderme</button>
           </div>
         </div>`).join("") || `<div class="ws-line good"><span class="ws-ico">✅</span><span>Onay bekleyen karne yok.</span></div>`}
@@ -1533,7 +1533,7 @@
             <div><label>Yıl</label><input id="tpYear" type="number" value="${new Date().getFullYear() - 1}" /></div>
           </div>
           <div class="row-actions"><button type="button" class="primary" onclick="saveTargetProgram()">Ekle</button></div>
-          <details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700;"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Toplu ekle (Excel'den kopyala-yapıştır)</summary>
+          <details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700;"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Toplu ekle (Excel'den kopyala-yapıştır)</summary>
             <small style="color:var(--muted); display:block; margin:6px 0;">Her satıra bir ${tr === "LGS" ? "lise" : "bölüm"}: <code>${tr === "LGS" ? "Ad ; Şehir ; Taban puan ; Yüzdelik" : "Ad ; Şehir ; Puan türü (SAY/EA/SOZ/TYT) ; Taban puan ; Başarı sırası"}</code> — sekme ya da noktalı virgülle ayrılabilir.</small>
             <textarea id="tpBulk" rows="5" placeholder="${tr === "LGS" ? "Ankara Fen Lisesi;Ankara;485,5;0,35" : "Ankara Üniversitesi — Hukuk;Ankara;EA;455,2;12500"}"></textarea>
             <div class="row-actions"><button type="button" class="chip-btn" onclick="bulkAddTargetPrograms()">Toplu ekle</button></div>
@@ -1834,8 +1834,8 @@
         ${(() => { const st = kcStudents(); const titles = Array.from(new Set(st.flatMap(x => kcBooksFor(x, kcState.subject)).map(b => String(b.title || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")); const keys = titles.map(t => t.toLocaleLowerCase("tr-TR")); if (kcState.book && !keys.includes(kcState.book)) kcState.book = ""; return `<select id="kcBook" title="Kademedeki kitaplar" onchange="kcState.book=this.value; renderKonuCheck()"><option value="">📚 Tüm kitaplar (${titles.length})</option>${titles.map((t, i) => `<option value="${escapeHtml(keys[i])}" ${kcState.book === keys[i] ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`; })()}
         ${[["all", "Tüm konular"], ["assigned", "Yalnız ödev verilenler"], ["missing", "Yalnız eksikler"]].map(([k, l]) => `<button type="button" class="kc-chip ${kcState.filter === k ? "on" : ""}" onclick="kcState.filter='${k}'; renderKonuCheck()">${l}</button>`).join("")}
         <span class="kc-sum"><span class="kc-ok">✓ ${d.sum.complete}</span><span class="kc-at">At ${d.sum.assigned}</span><span class="kc-eks">Eks ${d.sum.partial}</span><span class="kc-yok">Yok ${d.sum.missing}</span></span>
-        <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)"><img class="si" src="img/si-ekle.webp?v=5" alt="" /> Konu ekle</button>
-        <button type="button" class="chip-btn kc-print" onclick="printSection('konu', 'Konu Bazlı Ödev Kontrolü')"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /> Yazdır</button>
+        <button type="button" class="chip-btn" onclick="kcAddTopicPop(event)"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Konu ekle</button>
+        <button type="button" class="chip-btn kc-print" onclick="printSection('konu', 'Konu Bazlı Ödev Kontrolü')"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Yazdır</button>
       </div>`;
       if (!d.students.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu seçimde öğrenci yok", "Sınıf ya da kademe seçimini değiştirin. Öğrenciler Ayarlar › Öğrenci Listesi'nden eklenir."); return; }
       if (!d.cols.length) { wrap.innerHTML = toolbar + (kcState.filter === "all" ? emptyStateHtml("📗", "Bu ders için konu yok", "➕ Konu ekle düğmesiyle konuları ekleyin ya da Ödev Planı › Kitaplar'dan kitap tanımlayın.", `<button type="button" class="chip-btn" onclick="switchSectionTab('homework'); switchHwSubTab('books')">📗 Kitaplara git</button>`) : emptyStateHtml("✅", "Bu filtreye uyan konu yok", "Eksik ya da verilmiş ödev bulunmuyor; \"Tüm konular\" ile hepsini görebilirsiniz.")); return; }
@@ -1917,9 +1917,9 @@
       el.innerHTML = `<b>${escapeHtml(kcClean(d.topics[ci]))}</b><small>${pend.length} kontrol bekleyen hücre</small>
         <div class="kc-pop-btns" style="grid-template-columns:1fr;">
           <button type="button" class="kc-b-ok" ${pend.length ? "" : "disabled"} onclick="kcColAll(${ci})">✓ Bekleyenlerin hepsi yaptı</button>
-          <button type="button" onclick="kcGive(${ci})"><img class="si" src="img/si-kopyala.webp?v=5" alt="" /> Bu konudan ödev ver</button>
-          <button type="button" onclick="kcAddTopicPop(event, ${ci})"><img class="si" src="img/si-ekle.webp?v=5" alt="" /> Arkasına konu ekle</button>
-          ${kcIsExtra(kcState.subject, kcCurGrade(d.students), d.topics[ci]) && canTeachSubject(kcState.subject) ? `<button type="button" class="kc-b-yok" onclick="kcRemoveTopic(${ci})"><img class="si" src="img/si-sil.webp?v=5" alt="" /> Eklenen konuyu kaldır</button>` : ""}
+          <button type="button" onclick="kcGive(${ci})"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Bu konudan ödev ver</button>
+          <button type="button" onclick="kcAddTopicPop(event, ${ci})"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Arkasına konu ekle</button>
+          ${kcIsExtra(kcState.subject, kcCurGrade(d.students), d.topics[ci]) && canTeachSubject(kcState.subject) ? `<button type="button" class="kc-b-yok" onclick="kcRemoveTopic(${ci})"><img class="si" src="img/si-sil.webp?v=8" alt="" /> Eklenen konuyu kaldır</button>` : ""}
         </div>`;
       kcPop = el; kcPlace(el, ev);
     }
@@ -1949,7 +1949,7 @@
       const sel = afterIdx !== undefined && d ? d.topics[afterIdx] : topics[topics.length - 1];
       const el = document.createElement("div");
       el.className = "kc-pop";
-      el.innerHTML = `<b><img class="si" src="img/si-ekle.webp?v=5" alt="" /> ${escapeHtml(kcState.subject)} • ${escapeHtml(gradeLabel(g))}</b>
+      el.innerHTML = `<b><img class="si" src="img/si-ekle.webp?v=8" alt="" /> ${escapeHtml(kcState.subject)} • ${escapeHtml(gradeLabel(g))}</b>
         <input id="kcNewTopic" maxlength="80" placeholder="Yeni konu adı" />
         <label style="margin:0; font-size:.8rem;">Yeri</label>
         <select id="kcAfter" style="margin:0;"><option value="^">En başa</option>${topics.map(t => `<option value="${escapeHtml(t)}" ${kcTopicKey(t) === kcTopicKey(sel) ? "selected" : ""}>${escapeHtml(kcClean(t))} — arkasına</option>`).join("")}</select>

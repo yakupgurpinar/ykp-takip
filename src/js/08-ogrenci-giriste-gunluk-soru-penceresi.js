@@ -24,7 +24,7 @@
           <div id="dailyPromptBody"></div>
           <div class="row-actions" style="justify-content:flex-end;">
             <button type="button" onclick="closeDailyEntryPrompt()">Daha sonra</button>
-            <button type="button" class="primary" onclick="saveDailyEntryPrompt()"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Kaydet</button>
+            <button type="button" class="primary" onclick="saveDailyEntryPrompt()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
           </div></div>`;
         document.body.appendChild(modal);
       }
@@ -64,7 +64,7 @@
       el.innerHTML = `
         <div class="ta-card ta-miss"><h4>⏱️ Bugün giriş yapmayan ${badge(missingToday.length, "pill-amber")}</h4>
           <div class="ta-chips">${missingToday.length ? missingToday.slice(0, 6).map(s => chip(s, escapeHtml(s.branch || ""))).join("") : `<small class="muted">Herkes bugün kayıt girdi 🎉</small>`}</div>${more(missingToday.length, "MISSING")}</div>
-        <div class="ta-card ta-risk"><h4><img class="si" src="img/si-uyari.webp?v=5" alt="" /> Risk skoru yüksek ${badge(risky.length, "pill-red")}</h4>
+        <div class="ta-card ta-risk"><h4><img class="si" src="img/si-uyari.webp?v=8" alt="" /> Risk skoru yüksek ${badge(risky.length, "pill-red")}</h4>
           <div class="ta-chips">${risky.length ? risky.slice(0, 6).map(p => chip(p.student, String(p.risk.score))).join("") : `<small class="muted">Kritik uyarı yok</small>`}</div>${more(risky.length, "RISK")}</div>
         <div class="ta-card ta-task"><h4>📌 Bekleyen not / adım ${badge(pending.length + helpN, "pill-blue")}</h4>
           <div class="ta-chips">${pending.length ? pending.slice(0, 6).map(s => chip(s, s.studentFeedback || s.parentNoteToTeacher ? "💬" : "🎯")).join("") : `<small class="muted">Bekleyen yok</small>`}</div>
@@ -212,14 +212,14 @@
       const shown = dgState.tab ? groups.filter(g => g.k === dgState.tab) : groups;
       box.innerHTML = `
         <div class="dg-head">
-          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=7" alt="" width="30" height="30" />Ders Dağılımı</h3>
+          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=8" alt="" width="30" height="30" />Ders Dağılımı</h3>
             <small class="section-desc">Kademeye göre ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
             ${currentUser.superAdmin ? `<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v, l]) => `<option value="${v}" ${dgState.scope === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
             <button type="button" class="dg-btn" onclick="exportDagilimExcel()" title="Excel İndir">⤓<span class="dg-bl"> Excel</span></button>
-            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')"><img class="si" src="img/si-yazdir.webp?v=5" alt="" /><span class="dg-bl"> Yazdır</span></button>
+            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /><span class="dg-bl"> Yazdır</span></button>
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)" title="Yenile">⟳<span class="dg-bl"> Yenile</span></button>
           </div>
         </div>
@@ -303,7 +303,7 @@
       hwDialog(`✏️ ${escapeHtml(t.name)} — Güncelle`, `
         <label for="etName">Ad Soyad</label><input id="etName" value="${escapeHtml(t.name || "")}" maxlength="80" />
         <div class="row-actions">
-          <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Kaydet</button>
+          <button type="button" class="primary" onclick="saveTeacherEdit('${escapeHtml(username)}')"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
           ${username !== currentUser.username ? `<button type="button" onclick="resetTeacherPassword('${escapeHtml(username)}')">🔑 Yeni şifre oluştur</button>` : ""}
         </div>
         <small class="muted">Kullanıcı adı değiştirilemez (girişte kullanılır).</small>`);
@@ -361,7 +361,7 @@
       hwDialog(`🔐 Şifremi Değiştir — ${escapeHtml(currentUser.name || currentUser.username)}`, `
         <label for="dlgNewPw">Yeni Şifre</label><input id="dlgNewPw" type="password" autocomplete="new-password" />
         <label for="dlgNewPw2">Yeni Şifre (Tekrar)</label><input id="dlgNewPw2" type="password" autocomplete="new-password" />
-        <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword('dlgNewPw', 'dlgNewPw2')"><img class="si" src="img/si-kaydet.webp?v=5" alt="" /> Şifremi Güncelle</button></div>
+        <div class="row-actions"><button type="button" class="primary" onclick="updateOwnTeacherPassword('dlgNewPw', 'dlgNewPw2')"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Şifremi Güncelle</button></div>
         <small class="muted">En az 6 karakter. Bir sonraki girişte yeni şifreyi kullanın.</small>`);
       setTimeout(() => document.getElementById("dlgNewPw")?.focus(), 30);
     }
@@ -424,7 +424,7 @@
             <td>${i === 0 ? `<b>${escapeHtml(ndWho(r))}</b>${list.length > 1 ? `<br/><button type="button" class="link-btn" style="color:var(--danger);" onclick="removeNotifyDevice(null, '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')">Tümünü kaldır (${list.length})</button>` : ""}` : ""}</td>
             <td>${ndDevice(r)}</td><td><small>${escapeHtml(r.linked_at ? fmtDateTimeTr(r.linked_at) : "—")}</small></td>
             <td>${r.active === false ? `<span class="pill pill-amber">kapalı</span>` : `<span class="pill pill-green">aktif</span>`}</td>
-            <td><button type="button" class="chip-btn" style="color:var(--danger);" onclick="removeNotifyDevice('${String(r.chat_id)}', '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')"><img class="si" src="img/si-sil.webp?v=5" alt="" /> Kaldır</button></td></tr>`).join("")).join("")}
+            <td><button type="button" class="chip-btn" style="color:var(--danger);" onclick="removeNotifyDevice('${String(r.chat_id)}', '${escapeHtml(r.username)}', '${escapeHtml(r.role)}')"><img class="si" src="img/si-sil.webp?v=8" alt="" /> Kaldır</button></td></tr>`).join("")).join("")}
         </tbody></table></div>` : `<small class="muted">Bağlı cihaz yok.</small>`}`;
     }
     async function removeNotifyDevice(chatId, username, role) {
@@ -487,7 +487,7 @@
     }
     function openStudentMoreTabs() {
       const cur = state.activeStudentTab;
-      const tile = (k, ic, l, fn) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); ${fn}"><img src="img/${ic}.webp?v=7" alt="" width="40" height="40" /><span>${l}</span></button>`;
+      const tile = (k, ic, l, fn) => `<button type="button" class="more-tile ${k === cur ? "on" : ""}" onclick="closeHwDialog(); ${fn}"><img src="img/${ic}.webp?v=8" alt="" width="40" height="40" /><span>${l}</span></button>`;
       hwDialog("⋯ Diğer bölümler", `<div class="more-grid">
         ${tile("stu_analytics", "nv-grafik", "Grafik & Sıralama", "switchSectionTab('stu_analytics')")}
         ${tile("stu_exams", "nv-deneme", "Denemelerim", "switchSectionTab('stu_exams')")}
