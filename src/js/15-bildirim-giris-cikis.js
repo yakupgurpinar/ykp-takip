@@ -23,6 +23,75 @@
       document.getElementById("studentLoginForm").classList.toggle("hidden", mode !== "student");
       document.getElementById("parentLoginForm").classList.toggle("hidden", mode !== "parent");
       document.getElementById("teacherLoginForm").classList.toggle("hidden", mode !== "teacher");
+      const box = document.getElementById("lgFormBox");
+      if (box) {
+        box.classList.remove("hidden");
+        box.dataset.role = mode;
+        document.querySelector("#loginSection .login-tabs")?.classList.add("lg-picked");
+        const t = document.getElementById("lgFormTitle");
+        if (t) t.textContent = { student: "🚀 Öğrenci girişi", parent: "👨‍👩‍👧 Veli girişi", teacher: "🎓 Öğretmen girişi" }[mode] || "";
+      }
+    }
+
+    /* ===== v2.0 · Yeni giriş ekranı: rol kartı → form; kayıtlı oturumla tek dokunuşta giriş ===== */
+    function rememberedForRole(role) {
+      const last = typeof readRememberedLogin === "function" ? (readRememberedLogin() || (state.lastSecureLogin ? { ...state.lastSecureLogin, mode: "cloud" } : null)) : null;
+      return last && last.role === role ? last : null;
+    }
+    async function pickLoginRole(role) {
+      try { localStorage.setItem("ykp_last_role", role); } catch (_) {}
+      const last = rememberedForRole(role);
+      if (last) {
+        const card = document.querySelector(`#loginSection .role-tab.role-${role === "student" ? "stu" : role === "parent" ? "par" : "tch"}`);
+        card?.classList.add("lg-busy");
+        let ok = false;
+        try { ok = await resumeSecureSession(); } catch (err) { console.error(err); }
+        card?.classList.remove("lg-busy");
+        if (ok) return;
+        renderLoginSaved();
+        showNotice("Kayıtlı oturum sona ermiş; lütfen şifrenle giriş yap.");
+      }
+      switchLoginTab(role);
+      const uid = { student: "stuUsername", parent: "parStudentNo", teacher: "tchUsername" }[role];
+      const pid = { student: "stuPassword", parent: "parPassword", teacher: "tchPassword" }[role];
+      const u = document.getElementById(uid);
+      const prevUser = (readRememberedLogin() || {}).role === role ? readRememberedLogin().username : "";
+      if (u && !u.value && prevUser) u.value = prevUser;
+      setTimeout(() => { (u && !u.value ? u : document.getElementById(pid))?.focus(); document.getElementById("lgFormBox")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+    }
+    function renderLoginSaved() {
+      ["student", "parent", "teacher"].forEach(role => {
+        const card = document.querySelector(`#loginSection .role-tab.role-${role === "student" ? "stu" : role === "parent" ? "par" : "tch"}`);
+        if (!card) return;
+        const has = !!rememberedForRole(role);
+        card.classList.toggle("lg-has-saved", has);
+        card.querySelector(".lg-saved")?.classList.toggle("hidden", !has);
+        const go = card.querySelector(".lg-go");
+        if (go) go.textContent = has ? "Dokun ve gir →" : "Giriş Yap →";
+      });
+    }
+    function resetLoginScreen() {
+      document.getElementById("lgFormBox")?.classList.add("hidden");
+      document.querySelector("#loginSection .login-tabs")?.classList.remove("lg-picked");
+      document.querySelectorAll("#loginSection .role-tab").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      ["stuPassword", "parPassword", "tchPassword"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      renderLoginSaved();
+      try {
+        const slug = typeof currentSchoolSlug === "function" ? currentSchoolSlug() : "";
+        const el = document.getElementById("lgSchool");
+        if (el) { el.textContent = slug && slug !== "ykp" ? "🏫 Kurum: " + slug : ""; el.classList.toggle("hidden", !slug || slug === "ykp"); }
+      } catch (_) {}
+    }
+    function setupPasswordEyes() {
+      ["stuPassword", "parPassword", "tchPassword"].forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp || inp.parentElement.classList.contains("lg-pw")) return;
+        const w = document.createElement("div"); w.className = "lg-pw";
+        inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+        const b = document.createElement("button"); b.type = "button"; b.className = "lg-eye"; b.setAttribute("aria-label", "Şifreyi göster"); b.textContent = "👁";
+        b.onclick = () => { const show = inp.type === "password"; inp.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "Şifreyi gizle" : "Şifreyi göster"); b.classList.toggle("on", show); inp.focus(); };
+        w.appendChild(b);
+      });
     }
 
     async function loginStudent() {
@@ -144,6 +213,7 @@
       renderStudentExamCountdownBanner();
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("loginSection").classList.remove("hidden");
+      try { resetLoginScreen(); } catch (_) {}
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("headerTgBtn")?.classList.add("hidden");
       document.getElementById("headerPwBtn")?.classList.add("hidden");

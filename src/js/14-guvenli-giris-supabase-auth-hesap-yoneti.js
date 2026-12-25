@@ -345,6 +345,7 @@
       document.getElementById("pwReqNote").value = "";
       ["studentLoginForm", "parentLoginForm", "teacherLoginForm"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
       document.querySelector("#loginSection .login-tabs")?.classList.add("hidden");
+      document.getElementById("lgFormBox")?.classList.add("hidden");
       document.getElementById("passwordRequestForm").classList.remove("hidden");
       document.getElementById("pwReqStudentNo").focus();
     }

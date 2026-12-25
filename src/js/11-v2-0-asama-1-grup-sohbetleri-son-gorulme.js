@@ -387,7 +387,30 @@
       l.href = "https://fonts.googleapis.com/css2?family=" + font.replace(/\s+/g, "+") + ":wght@400;500;700&display=swap";
       document.head.appendChild(l);
     }
+    function sidebarRoleLabel() {
+      if (!currentUser) return "Panel";
+      if (currentUser.role === "student") return "Öğrenci Paneli";
+      if (currentUser.role === "parent") return "Veli Paneli";
+      if (currentUser.superAdmin && state.adminMode !== "teacher") return (typeof isPlatformAdmin === "function" && isPlatformAdmin()) ? "Platform Yöneticisi" : "Yönetici Paneli";
+      const sub = (currentUser.subjects || [])[0];
+      const mentor = (state.students || []).some(s => lowerU(s.mentorUsername) === lowerU(currentUser.username));
+      return sub ? sub + " Öğretmeni" : (mentor ? "Mentor Paneli" : "Öğretmen Paneli");
+    }
+    const SB_TIPS = {
+      student: [["Bugünün hedefi", "Her gün hedef soru sayına ulaş; seri sayın artsın."], ["Tekrar zamanı", "1-7-21 gün tekrarındaki yanlışlarını çözmeyi unutma."], ["Ödev ipucu", "Ödevi bitirince fotoğrafını yükle; öğretmenin hemen görür."]],
+      parent: [["Haftalık bakış", "Çocuğunun seri ve ödev durumunu her akşam kontrol et."], ["Destek", "Hedefe yaklaşınca küçük bir tebrik motivasyonu artırır."]],
+      teacher: [["Haftalık Öneri", "Soru hedeflerini güncelleyin; düşük serideki öğrencilerle görüşün."], ["Ödev kontrolü", "Kontrol bekleyen ödevleri Ödev Merkezi'nden tek tıkla işaretleyin."], ["Rehberlik", "Risk listesindeki öğrencilere bu hafta kısa bir not bırakın."]]
+    };
+    function renderSidebarBrand() {
+      const l = document.getElementById("sbRoleLabel"); if (l) l.textContent = sidebarRoleLabel();
+      const role = currentUser?.role === "student" ? "student" : currentUser?.role === "parent" ? "parent" : "teacher";
+      const list = SB_TIPS[role]; const tip = list[(new Date().getDate()) % list.length];
+      const t = document.getElementById("sbTipTitle"), x = document.getElementById("sbTipText");
+      if (t) t.textContent = tip[0]; if (x) x.textContent = tip[1];
+      const img = document.querySelector(".sb-tip img"); if (img) img.src = role === "student" ? "img/owl-ogrenci.webp" : role === "parent" ? "img/owl-veli.webp" : "img/owl-ogretmen.webp";
+    }
     function applyRoleSkin() {
+      try { renderSidebarBrand(); } catch (_) {}
       const k = currentSkinKey();
       if (k) { document.body.setAttribute("data-skin", k); loadSkinFont(SKINS[k].font); }
       else document.body.removeAttribute("data-skin");

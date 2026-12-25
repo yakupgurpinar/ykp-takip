@@ -495,7 +495,9 @@
     renderInstallHint();
     renderNetStatus();
     (async () => {
-      const resumed = await resumeSecureSession().catch(err => { console.error(err); return false; });
+      // Yeni giriş ekranı: kayıtlı oturum kendiliğinden açılmaz; kullanıcı rol kartına dokununca açılır.
+      try { setupPasswordEyes(); resetLoginScreen(); } catch (err) { console.error(err); }
+      const resumed = false;
       if (navigator.onLine === false && supaClient) updateDbBadge(false, "Supabase: Çevrimdışı");
       if (!resumed && navigator.onLine !== false) detectAuthAvailability();
     })();

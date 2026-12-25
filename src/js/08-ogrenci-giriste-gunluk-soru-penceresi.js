@@ -156,6 +156,31 @@
       }).filter(Boolean);
     }
 
+    function dgInitials(n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "")[0] || "?").toLocaleUpperCase("tr-TR") + ((p.length > 1 ? p[p.length - 1][0] : "") || "").toLocaleUpperCase("tr-TR"); }
+    function dgAvHue(n) { let h = 0; for (const ch of String(n || "")) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+    function dgKpiHtml(groups) {
+      const rows = groups.flatMap(g => g.rows);
+      if (!rows.length) return "";
+      const total = rows.reduce((a, r) => a + r.total, 0);
+      const active = rows.filter(r => r.total > 0).length;
+      const pct = Math.round(active / rows.length * 100);
+      const top = rows.slice().sort((a, b) => b.streak - a.streak)[0];
+      const avg = Math.round(total / rows.length);
+      // son 7 günün günlük toplamları (seçili öğrenciler)
+      const ids = new Set(rows.map(r => r.s.id));
+      const days = Array.from({ length: 7 }, (_, i) => todayStr(i - 6));
+      const daily = days.map(d => state.logs.filter(l => l.date === d && ids.has(l.studentId)).reduce((a, l) => a + Object.values(l.counts || {}).reduce((x, y) => x + (Number(y) || 0), 0), 0));
+      const mx = Math.max(1, ...daily);
+      const pts = daily.map((v, i) => `${(i * 20).toFixed(0)},${(34 - v / mx * 30).toFixed(1)}`).join(" ");
+      const C = 2 * Math.PI * 26;
+      return `<div class="dg-kpis no-ico">
+        <div class="dg-kpi"><span class="dg-kpi-ico k1">🎯</span><div><small>Toplam Çözülen Soru</small><b>${total.toLocaleString("tr-TR")} <em>Soru</em></b></div>
+          <svg class="dg-donut" viewBox="0 0 64 64" aria-label="Aktif öğrenci oranı"><circle cx="32" cy="32" r="26" class="t"/><circle cx="32" cy="32" r="26" class="v" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/><text x="32" y="29">${active}/${rows.length}</text><text x="32" y="41" class="p">%${pct}</text></svg></div>
+        <div class="dg-kpi"><span class="dg-kpi-ico k2">🔥</span><div><small>En Yüksek Seri</small><b>${top && top.streak ? escapeHtml(String(top.s.name).split(/\s+/)[0]) + ` <em>(${top.streak} gün)</em>` : "—"}</b></div><span class="dg-fire">🔥</span></div>
+        <div class="dg-kpi"><span class="dg-kpi-ico k3">📈</span><div><small>Öğrenci Başına Ortalama</small><b>${avg.toLocaleString("tr-TR")} <em>Soru</em></b></div>
+          <svg class="dg-spark" viewBox="0 0 120 38" aria-label="Son 7 gün"><polyline points="${pts}"/><circle cx="120" cy="${(34 - daily[6] / mx * 30).toFixed(1)}" r="3.5"/></svg></div>
+      </div>`;
+    }
     function renderDagilim() {
       const box = document.getElementById("dagilimWrap");
       if (!box || currentUser?.role !== "teacher") return;
@@ -178,6 +203,7 @@
             <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)">⟳ Yenile</button>
           </div>
         </div>
+        ${dgKpiHtml(shown)}
         <div class="dg-tabs" role="tablist">
           <button type="button" role="tab" class="${!dgState.tab ? "on" : ""}" onclick="dgState.tab=''; renderDagilim()">Tümü (${groups.reduce((a, g) => a + g.rows.length, 0)} Öğrenci)</button>
           ${groups.map(g => `<button type="button" role="tab" class="${dgState.tab === g.k ? "on" : ""}" onclick="dgState.tab='${g.k}'; renderDagilim()">${escapeHtml(g.tab)} (${g.rows.length} Öğrenci)</button>`).join("")}
@@ -188,9 +214,9 @@
             <div class="dg-scroll"><table class="dg-table">
               <thead><tr><th>Sıra</th><th>Kademe</th><th class="dg-name dg-sortable" onclick="dgState.sort=dgState.sort==='total'?'name':'total'; renderDagilim()" title="Sıralamayı değiştir">Öğrenci ${dgState.sort === "total" ? "↓ toplam" : "A→Z"}</th><th>Şube</th><th>Seri</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th>Toplam</th></tr></thead>
               <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
-                <td class="dg-muted dg-rank">${r.total > 0 && r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name">${escapeHtml(r.s.name)}</td><td>${escapeHtml(r.s.branch || "")}</td>
-                <td>${r.streak ? `<span class="dg-seri">${r.streak}g</span>` : `<span class="dg-muted">-</span>`}</td>
-                ${g.subs.map(s => { const v = r.c[s] || 0; return v ? `<td class="dg-num" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</td>` : `<td class="dg-zero">0</td>`; }).join("")}<td><b>${r.total}</b></td></tr>`; }).join("")}</tbody>
+                <td class="dg-muted dg-rank${r.total > 0 && r.rank <= 3 ? " dg-top dg-top" + r.rank : ""}">#${r.rank}</td><td><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name"><span class="dg-who"><span class="dg-av" style="--av:${dgAvHue(r.s.name)}">${escapeHtml(dgInitials(r.s.name))}</span><span>${escapeHtml(r.s.name)}</span></span></td><td>${escapeHtml(r.s.branch || "")}</td>
+                <td>${r.streak ? `<span class="dg-seri no-ico">🔥 ${r.streak}g Seri</span>` : `<span class="dg-muted">-</span>`}</td>
+                ${g.subs.map((s, si) => { const v = r.c[s] || 0; return v ? `<td class="dg-num"><span class="dg-chip dg-c${si % 8}" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</span></td>` : `<td class="dg-zero">0</td>`; }).join("")}<td class="dg-tot"><b>${r.total} <small>Soru</small></b><i class="dg-bar"><i style="width:${(g.rows[0] && Math.max(...g.rows.map(x => x.total)) ? Math.round(r.total / Math.max(...g.rows.map(x => x.total)) * 100) : 0)}%"></i></i></td></tr>`; }).join("")}</tbody>
             </table></div>
           </div>`).join("") : emptyStateHtml("🔎", "Bu filtrede öğrenci yok", "Üstteki filtrelerden başka bir kademe ya da dönem seçin.")}`;
     }
