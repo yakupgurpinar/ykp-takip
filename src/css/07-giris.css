@@ -1,0 +1,109 @@
+
+    /* =========================================================
+       v2.0 · ENERJİK GİRİŞ EKRANI (açık + koyu tema)
+       ========================================================= */
+    body:not(.logged-in) > header { display: none !important; }
+    body:not(.logged-in) { background: #F5F8FF; }
+    body.dark-theme:not(.logged-in) { background: #070B1A; }
+    body:not(.logged-in) .lx-signature { display: none !important; }
+    #loginSection.lg2 {
+      --g1: #2563EB; --g2: #A855F7; --lt: #16263F; --lm: #51627A; --lcard: rgba(255,255,255,.82); --lcardB: rgba(255,255,255,.92);
+      --lgrid: rgba(37,99,235,.07); --lline: rgba(37,99,235,.28);
+      position: relative; max-width: 980px; margin: 0 auto !important; padding: 26px 20px 30px !important; background: transparent !important;
+      border: 0 !important; box-shadow: none !important; border-radius: 0 !important; color: var(--lt); text-align: center; min-height: 100vh; min-height: 100dvh;
+    }
+    body.dark-theme #loginSection.lg2 { --g1: #22D3EE; --g2: #C084FC; --lt: #EAF0FF; --lm: #A3B1CC; --lcard: rgba(17,24,52,.72); --lcardB: rgba(255,255,255,.12); --lgrid: rgba(34,211,238,.06); --lline: rgba(34,211,238,.35); }
+    #loginSection.lg2 > *:not(.lg-bg) { position: relative; z-index: 1; }
+    .lg2 .lg-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background: radial-gradient(40% 35% at 12% 18%, rgba(56,189,248,.20), transparent 70%), radial-gradient(38% 34% at 88% 22%, rgba(168,85,247,.18), transparent 70%), radial-gradient(45% 40% at 85% 95%, rgba(251,146,60,.16), transparent 70%), linear-gradient(180deg, #F7FAFF, #F3F5FF); }
+    body.dark-theme .lg2 .lg-bg { background: radial-gradient(40% 35% at 12% 18%, rgba(34,211,238,.16), transparent 70%), radial-gradient(38% 34% at 88% 22%, rgba(168,85,247,.22), transparent 70%), radial-gradient(45% 40% at 85% 95%, rgba(244,114,182,.14), transparent 70%), linear-gradient(180deg, #070B1A, #0B1028); }
+    #loginSection.hidden .lg-bg { display: none; }
+    .lg2 .lg-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--lgrid) 1px, transparent 1px), linear-gradient(90deg, var(--lgrid) 1px, transparent 1px); background-size: 44px 44px;
+      -webkit-mask-image: radial-gradient(80% 70% at 50% 40%, #000 40%, transparent 100%); mask-image: radial-gradient(80% 70% at 50% 40%, #000 40%, transparent 100%); }
+    .lg2 .lg-net { position: absolute; inset: 0; width: 100%; height: 100%; } .lg2 .lg-net line { stroke: var(--lline); stroke-width: 1.2; } .lg2 .lg-net circle { fill: var(--lline); }
+    .lg2 .lg-sh { position: absolute; opacity: .85; animation: lgFl 7s ease-in-out infinite; } .lg2 .lg-sh:nth-of-type(even) { animation-duration: 9s; animation-direction: reverse; }
+    .lg2 .lg-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--g1); box-shadow: 0 0 12px var(--g1); animation: lgTw 3s ease-in-out infinite; }
+    body.dark-theme .lg2 .lg-spark { background: #fff; box-shadow: 0 0 10px #fff; }
+    @keyframes lgFl { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(8deg); } }
+    @keyframes lgTw { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+    .lg2 .lg-theme { position: absolute !important; top: 14px; right: 14px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid var(--lcardB); background: var(--lcard); backdrop-filter: blur(8px); font-size: 1.2rem; cursor: pointer; }
+    .lg2 .lg-theme .lg-sun { display: none; } body.dark-theme .lg2 .lg-theme .lg-sun { display: inline; } body.dark-theme .lg2 .lg-theme .lg-moon { display: none; }
+    /* başlık */
+    .lg2 .lx-hero { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; color: var(--lt); }
+    .lg2 .lx-hero::before, .lg2 .lx-hero::after { display: none !important; }
+    .lg2 .lg-school { display: inline-block; margin-bottom: 6px; padding: 5px 14px; border-radius: 999px; font-weight: 800; font-size: .85rem; background: var(--lcard); border: 1.5px solid var(--lcardB); }
+    .lg2 .lx-emblem-wrap { width: auto; height: auto; display: inline-block; animation: lgFl 6s ease-in-out infinite; }
+    .lg2 .lx-emblem-wrap::before { inset: -10% !important; border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,.32), rgba(56,189,248,.16) 45%, transparent 70%) !important; filter: blur(6px); animation: none !important; }
+    body.dark-theme .lg2 .lx-emblem-wrap::before { background: radial-gradient(circle, rgba(34,211,238,.42), rgba(168,85,247,.26) 45%, transparent 70%) !important; }
+    .lg2 .lx-emblem { width: 210px !important; height: auto !important; border-radius: 0 !important; animation: none !important; box-shadow: none !important; filter: drop-shadow(0 10px 24px rgba(59,130,246,.25)); }
+    body.dark-theme .lg2 .lx-emblem { filter: drop-shadow(0 0 22px rgba(34,211,238,.35)); }
+    .lg2 .lx-title { margin-top: 2px; font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.05;
+      background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important; }
+    body.dark-theme .lg2 .lx-title { filter: drop-shadow(0 0 18px rgba(34,211,238,.35)); }
+    .lg2 .lx-tagline { margin-top: 8px; font-size: 1.05rem; font-weight: 700; color: var(--lt) !important; }
+    .lg2 .lx-author { margin-top: 4px; font-size: .9rem; color: var(--lm) !important; } .lg2 .lx-author b { color: var(--lt) !important; }
+    .lg2 .lx-hero .discipline-row { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .lg2 .lx-hero .disc { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: .85rem; color: var(--lt) !important; backdrop-filter: blur(6px); border: 1.5px solid !important; }
+    .lg2 .lx-hero .disc-sci { border-color: rgba(56,189,248,.45) !important; background: rgba(56,189,248,.10) !important; }
+    .lg2 .lx-hero .disc-math { border-color: rgba(168,85,247,.45) !important; background: rgba(168,85,247,.10) !important; }
+    .lg2 .lx-hero .disc-cs { border-color: rgba(45,212,191,.5) !important; background: rgba(45,212,191,.10) !important; }
+    /* rol kartları */
+    .lg2 .login-tabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 22px !important; margin: 22px auto 0 !important; max-width: 880px; background: none !important; padding: 0 !important; border: 0 !important; }
+    .lg2 .role-tab { --rc: rgba(255,255,255,.92); position: relative; display: flex !important; flex-direction: column; align-items: center; gap: 0 !important; padding: 20px 14px 20px !important; border-radius: 26px !important;
+      background: var(--lcard) !important; border: 2px solid var(--rc) !important; box-shadow: 0 14px 40px rgba(37,99,235,.10) !important; color: var(--lt) !important; transition: transform .25s, box-shadow .25s; cursor: pointer; min-height: 0 !important; }
+    body.dark-theme .lg2 .role-tab { box-shadow: 0 14px 40px rgba(0,0,0,.35) !important; }
+    .lg2 .role-tab:hover { transform: translateY(-6px); }
+    .lg2 .role-stu { --rc: #3B82F6; } .lg2 .role-par { --rc: rgba(251,146,60,.55); } .lg2 .role-tch { --rc: rgba(168,85,247,.55); }
+    body.dark-theme .lg2 .role-stu { --rc: #22D3EE; } body.dark-theme .lg2 .role-par { --rc: rgba(251,146,60,.6); } body.dark-theme .lg2 .role-tch { --rc: rgba(192,132,252,.6); }
+    .lg2 .role-tab.active { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc) 25%, transparent), 0 18px 44px color-mix(in srgb, var(--rc) 30%, transparent) !important; background: var(--lcard) !important; }
+    .lg2 .role-ico, .lg2 .role-ico.role-img { width: auto !important; height: auto !important; overflow: visible !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+    .lg2 .role-ico img { width: 140px !important; height: 150px !important; object-fit: contain; border-radius: 0 !important; filter: drop-shadow(0 8px 16px rgba(59,130,246,.18)) !important; opacity: 1 !important; transition: width .25s, height .25s; }
+    body.dark-theme .lg2 .role-ico img { filter: drop-shadow(0 0 18px rgba(34,211,238,.32)) !important; }
+    .lg2 .role-name { font-size: 1.55rem !important; font-weight: 900 !important; margin: 10px 0 12px; color: var(--lt) !important; }
+    .lg2 .lg-go { display: inline-flex; align-items: center; padding: 10px 24px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 1rem; white-space: nowrap; box-shadow: 0 8px 20px rgba(37,99,235,.28); }
+    .lg2 .role-stu .lg-go { background: linear-gradient(90deg, #2563EB, #3B82F6); } body.dark-theme .lg2 .role-stu .lg-go { background: linear-gradient(90deg, #06B6D4, #3B82F6); }
+    .lg2 .role-par .lg-go { background: linear-gradient(90deg, #A78BFA, #FB7185); box-shadow: 0 8px 20px rgba(251,113,133,.3); }
+    .lg2 .role-tch .lg-go { background: linear-gradient(90deg, #2563EB, #7C3AED); }
+    .lg2 .lg-saved { position: absolute; top: 10px; right: 10px; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 900; color: #065F46; background: #D1FAE5; border: 1px solid #6EE7B7; }
+    body.dark-theme .lg2 .lg-saved { color: #A7F3D0; background: rgba(16,185,129,.18); border-color: rgba(110,231,183,.4); }
+    .lg2 .role-tab.lg-busy { opacity: .7; pointer-events: none; } .lg2 .role-tab.lg-busy .lg-go::after { content: " …"; }
+    /* kart seçilince: kartlar küçülür, form altta açılır */
+    .lg2 .login-tabs.lg-picked { gap: 12px !important; max-width: 560px; }
+    .lg2 .login-tabs.lg-picked .role-tab { padding: 10px 6px !important; border-radius: 20px !important; }
+    .lg2 .login-tabs.lg-picked .role-ico img { width: 58px !important; height: 62px !important; }
+    .lg2 .login-tabs.lg-picked .role-name { font-size: 1rem !important; margin: 4px 0 0; }
+    .lg2 .login-tabs.lg-picked .lg-go, .lg2 .login-tabs.lg-picked .lg-saved { display: none; }
+    .lg2 .login-tabs.lg-picked .role-tab:not(.active) { opacity: .75; }
+    .lg2 .lg-form { max-width: 460px; margin: 16px auto 0; padding: 22px 24px; text-align: left; border-radius: 24px; background: var(--lcard); border: 2px solid var(--g1); backdrop-filter: blur(12px); box-shadow: 0 20px 50px rgba(37,99,235,.18); animation: lgIn .28s ease-out; }
+    body.dark-theme .lg2 .lg-form { box-shadow: 0 0 50px rgba(34,211,238,.2); }
+    @keyframes lgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .lg2 .lg-form-title { font-weight: 900; font-size: 1.15rem; color: var(--lt); margin-bottom: 4px; }
+    .lg2 .lg-form .login-hint { color: var(--lm); font-size: .85rem; }
+    .lg2 .lg-form label { color: var(--lm); font-weight: 800; font-size: .82rem; }
+    .lg2 .lg-form input { height: 48px; border-radius: 12px; }
+    body.dark-theme .lg2 .lg-form input { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: var(--lt); }
+    .lg2 .lg-form .primary { height: 52px; border-radius: 14px; font-weight: 900; font-size: 1rem; border: 0; background: linear-gradient(90deg, #2563EB, #7C3AED); }
+    body.dark-theme .lg2 .lg-form .primary { background: linear-gradient(90deg, #06B6D4, #8B5CF6); }
+    .lg2 .lg-pw { position: relative; } .lg2 .lg-pw input { padding-right: 48px; }
+    .lg2 .lg-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 1.05rem; opacity: .55; cursor: pointer; }
+    .lg2 .lg-eye.on { opacity: 1; }
+    .lg2 .login-remember { max-width: 560px; margin: 16px auto 0; color: var(--lm); font-size: .82rem; background: none !important; border: 0 !important; }
+    .lg2 .login-links { margin-top: 10px; color: var(--lm); } .lg2 .login-links .text-link { color: var(--lt); font-weight: 700; }
+    .lg2 #passwordRequestForm { max-width: 520px; margin: 16px auto 0; text-align: left; padding: 20px; border-radius: 22px; background: var(--lcard); border: 2px solid var(--lcardB); color: var(--lt); }
+    .lg2 #installHint { margin-top: 14px !important; }
+    @media (max-width: 640px) {
+      #loginSection.lg2 { padding: 22px 14px 24px !important; margin: 0 !important; }
+      .lg2 .lg-hide-m, .lg2 .lg-sh:first-of-type { display: none; }
+      .lg2 .lx-emblem { width: 150px !important; }
+      .lg2 .lx-tagline { font-size: .86rem; } .lg2 .lx-author { display: none; }
+      .lg2 .lx-hero .discipline-row { gap: 6px; margin-top: 10px; } .lg2 .lx-hero .disc { padding: 4px 10px; font-size: .72rem; }
+      .lg2 .login-tabs { gap: 10px !important; margin-top: 16px !important; }
+      .lg2 .role-tab { padding: 10px 4px 12px !important; border-radius: 20px !important; }
+      .lg2 .role-ico img { width: 84px !important; height: 92px !important; }
+      .lg2 .role-name { font-size: .95rem !important; margin: 6px 0 8px; }
+      .lg2 .lg-go { padding: 6px 10px; font-size: .72rem; }
+      .lg2 .lg-saved { top: 6px; right: 6px; font-size: .6rem; padding: 2px 6px; }
+      .lg2 .lg-form { padding: 16px; margin-top: 12px; }
+      .lg2 .lg-theme { width: 40px; height: 40px; top: 10px; right: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lg2 .lg-sh, .lg2 .lg-spark, .lg2 .lx-emblem-wrap, .lg2 .lg-form { animation: none !important; } }
