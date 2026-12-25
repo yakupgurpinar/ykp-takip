@@ -133,3 +133,12 @@
     .lg2 .lx-emblem { position: relative; z-index: 1; }
     @media (max-width: 640px) { .lg2 .lg-f { font-size: 12px; padding: 4px 8px; } }
     @media (prefers-reduced-motion: reduce) { .lg2 .lg-f, .lg2 .lg-dna, .lg2 .lg-beaker, .lg2 .lg-bub, .lg2 .lg-orbit i { animation: none !important; } }
+
+    /* v105: yukarı süzülen kod/formül akışı (yalnız transform+opacity, GPU) */
+    .lg2 .lg-rise { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+    .lg2 .lg-rise span { position: absolute; bottom: -40px; font: 700 13px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--c); white-space: nowrap;
+      opacity: 0; will-change: transform, opacity; animation: lgRise var(--t, 26s) linear infinite; animation-delay: var(--d, 0s); }
+    body.dark-theme .lg2 .lg-rise span { filter: brightness(1.5); text-shadow: 0 0 8px color-mix(in srgb, var(--c) 55%, transparent); }
+    @keyframes lgRise { 0% { transform: translate3d(0,0,0); opacity: 0; } 10% { opacity: .38; } 85% { opacity: .3; } 100% { transform: translate3d(24px,-115vh,0); opacity: 0; } }
+    @media (max-width: 640px) { .lg2 .lg-rise span { font-size: 11px; } }
+    @media (prefers-reduced-motion: reduce) { .lg2 .lg-rise { display: none; } }
