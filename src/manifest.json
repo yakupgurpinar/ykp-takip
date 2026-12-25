@@ -5,7 +5,9 @@
   "03-stil.css",
   "04-konu-bazli-odev-kontrolu.css",
   "05-v2-0-yeni-gorunum-rol-ve-bransa-ozel-tem.css",
-  "06-yerlesim.css"
+  "06-yerlesim.css",
+  "07-giris.css",
+  "08-ferah.css"
  ],
  "js": [
   "01-sabitler-dersler-deneme-yapilari-kocluk.js",
