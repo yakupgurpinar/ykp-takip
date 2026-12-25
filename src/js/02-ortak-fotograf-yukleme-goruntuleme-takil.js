@@ -496,7 +496,7 @@
         box.innerHTML = `<div class="info-box" style="margin:0;">Otomatik yedekler güvenli girişte (Supabase) çalışır. Yerel modda "Tam Sistem Yedeği İndir (.json)" düğmesini kullanın.</div>`;
         return;
       }
-      box.innerHTML = `<div style="color:var(--muted);">Yedekler yükleniyor…</div>`;
+      box.innerHTML = `<div class="skel-lines" aria-label="Yedekler yükleniyor"><i></i><i></i><i></i></div>`;
       const { data, error } = await supaClient.from("backups").select("id, created_at, kind, counts").order("created_at", { ascending: false }).limit(12);
       if (error) { box.innerHTML = `<div class="alert-box">Yedek listesi okunamadı: ${escapeHtml(error.message)}</div>`; return; }
       backupsCache = data || [];

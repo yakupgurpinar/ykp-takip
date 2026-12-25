@@ -507,7 +507,22 @@
       }).join("");
       const hwOpen = (typeof myHomeworks === "function" ? myHomeworks(freshStu) : []).filter(h => !hwDone(h, freshStu.username)).length;
       const R = 34, C = 2 * Math.PI * R;
-      const bento = `<div class="bento">
+      // Haftalık hedef halkası + bugün kalan görev sayacı + seri (tek kart)
+      const wkDays = Array.from({ length: 7 }, (_, i) => todayStr(i - 6));
+      const wkSum = wkDays.reduce((a, d) => a + (d === today ? draftTotal : (state.logs || []).filter(l => l.studentId === freshStu.id && l.date === d).reduce((x, l) => x + Object.values(l.counts || {}).reduce((p, q) => p + (Number(q) || 0), 0), 0)), 0);
+      const wkGoal = Math.max(1, goal * 7), wkPct = Math.min(100, Math.round(wkSum / wkGoal * 100));
+      const dueRev = typeof computeDueReviews === "function" ? computeDueReviews(freshStu).length : 0;
+      const planLeft = (typeof todayPlanItems === "function" ? todayPlanItems(freshStu) : []).filter(it => !planItemDone(freshStu, it)).length;
+      const tasksLeft = (remaining ? 1 : 0) + hwOpen + (dueRev ? 1 : 0) + planLeft;
+      const R2 = 30, C2 = 2 * Math.PI * R2;
+      const hero = `<div class="bento-hero no-ico">
+          <div class="bh-ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${R2}" class="trk"/><circle cx="36" cy="36" r="${R2}" class="val" stroke-dasharray="${(C2 * wkPct / 100).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>%${wkPct}</b></div>
+          <div class="bh-txt"><small>Haftalık hedef</small><b>${wkSum.toLocaleString("tr-TR")} <em>/ ${wkGoal.toLocaleString("tr-TR")} soru</em></b></div>
+          <div class="bh-sep"></div>
+          <div class="bh-stat ${tasksLeft ? "" : "ok"}"><span class="bh-num">${tasksLeft}</span><small>${tasksLeft ? "görev kaldı" : "hepsi bitti 🎉"}</small></div>
+          <div class="bh-stat fire"><span class="bh-flame${streak >= 3 ? " hot" : ""}">🔥</span><span class="bh-num">${streak}</span><small>gün seri</small></div>
+        </div>`;
+      const bento = hero + `<div class="bento">
           <div class="bento-card bento-goal" onclick="document.getElementById('studentEntryHeader')?.scrollIntoView({behavior:'smooth'})">
             <svg viewBox="0 0 80 80" class="bento-ring" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="trk"/><circle cx="40" cy="40" r="${R}" class="val" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg>
             <div><b class="big">${draftTotal} / ${goal}</b><small>Soru (%${pct})</small><span class="bento-cta">${remaining ? remaining + " soru kaldı" : "Hedef tamam 🎉"}</span></div>

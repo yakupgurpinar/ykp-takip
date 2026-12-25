@@ -20,7 +20,7 @@
         modal.setAttribute("role", "dialog");
         modal.setAttribute("aria-modal", "true");
         modal.innerHTML = `<div class="modal-card daily-prompt-card">
-          <div class="daily-prompt-head"><img src="img/mascot-astronaut.webp" alt="" /><div><h3>📝 Bugünkü sorularını girmedin</h3><small id="dailyPromptSub" class="muted"></small></div></div>
+          <div class="daily-prompt-head"><img src="img/mascot-astronaut-s.webp" decoding="async" alt="" /><div><h3>📝 Bugünkü sorularını girmedin</h3><small id="dailyPromptSub" class="muted"></small></div></div>
           <div id="dailyPromptBody"></div>
           <div class="row-actions" style="justify-content:flex-end;">
             <button type="button" onclick="closeDailyEntryPrompt()">Daha sonra</button>
@@ -158,6 +158,27 @@
 
     function dgInitials(n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "")[0] || "?").toLocaleUpperCase("tr-TR") + ((p.length > 1 ? p[p.length - 1][0] : "") || "").toLocaleUpperCase("tr-TR"); }
     function dgAvHue(n) { let h = 0; for (const ch of String(n || "")) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+    // ===== Ferah KPI kartları (tüm sayfalar) =====
+    function ferahDonut(pct, top, label) {
+      const C = 2 * Math.PI * 26, v = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      return `<svg class="dg-donut" viewBox="0 0 64 64" aria-label="${escapeHtml(label || "")}"><circle cx="32" cy="32" r="26" class="t"/><circle cx="32" cy="32" r="26" class="v" stroke-dasharray="${(C * v / 100).toFixed(1)} ${C.toFixed(1)}"/><text x="32" y="29">${escapeHtml(String(top))}</text><text x="32" y="41" class="p">%${v}</text></svg>`;
+    }
+    function ferahSpark(vals, label) {
+      const a = (vals || []).map(v => Number(v) || 0); if (a.length < 2) return "";
+      const mx = Math.max(1, ...a), mn = Math.min(0, ...a), step = 120 / (a.length - 1);
+      const y = v => (34 - (v - mn) / (mx - mn || 1) * 30).toFixed(1);
+      return `<svg class="dg-spark" viewBox="0 0 120 38" aria-label="${escapeHtml(label || "")}"><polyline points="${a.map((v, i) => `${(i * step).toFixed(0)},${y(v)}`).join(" ")}"/><circle cx="120" cy="${y(a[a.length - 1])}" r="3.5"/></svg>`;
+    }
+    // items: [{ ico, k: 1..5, label, value, unit, extra }]
+    function ferahKpis(items) {
+      const list = (items || []).filter(Boolean); if (!list.length) return "";
+      return `<div class="dg-kpis no-ico" style="--kc:${list.length}">${list.map(it => `<div class="dg-kpi"><span class="dg-kpi-ico k${it.k || 1}">${it.ico}</span><div><small>${escapeHtml(it.label)}</small><b>${it.value}${it.unit ? ` <em>${escapeHtml(it.unit)}</em>` : ""}</b></div>${it.extra || ""}</div>`).join("")}</div>`;
+    }
+    function ferahMount(id, beforeEl, html) {
+      if (!beforeEl) return; let el = document.getElementById(id);
+      if (!el) { el = document.createElement("div"); el.id = id; beforeEl.parentNode.insertBefore(el, beforeEl); }
+      el.innerHTML = html;
+    }
     function dgKpiHtml(groups) {
       const rows = groups.flatMap(g => g.rows);
       if (!rows.length) return "";
@@ -393,7 +414,7 @@
     function renderNotifyDevices() {
       const box = document.getElementById("notifyDevicesBox");
       if (!box) return;
-      if (ndState.rows === null) { box.innerHTML = `<small class="muted">Yükleniyor…</small>`; loadNotifyDevices(); return; }
+      if (ndState.rows === null) { box.innerHTML = `<div class="skel-lines" aria-label="Yükleniyor"><i></i><i></i><i></i></div>`; loadNotifyDevices(); return; }
       const q = lowerU(ndState.q);
       const rows = ndState.rows.filter(r => !q || lowerU(ndWho(r) + " " + r.username).includes(q));
       const byUser = {};

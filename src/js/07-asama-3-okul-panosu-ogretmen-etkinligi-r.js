@@ -232,7 +232,7 @@
       const list = computeStudentBadges(stu);
       const earned = list.filter(b => b.earned).length;
       return `
-        <div class="p3-badge-head"><img class="badge-mascot" src="img/mascot-flat.webp" alt="" /><b>🏅 Rozetler</b> <span class="pill ${earned ? "pill-green" : "pill-blue"}">${earned}/${list.length} kazanıldı</span></div>
+        <div class="p3-badge-head"><img class="badge-mascot" src="img/mascot-flat-s.webp" decoding="async" alt="" /><b>🏅 Rozetler</b> <span class="pill ${earned ? "pill-green" : "pill-blue"}">${earned}/${list.length} kazanıldı</span></div>
         <div class="p3-badges ${compact ? "compact" : ""}">
           ${list.map(b => `
             <div class="p3-badge ${b.earned ? "on" : ""}" title="${escapeHtml(b.desc)}">
@@ -914,7 +914,15 @@
       const recent = (state.attSessions || []).filter(s => s.branch === br).sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)) || String(b.created_at).localeCompare(String(a.created_at))).slice(0, 12);
       const me = lowerU(currentUser.username);
       const summary = studs.map(s => ({ s, st: attStudentStats(s.username, 30) })).filter(x => x.st.total).sort((a, b) => (b.st.absent - a.st.absent) || (b.st.late - a.st.late));
-      box.innerHTML = `
+      const lastSess = recent.slice(0, 7).reverse();
+      const absTrend = lastSess.map(x => attMarksOf(x.id).filter(m => m.status === "absent" || m.status === "late").length);
+      const abs30 = summary.reduce((a, x) => a + (x.st.absent || 0), 0), late30 = summary.reduce((a, x) => a + (x.st.late || 0), 0);
+      const attKpi = ferahKpis([
+        { ico: "✅", k: 4, label: "Mevcut", value: cnt.present + cnt.late, unit: "/ " + studs.length, extra: ferahDonut(studs.length ? (cnt.present + cnt.late) / studs.length * 100 : 0, cnt.present + cnt.late, "Mevcut oranı") },
+        { ico: "🚫", k: 5, label: "30 günde devamsızlık", value: abs30, unit: late30 ? "yok • " + late30 + " geç" : "yok" },
+        { ico: "📋", k: 3, label: "Son yoklamalar", value: recent.length, unit: "kayıt", extra: ferahSpark(absTrend, "Son yoklamalarda yok/geç sayısı") }
+      ]);
+      box.innerHTML = attKpi + `
         ${editing ? `<div class="info-box" style="margin-top:0;">✏️ <b>${escapeHtml(formatShortDate(String(editing.session_date)))} • ${escapeHtml(attSessionTitle(editing))}</b> yoklamasını düzenliyorsunuz. <button type="button" class="link-btn" onclick="cancelAttEdit()">Vazgeç</button></div>` : ""}
         <div class="row-actions">
           <select style="max-width:140px;" ${editing ? "disabled" : ""} onchange="state.attBranch=this.value; attDraft={}; renderAttendance();">${branches.map(b => `<option ${b === br ? "selected" : ""}>${escapeHtml(b)}</option>`).join("")}</select>

@@ -241,7 +241,7 @@
       if (!box) return;
       let rows = [];
       if (usingCloudData()) {
-        box.innerHTML = '<p class="muted">Yükleniyor…</p>';
+        box.innerHTML = '<div class="skel-lines" aria-label="Yükleniyor"><i></i><i></i><i></i></div>';
         const { data, error } = await supaClient.rpc("platform_school_stats");
         if (error) { box.innerHTML = '<p class="muted">Kurum listesi alınamadı: ' + escapeHtml(error.message) + '</p>'; return; }
         rows = data || [];

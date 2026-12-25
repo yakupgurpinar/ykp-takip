@@ -688,6 +688,21 @@
 
       const isTeacher = currentUser.role === "teacher";
       const box = document.getElementById("examsBox");
+      if (isTeacher && box) {
+        const withEx = stats.filter(x => x.avgNet !== null);
+        const avg = withEx.length ? withEx.reduce((a, x) => a + x.avgNet, 0) / withEx.length : 0;
+        const best = withEx.slice().sort((a, b) => b.avgNet - a.avgNet)[0];
+        const up = stats.filter(x => x.deltaNet > 0).length, down = stats.filter(x => x.deltaNet < 0).length;
+        const ids = new Set(studentsList.map(s => s.id));
+        const recentEx = state.exams.filter(e => ids.has(e.studentId)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const byDate = {}; recentEx.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(Number(e.net) || 0); });
+        const trend = Object.keys(byDate).sort().slice(-8).map(d => byDate[d].reduce((a, b) => a + b, 0) / byDate[d].length);
+        ferahMount("examsKpi", box, withEx.length ? ferahKpis([
+          { ico: "📝", k: 1, label: `Son ${n} deneme ort.`, value: avg.toLocaleString("tr-TR", { maximumFractionDigits: 1 }), unit: "net", extra: ferahSpark(trend, "Deneme tarihlerine göre ortalama net") },
+          { ico: "🏆", k: 2, label: "En yüksek ortalama", value: best ? escapeHtml(String(best.name || best.studentName || "").split(/\s+/)[0] || "—") : "—", unit: best ? best.avgNet.toLocaleString("tr-TR") + " net" : "" },
+          { ico: "📈", k: 4, label: "Netini artıran", value: up, unit: "/ " + (up + down) + " öğrenci", extra: ferahDonut(up + down ? up / (up + down) * 100 : 0, up + "↑", "Yükselen oranı") }
+        ]) : "");
+      }
 
       if (activeTab === 1) {
         const sortedStats = [...stats].sort((a, b) => (b.avgNet ?? -1) - (a.avgNet ?? -1));
