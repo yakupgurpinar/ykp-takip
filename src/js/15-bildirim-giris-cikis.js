@@ -325,7 +325,7 @@
               <strong>${escapeHtml(track)}${track === "YKS" ? " • " + escapeHtml(fieldType) : ""}</strong> • Şube: <strong>${escapeHtml(stu.branch)}</strong> • Öğrenci No: <strong>${escapeHtml(stu.studentNo || "-")}</strong> • Mentör: <strong>${escapeHtml(mentorObj?.name || stu.mentorUsername || "-")}</strong>
             </div>
           </div>
-          <img class="hero-mascot" src="img/mascot-tablet-s.webp" decoding="async" alt="" />
+          <img class="hero-mascot hero-mascot-veli" src="img/mascot-veli-s.webp" srcset="img/mascot-veli-s.webp 1x, img/mascot-veli.webp 2x" decoding="async" alt="Veli" />
           <div class="parent-observer-chip">
             <div><span class="pill pill-blue">👁️ İzleyici Modu</span></div>
             <div style="margin-top:4px;">Veriler salt-okunur izlenir; öğrencinize ve öğretmeninize not yazabilirsiniz.</div>
