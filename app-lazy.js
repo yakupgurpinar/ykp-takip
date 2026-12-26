@@ -891,16 +891,17 @@ ${location.origin}${location.pathname}?karne=${ym}`}async function loadMonthlyBa
         <div class="dg-kpi"><span class="dg-kpi-ico k3">📈</span><div><small>Öğrenci Başına Ortalama</small><b>${avg.toLocaleString("tr-TR")} <em>Soru</em></b></div>
           <svg class="dg-spark" viewBox="0 0 120 38" aria-label="Son 7 gün"><polyline points="${pts}"/><circle cx="120" cy="${(34-daily[6]/mx*30).toFixed(1)}" r="3.5"/></svg></div>
       </div>`}function renderDagilim(){const box=document.getElementById("dagilimWrap");if(!box||currentUser?.role!=="teacher")return;const groups=dgBuild();dgState.tab&&!groups.some(g=>g.k===dgState.tab)&&(dgState.tab="");const isMentor=(state.students||[]).some(s=>lowerU(s.mentorUsername)===lowerU(currentUser.username)),scopeOpts=[["ALL","Tüm öğrencilerim"],...isMentor&&currentUser.superAdmin?[["MENTOR","Mentör öğrencilerim"]]:[],["ORTA","Ortaokul (5–7)"],["LGS","LGS (8. sınıf)"],["LISE","Lise (9–11)"],["YKS","YKS (12 / mezun)"]],shown=dgState.tab?groups.filter(g=>g.k===dgState.tab):groups;box.innerHTML=`
-        <div class="dg-head">
-          <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=8" alt="" width="30" height="30" />Ders Dağılımı</h3>
-            <small class="section-desc">Her sınıf ayrı değerlendirilir • ders ders soru sayıları • ${escapeHtml(dgState.period==="day"?dgDate()===todayStr(0)?"Bugün":formatTurkishLongDate(dgDate()):DG_PERIOD_LABEL[dgState.period])}</small></div>
-          <div class="dg-actions">
-            <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day","Günlük"],["week","Haftalık"],["month","Aylık"],["all","Tüm zamanlar"]].map(([v,l])=>`<option value="${v}" ${dgState.period===v?"selected":""}>${l}</option>`).join("")}</select></label>
-            ${dgState.period==="day"?`<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate()>=todayStr(0)?"disabled":""}>▶</button></span>`:""}
-            ${currentUser.superAdmin?`<label class="dg-filter"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v,l])=>`<option value="${v}" ${dgState.scope===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-            <button type="button" class="dg-btn" onclick="exportDagilimExcel()" title="Excel İndir">⤓<span class="dg-bl"> Excel</span></button>
-            <button type="button" class="dg-btn" onclick="printSection('dg', 'Ders Dağılımı')"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /><span class="dg-bl"> Yazdır</span></button>
-            <button type="button" class="dg-btn" onclick="syncFromSupabase(true).then(renderDagilim)" title="Yenile">⟳<span class="dg-bl"> Yenile</span></button>
+        <div class="dg-head dg2">
+          <h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=8" alt="" width="30" height="30" />Ders Dağılımı</h3>
+          <div class="dg2-bar">
+            <div class="dg2-seg" role="tablist" aria-label="Dönem">${[["day","Gün"],["week","Hafta"],["month","Ay"],["all","Tümü"]].map(([v,l])=>`<button type="button" class="${dgState.period===v?"on":""}" onclick="dgState.period='${v}'; renderDagilim()">${l}</button>`).join("")}</div>
+            ${dgState.period==="day"?`<div class="dg2-date"><button type="button" title="Önceki gün" onclick="dgShiftDay(-1)">‹</button><label><span>${escapeHtml(dgDate()===todayStr(0)?"Bugün":formatTurkishLongDate(dgDate()).split(" ").slice(0,2).join(" "))}</span><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /></label><button type="button" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate()>=todayStr(0)?"disabled":""}>›</button></div>`:`<div class="dg2-date dg2-per"><label><span>${escapeHtml(DG_PERIOD_LABEL[dgState.period])}</span></label></div>`}
+            ${currentUser.superAdmin?`<label class="dg2-scope"><select aria-label="Öğrenciler" onchange="dgState.scope=this.value; dgState.tab=''; renderDagilim()">${scopeOpts.map(([v,l])=>`<option value="${v}" ${dgState.scope===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+            <div class="dg2-ic">
+              <button type="button" onclick="exportDagilimExcel()" title="Excel indir">⤓</button>
+              <button type="button" onclick="printSection('dg', 'Ders Dağılımı')" title="Yazdır">🖨</button>
+              <button type="button" onclick="syncFromSupabase(true).then(renderDagilim)" title="Yenile">⟳</button>
+            </div>
           </div>
         </div>
         <div class="dg-tabs" role="tablist">
