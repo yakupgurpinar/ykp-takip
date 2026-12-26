@@ -207,6 +207,20 @@
       cols.sort((a, b) => String(b.last).localeCompare(String(a.last)));
       return cols;
     }
+    const BC_IC = {
+      sil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4L10 18H6l-2-2 11.5-11.5z"/><path d="M9.5 10.5l4 4"/><path d="M13 19.5h7"/></svg>',
+      iptal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>',
+      ver: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M19 8v6M16 11h6"/></svg>'
+    };
+    function bcHeadHtml(c, ci, studs, bookTitle) {
+      const hws = c.hws || [], cls = hws.filter(h => !h.student_username), per = hws.filter(h => h.student_username);
+      const brs = [...new Set(cls.map(h => h.branch).filter(Boolean))];
+      const sekil = c.pending ? "Yeni sütun" : cls.length && per.length ? `Sınıf ödevi + ${per.length} kişiye özel` : cls.length ? `Sınıf ödevi${brs.length ? " • " + brs.join(", ") : ""}` : `Kişiye özel • ${per.length} öğrenci`;
+      const lacking = studs.filter(s => !bcHwFor(s, c)).length;
+      const bt = bookTitle(c.book_id), tt = kcClean(c.title);
+      return `<div class="bcK"><div class="bcK-ib"><button type="button" class="bcK-cl" onclick="bcColStatus(${ci}, '')" title="İşaretleri sil (Atandı'ya döner)" aria-label="İşaretleri sil">${BC_IC.sil}</button><button type="button" class="bcK-ca" onclick="bcCancelCol(${ci})" title="Ödevi iptal et (Geri al ile geri getirilebilir)" aria-label="Ödevi iptal et">${BC_IC.iptal}</button><button type="button" class="bcK-gv" onclick="bcGiveAll(${ci})" ${lacking ? "" : "disabled"} title="${lacking ? `Ödevi olmayan ${lacking} öğrenciye ver` : "Herkeste var"}" aria-label="Tümüne ver">${BC_IC.ver}</button></div>
+        <div class="bcK-r" title="${escapeHtml(bt + " • " + c.title + " • " + sekil)}"><span class="bcK-tp">${escapeHtml(tt)}</span><span class="bcK-dt">${c.due ? ddmm(c.due) : ""}</span></div><small class="bcK-bk">${escapeHtml(bt)}</small></div>`;
+    }
     function bcHwFor(stu, col) {
       const list = col.hws.filter(h => inAudience(stu, h));
       list.sort((a, b) => (b.student_username ? 1 : 0) - (a.student_username ? 1 : 0) || String(b.created_at || "").localeCompare(String(a.created_at || "")));
@@ -267,9 +281,7 @@
       if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev sütunu ekle</button>`); return; }
       const bookTitle = id => (state.books || []).find(b => b.id === id)?.title || "Kitap";
       const head = `<tr><th class="bc-stu bc-sorth" onclick="state.stuOrder = state.stuOrder === 'branch' ? 'name' : 'branch'; saveState(); renderKonuCheck()" title="Sıralamayı değiştir">Öğrenci / Şube <span class="bc-sortpill">${state.stuOrder === "branch" ? "Şube + ad" : "A→Z"} ⇅</span></th>${cols.map((c, ci) => `<th class="bc-col" data-ci="${ci}">
-          <div class="bc-ct" title="${escapeHtml(bookTitle(c.book_id) + " • " + c.title)}"><b>${escapeHtml(bookTitle(c.book_id))}</b> • ${escapeHtml(kcClean(c.title))}</div>
-          <small class="bc-due">${c.pending ? "yeni sütun" : (c.due ? "son gün " + ddmm(c.due) : "")}</small>
-          <div class="bc-cbtns"><button type="button" class="bc-give" onclick="bcGiveAll(${ci})" title="Ödevi olmayan tüm öğrencilere ver">Tümüne Ver</button><button type="button" class="bc-allok" onclick="bcColStatus(${ci}, 'complete')" title="Ödevi olan herkesi Yaptı yap">✓ Hepsi</button><button type="button" class="bc-clear" onclick="bcColStatus(${ci}, '')" title="Bu sütundaki işaretleri temizle (Atandı'ya döner)">Temizle</button><button type="button" class="bc-cancel" onclick="bcCancelCol(${ci})" title="Bu ödevi iptal et: öğrencilerin listesinden kaldırılır (Geri al ile geri getirilebilir)">✕ İptal</button></div>
+          ${bcHeadHtml(c, ci, studs, bookTitle)}
         </th>`).join("")}</tr>`;
       const body = studs.map((s, ri) => `<tr><td class="bc-stu"><b>${escapeHtml(s.name || s.username)}</b><span class="bc-br">${escapeHtml(s.branch || "")}</span></td>${grid[ri].map(({ h, st }, ci) => {
           const [l, cls] = BC_LBL[st]; const row = h ? hwStatusRow(h, s.username) : null;
