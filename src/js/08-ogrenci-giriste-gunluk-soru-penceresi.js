@@ -159,6 +159,12 @@
       }).filter(Boolean);
     }
 
+    function dgNameHtml(n) {
+      const p = String(n || "").trim().split(/\s+/).filter(Boolean);
+      if (p.length < 2) return `<span class="dg-nm"><b>${escapeHtml(p[0] || "")}</b></span>`;
+      const last = p.pop();
+      return `<span class="dg-nm" title="${escapeHtml(String(n))}"><b>${escapeHtml(p.join(" "))}</b><small>${escapeHtml(last)}</small></span>`;
+    }
     function dgInitials(n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "")[0] || "?").toLocaleUpperCase("tr-TR") + ((p.length > 1 ? p[p.length - 1][0] : "") || "").toLocaleUpperCase("tr-TR"); }
     function dgAvHue(n) { let h = 0; for (const ch of String(n || "")) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
     // ===== Ferah KPI kartları (tüm sayfalar) =====
@@ -237,7 +243,7 @@
             <div class="dg-scroll"><table class="dg-table">
               <thead><tr><th class="dg-sb">Sıra</th>${g.mixed ? '<th class="dg-kd">Kademe</th>' : ""}<th class="dg-name dg-sortable" onclick="dgState.sort=dgState.sort==='total'?'name':'total'; renderDagilim()" title="Sıralamayı değiştir">Öğrenci ${dgState.sort === "total" ? "↓ toplam" : "A→Z"}</th><th class="dg-sb">Şube</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th class="dg-tot-h">Toplam <span class="dg-tot-sum">(${g.rows.reduce((a, r) => a + r.total, 0).toLocaleString("tr-TR")})</span></th></tr></thead>
               <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
-                <td class="dg-muted dg-rank${r.total > 0 && r.rank <= 3 ? " dg-top dg-top" + r.rank : ""}">#${r.rank}</td>${g.mixed ? `<td class="dg-kd"><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td>` : ""}<td class="dg-name"><span class="dg-who"><span class="dg-av" style="--av:${dgAvHue(r.s.name)}">${escapeHtml(dgInitials(r.s.name))}${r.streak ? `<i class="dg-av-seri no-ico" title="${r.streak} gün kesintisiz seri">🔥${r.streak}</i>` : ""}</span><span>${escapeHtml(r.s.name)}</span></span></td><td class="dg-sb">${escapeHtml(r.s.branch || "")}</td>
+                <td class="dg-muted dg-rank${r.total > 0 && r.rank <= 3 ? " dg-top dg-top" + r.rank : ""}">#${r.rank}</td>${g.mixed ? `<td class="dg-kd"><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td>` : ""}<td class="dg-name"><span class="dg-who"><span class="dg-av" style="--av:${dgAvHue(r.s.name)}">${escapeHtml(dgInitials(r.s.name))}${r.streak ? `<i class="dg-av-seri no-ico" title="${r.streak} gün kesintisiz seri">🔥${r.streak}</i>` : ""}</span>${dgNameHtml(r.s.name)}</span></td><td class="dg-sb">${escapeHtml(r.s.branch || "")}</td>
                 ${g.subs.map((s, si) => { const v = r.c[s] || 0; return v ? `<td class="dg-num"><span class="dg-chip dg-c${si % 8}" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</span></td>` : `<td class="dg-zero">0</td>`; }).join("")}<td class="dg-tot"><b>${r.total} <small>Soru</small></b><i class="dg-bar"><i style="width:${(g.rows[0] && Math.max(...g.rows.map(x => x.total)) ? Math.round(r.total / Math.max(...g.rows.map(x => x.total)) * 100) : 0)}%"></i></i></td></tr>`; }).join("")}</tbody>
             </table></div>
           </div>`).join("") : emptyStateHtml("🔎", "Bu filtrede öğrenci yok", "Üstteki filtrelerden başka bir kademe ya da dönem seçin.")}`;
