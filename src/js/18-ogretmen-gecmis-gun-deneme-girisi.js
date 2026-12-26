@@ -499,7 +499,7 @@
 
       const track = inferStudentTrack(stu);
       const fieldType = inferStudentFieldType(stu);
-      document.getElementById("detailStudentTitle").textContent = `${stu.name} — Rehberlik & Performans Detayı`;
+      document.getElementById("detailStudentTitle").textContent = stu.name;
       document.getElementById("detailStudentMeta").textContent =
         `${track}${track === "YKS" ? "/" + fieldType : ""} • No: ${stu.studentNo || "-"} • Şube: ${stu.branch} • Mentör: ${stu.mentorUsername || "-"}`;
       try { document.getElementById("detailStudentMeta").insertAdjacentHTML("beforeend", presenceInlineHtml(stu)); } catch (_) {}
@@ -536,9 +536,23 @@
         const habitInfo = stu.habitContract
           ? `<div style="margin-top:4px;"><strong>Alışkanlık Sözü:</strong> ${escapeHtml(stu.habitContract)} (${(stu.habitDays || []).filter(Boolean).length}/7 gün)</div>`
           : "";
-        guideEl.innerHTML =
-          `<strong>Risk Skoru: ${risk.score}/100</strong> (${risk.reasons.length ? escapeHtml(risk.reasons.join(" • ")) : "Düzenli tempoda"}) • <strong>Seri:</strong> ${streak} gün • <strong>Son 7 Gün:</strong> ${risk.weekTotal} soru • <strong>Son Net:</strong> ${stat.lastNet !== null ? stat.lastNet.toFixed(2) : "-"}${targetInfo}${checkinInfo}${habitInfo}`;
+        guideEl.innerHTML = `<div class="sd-sum-h"><b>${risk.score >= 60 ? "⚠️ Dikkat edilecekler" : "✅ Genel durum"}</b>${targetInfo}</div>` +
+          (risk.reasons.length ? `<div class="sd-chips">${risk.reasons.map(r => `<span class="sd-chip">${escapeHtml(r)}</span>`).join("")}</div>` : `<div class="muted">Düzenli tempoda, uyarı yok.</div>`) +
+          checkinInfo + habitInfo;
       }
+
+      try {
+        const av = document.getElementById("sdAvatar"); if (av) av.textContent = String(stu.name || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toLocaleUpperCase("tr-TR");
+        const lvl = risk.score >= 60 ? "bad" : risk.score >= 30 ? "mid" : "ok";
+        const k = (v, l, c = "") => `<div class="sd-k ${c}"><b>${v}</b><small>${l}</small></div>`;
+        document.getElementById("sdKpis").innerHTML =
+          k(`${risk.score}<i>/100</i>`, "Risk", "r-" + lvl) + k(`🔥 ${streak}`, "Seri (gün)") + k(risk.weekTotal, "Son 7 gün soru") +
+          k(stat.lastNet !== null ? stat.lastNet.toFixed(1) : "–", "Son net") +
+          k(stu.habitContract ? `${(stu.habitDays || []).filter(Boolean).length}/7` : "–", "Alışkanlık");
+        const ns = document.getElementById("sdNoteState");
+        if (ns) ns.textContent = stu.specialNote ? (stu.noteReadAt ? `✓ Okundu ${stu.noteReadAt}` : "• Henüz okunmadı") : "";
+        sdTab(window._sdTab || "ozet", true);
+      } catch (e) { console.warn("sd", e); }
 
       const fbBox = document.getElementById("detailStudentFeedbackBox");
       if (fbBox) {
@@ -676,6 +690,12 @@
       }).join("");
     }
 
+    function sdTab(t, silent) {
+      window._sdTab = t;
+      document.querySelectorAll("#studentDetailModal .sd-tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll("#studentDetailModal .sd-pane").forEach(p => p.classList.toggle("hidden", p.dataset.p !== t));
+      if (t === "grafik" && !silent) { try { renderStudentDetailChart(); } catch (_) {} }
+    }
     function closeStudentDetailModal() {
       hideChartTooltip();
       detailTargetStudentId = null;
