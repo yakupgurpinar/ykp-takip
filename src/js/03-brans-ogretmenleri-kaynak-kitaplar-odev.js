@@ -293,6 +293,12 @@
     ];
     let hwDraft = { classes: new Set(), bookId: "", units: new Set(), track: "" };
     let hwCheckFilter = "all";
+    let hwOpenPop = "";
+    function hwPopToggle(d) {
+      if (d.open) { hwOpenPop = d.dataset.k; document.querySelectorAll("details.hwp[open]").forEach(o => { if (o !== d) o.open = false; }); }
+      else if (hwOpenPop === d.dataset.k) hwOpenPop = "";
+    }
+    document.addEventListener("click", e => { if (!e.target.closest || e.target.closest("details.hwp")) return; document.querySelectorAll("details.hwp[open]").forEach(o => { o.open = false; }); hwOpenPop = ""; });
 
     function renderTeacherHomework() {
       const card = document.getElementById("teacherHomeworkCard");
@@ -310,10 +316,13 @@
         const HW_MAIN = { kontrol: ["nv-yoklama", "Öğrenci × ödev tablosu"], give: ["nv-odev", "Sınıfa ya da öğrenciye"], books: ["nv-kutuphane", "Kaynak kitaplar"] };
         const okTabs = HW_TABS.filter(([k]) => (canGive ? (k !== "check" && k !== "track") : (k !== "give" && k !== "books" && k !== "pool" && k !== "test" && k !== "kontrol")) && (k !== "students" || (canGive && !currentUser.superAdmin)));
         const mains = okTabs.filter(([k]) => HW_MAIN[k]), rest = okTabs.filter(([k]) => !HW_MAIN[k]);
+        const tools = document.getElementById("hwTools");
+        if (tools) tools.innerHTML = rest.length ? `<span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}` : "";
         nav.innerHTML = (mains.length ? `<div class="hw-main">${mains.map(([k, label]) => `<button type="button" class="hw-main-btn ${k === tab ? "on" : ""}" onclick="switchHwSubTab('${k}')"><img src="img/${HW_MAIN[k][0]}.webp?v=8" alt="" /><span><b>${label}</b><small>${HW_MAIN[k][1]}</small></span></button>`).join("")}</div>` : "")
-          + (rest.length ? `<div class="hw-more"><span class="hw-more-l">Diğer araçlar:</span>${rest.map(([k, label]) => `<button type="button" class="chip-btn ${k === tab ? "hw-tab-on" : ""}" onclick="switchHwSubTab('${k}')">${label}</button>`).join("")}</div>` : "");
+          + "";
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
+      document.getElementById("hwLay")?.classList.toggle("hw-side-on", tab === "give" && canGive);
       renderHwHub(canGive);
       document.getElementById("hwTeacherInfo")?.classList.toggle("hidden", canGive);
       if (tab === "kontrol") renderKonuCheck();
@@ -707,52 +716,50 @@
       const studentsN = book?.student_username ? 1 : state.students.filter(s => hwDraft.classes.has(s.branch) && book && inferStudentTrack(s) === book.track).length;
       const nUnits = Math.max(1, hwDraft.units.size);
       const nHw = book?.student_username ? nUnits : nUnits * hwDraft.classes.size;
-      const quick = [["Yarın", 1], ["2 gün", 2], ["3 gün", 3], ["1 hafta", 7]];
+      const quick = [["Yarın", 1], ["2 gün", 2], ["1 hafta", 7]];
       const nextMon = (() => { const d = new Date(todayStr(0) + "T12:00:00"); const add = ((8 - d.getDay()) % 7) || 7; return todayStr(add); })();
 
+      const pop = (key, n, title, sumMain, sumSub, body, extra = "") => `<div class="hwp-col"><div class="hwp-t"><span class="hwp-n">${n}</span>${title}<i></i></div>
+        <details class="hwp" data-k="${key}" ${hwOpenPop === key ? "open" : ""} ontoggle="hwPopToggle(this)"><summary class="hwp-s"><span><b>${sumMain}</b>${sumSub ? `<small>${sumSub}</small>` : ""}</span><em>▾</em></summary><div class="hwp-b">${body}</div></details>${extra}</div>`;
+      const clsSum = hwDraft.classes.size ? [...hwDraft.classes].join(", ") : "Sınıf seçin";
+      const clsBody = `<div class="hwp-h">${mine.length ? "Kendi şubeleriniz önde" : "Sınıflar"}</div><div class="chip-row">${allBranches.map(br => `<button type="button" class="chip-btn ${hwDraft.classes.has(br) ? "hw-tab-on" : ""}" onclick="toggleHwClass('${escapeHtml(br)}')">${escapeHtml(br)} <small>${state.students.filter(s => s.branch === br).length}</small></button>`).join("")}</div>`;
+      const bookBody = cBooks.length ? `<div class="hwp-list">${cBooks.map(b => `<button type="button" class="hwp-opt ${b.id === hwDraft.bookId ? "on" : ""}" onclick="hwDraft.bookId='${escapeHtml(b.id)}'; hwDraft.units=new Set(); hwOpenPop='unit'; renderHomeworkForm();"><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.subject)}${b.branch || b.student_username ? " • " + escapeHtml(audienceLabel(b)) : ""}</small></button>`).join("")}</div>`
+        : `<div class="muted" style="font-size:.86rem;">Seçili sınıflara uygun kitap yok. ${hwDraft.classes.size > 1 ? "LGS ve YKS sınıflarını aynı anda seçmeyin. " : ""}<button type="button" class="link-btn" onclick="switchHwSubTab('books')">Kitap ekle</button></div>`;
+      const unitBody = book ? `<div class="hwp-add"><input id="hwNewUnit" placeholder="✏️ Listede olmayan konu yaz…" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="primary" onclick="addCustomUnitToBook()">＋ Ekle</button></div>${hwWeakSuggestHtml(book, units)}<div class="hwp-h">Birden fazla seçebilirsiniz • ✓ daha önce verilen • 🎯 sınıfın zayıf konusu</div><div class="chip-row">${units.map(u => { const n = hws.filter(x => x.unit === u.name).length; const on = hwDraft.units.has(u.name);
+            return `<button type="button" class="chip-btn ${on ? "hw-tab-on" : ""}" onclick="toggleHwUnit(this.dataset.u)" data-u="${escapeHtml(u.name)}">${weakSet.has(trLow(u.name)) ? "🎯 " : ""}${escapeHtml(u.name)}${n ? ` <small style="color:var(--success);">✓${n}</small>` : ""}</button>`; }).join("") || `<span class="muted" style="font-size:.84rem;">Bu kitapta ünite yok.</span>`}</div>` : "";
+
       wrap.innerHTML = `
-        <div class="hw-step"><div class="hw-step-n">1</div><div class="hw-step-body">
-          <div class="hw-step-t">Sınıf seç <small>${mine.length ? "(kendi şubeleriniz önde)" : ""}</small></div>
-          <div class="chip-row">${allBranches.map(br => `<button type="button" class="chip-btn ${hwDraft.classes.has(br) ? "hw-tab-on" : ""}" onclick="toggleHwClass('${escapeHtml(br)}')">${escapeHtml(br)} <small>${state.students.filter(s => s.branch === br).length}</small></button>`).join("")}</div>
-        </div></div>
-
-        <div class="hw-step"><div class="hw-step-n">2</div><div class="hw-step-body">
-          <div class="hw-step-t">Kitap seç</div>
-          ${cBooks.length ? `<div class="chip-row">${cBooks.map(b => `<button type="button" class="chip-btn ${b.id === hwDraft.bookId ? "hw-tab-on" : ""}" onclick="hwDraft.bookId='${escapeHtml(b.id)}'; hwDraft.units=new Set(); renderHomeworkForm();">${escapeHtml(b.subject)} • ${escapeHtml(b.title)}${b.branch || b.student_username ? ` <small>(${escapeHtml(audienceLabel(b))})</small>` : ""}</button>`).join("")}</div>`
-            : `<div style="color:var(--muted); font-size:0.86rem;">Seçili sınıflara uygun kitap yok. ${hwDraft.classes.size > 1 ? "LGS ve YKS sınıflarını aynı anda seçmeyin. " : ""}<button type="button" class="link-btn" onclick="switchHwSubTab('books')">Kitap ekle</button></div>`}
-        </div></div>
-
-        ${book ? `
-        <div class="hw-step"><div class="hw-step-n">3</div><div class="hw-step-body">
-          <div class="hw-step-t">Ünite / konu seç <small>(birden fazla seçebilirsiniz; ✓ daha önce verilen, 🎯 sınıfın zayıf konusu)</small></div>
-          ${hwWeakSuggestHtml(book, units)}
-          <div class="chip-row">${units.map(u => { const n = hws.filter(x => x.unit === u.name).length; const on = hwDraft.units.has(u.name);
-            return `<button type="button" class="chip-btn ${on ? "hw-tab-on" : ""}" onclick="toggleHwUnit(this.dataset.u)" data-u="${escapeHtml(u.name)}">${weakSet.has(trLow(u.name)) ? "🎯 " : ""}${escapeHtml(u.name)}${n ? ` <small style="color:var(--success);">✓${n}</small>` : ""}</button>`; }).join("") || `<span style="color:var(--muted); font-size:0.84rem;">Bu kitapta ünite yok.</span>`}</div>
-          <div style="display:flex; gap:6px; margin-top:6px; max-width:480px;"><input id="hwNewUnit" placeholder="Listede yok mu? Yeni ünite/konu" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomUnitToBook();}" /><button type="button" class="chip-btn" onclick="addCustomUnitToBook()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ekle</button></div>
-        </div></div>
-
-        <div class="hw-step"><div class="hw-step-n">4</div><div class="hw-step-body">
-          <div class="hw-step-t">Son gün &amp; ayrıntı</div>
-          <div class="chip-row">${quick.map(([l, d]) => `<button type="button" class="chip-btn ${vals.due === todayStr(d) ? "hw-tab-on" : ""}" onclick="document.getElementById('hwDue').value='${todayStr(d)}'; renderHomeworkForm();">${l}</button>`).join("")}<button type="button" class="chip-btn ${vals.due === nextMon ? "hw-tab-on" : ""}" onclick="document.getElementById('hwDue').value='${nextMon}'; renderHomeworkForm();">Pazartesi</button><input id="hwDue" type="date" value="${escapeHtml(vals.due)}" onchange="renderHomeworkForm()" style="max-width:170px;" /></div>
-          ${hwLoadStripHtml(vals.due)}
-          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); align-items:end; margin-top:6px;">
-            <div><label for="hwFrom">${escapeHtml(book.unit_label)} başlangıç <small style="color:var(--muted);">(isteğe bağlı)</small></label><input id="hwFrom" type="number" min="1" inputmode="numeric" value="${escapeHtml(vals.from)}" /></div>
-            <div><label for="hwTo">Bitiş</label><input id="hwTo" type="number" min="1" inputmode="numeric" value="${escapeHtml(vals.to)}" /></div>
-            <div style="grid-column: span 2;"><label for="hwNote">Not <small style="color:var(--muted);">(isteğe bağlı)</small></label><input id="hwNote" maxlength="300" value="${escapeHtml(vals.note)}" placeholder="Örn: Yanlışları deftere çöz" /></div>
+        <div class="hwf">
+          <div class="hwp-row">
+            ${pop("cls", 1, "Sınıf Seç", hwDraft.classes.size ? `${hwDraft.classes.size} sınıf • ${studentsN} öğrenci` : "Sınıf seçin", hwDraft.classes.size ? clsSum : "", clsBody)}
+            ${pop("book", 2, "Kitap Seç", book ? escapeHtml(book.title) : "Kitap seçin", book ? escapeHtml(book.subject + (book.branch || book.student_username ? " • " + audienceLabel(book) : "")) : "", bookBody)}
+            ${book ? pop("unit", 3, "Ünite / Konu Seç", hwDraft.units.size ? `${hwDraft.units.size} konu seçildi` : "Ünite / konu seçin", hwDraft.units.size ? escapeHtml([...hwDraft.units].join(", ")) : "", unitBody) : `<div class="hwp-col"><div class="hwp-t"><span class="hwp-n">3</span>Ünite / Konu Seç<i></i></div><div class="hwp-s off"><span><b>Önce kitap seçin</b></span></div></div>`}
+            <div class="hwp-col"><div class="hwp-t"><span class="hwp-n">4</span>Son Gün</div>
+              <label class="hwp-s hwp-date"><span>📅</span><input id="hwDue" type="date" value="${escapeHtml(vals.due)}" onchange="renderHomeworkForm()" /></label></div>
           </div>
-          <details style="margin-top:6px;" ${vals.kc || vals.key ? "open" : ""}><summary style="cursor:pointer; font-size:0.84rem;">🔑 Cevap anahtarı (isteğe bağlı — öğrenci şıkları işaretler, otomatik puanlanır)</summary>
-            <div class="grid" style="grid-template-columns: 120px 1fr; align-items:end; margin-top:6px;">
-              <div><label for="hwKeyCount">Soru sayısı</label><input id="hwKeyCount" type="number" min="1" max="200" value="${escapeHtml(vals.kc)}" /></div>
-              <div><label for="hwKey">Anahtar</label><input id="hwKey" value="${escapeHtml(vals.key)}" placeholder="ABCDA BBCDA ..." style="font-family:ui-monospace, Menlo, monospace;" /></div>
+          ${book ? `
+          <div class="hwf-card">${hwLoadStripHtml(vals.due)}</div>
+          <div class="hwf-card">
+            <div class="hwf-ct">Ödev detayları &amp; not</div>
+            <div class="hwf-grid">
+              <div><label for="hwFrom">${escapeHtml(book.unit_label)} başlangıç <small class="muted">(isteğe bağlı)</small></label><input id="hwFrom" type="number" min="1" inputmode="numeric" placeholder="⏱ Başlangıç" value="${escapeHtml(vals.from)}" /></div>
+              <div><label for="hwTo">Bitiş</label><input id="hwTo" type="number" min="1" inputmode="numeric" placeholder="⏱ Bitiş" value="${escapeHtml(vals.to)}" /></div>
+              <div class="hwf-note"><label for="hwNote">Not <small class="muted">(isteğe bağlı)</small></label><input id="hwNote" maxlength="300" value="${escapeHtml(vals.note)}" placeholder="Örn: Yanlışları deftere çöz ✍️" /></div>
             </div>
-          </details>
-        </div></div>
+            <details class="hwf-key" ${vals.kc || vals.key ? "open" : ""}><summary><span class="hwf-sw"></span>Cevap anahtarı <small class="muted">(isteğe bağlı — öğrenci şıkları işaretler, otomatik puanlanır)</small></summary>
+              <div class="grid" style="grid-template-columns: 120px 1fr; align-items:end; margin-top:8px;">
+                <div><label for="hwKeyCount">Soru sayısı</label><input id="hwKeyCount" type="number" min="1" max="200" value="${escapeHtml(vals.kc)}" /></div>
+                <div><label for="hwKey">Anahtar</label><input id="hwKey" value="${escapeHtml(vals.key)}" placeholder="ABCDA BBCDA ..." style="font-family:ui-monospace, Menlo, monospace;" /></div>
+              </div>
+            </details>
+          </div>
 
-        <div class="hw-summary">
-          <div><strong>${nHw} ödev</strong> • ${book.student_username ? escapeHtml(audienceLabel(book)) : `${hwDraft.classes.size} sınıf, ${studentsN} öğrenci`} • ${escapeHtml(book.title)} • ${hwDraft.units.size ? escapeHtml([...hwDraft.units].join(", ")) : "ünite seçilmedi"} • son gün ${escapeHtml(vals.due ? formatTurkishLongDate(vals.due) : "—")}</div>
-          <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödevi Ver</button>
-        </div>
-        ${book.student_username ? "" : hwTemplatePanelHtml()}` : ""}`;
+          <div class="hw-summary">
+            <div>📅 <strong>${nHw} ödev</strong> • ${book.student_username ? escapeHtml(audienceLabel(book)) : `${hwDraft.classes.size} sınıf, ${studentsN} öğrenci`} • ${escapeHtml(book.title)} • ${hwDraft.units.size ? escapeHtml([...hwDraft.units].join(", ")) : "ünite seçilmedi"} • son gün ${escapeHtml(vals.due ? formatTurkishLongDate(vals.due) : "—")}</div>
+            <button type="button" class="primary" onclick="createBookHomework()" ${(!book.student_username && !hwDraft.classes.size) ? "disabled" : ""}><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Ödevi Ver</button>
+          </div>
+          ${book.student_username ? "" : hwTemplatePanelHtml()}` : ""}
+        </div>`;
       wrap.insertAdjacentHTML("beforeend", hwTemplateListHtml());
     }
 
