@@ -563,7 +563,7 @@
       ev?.stopPropagation();
       if (document.getElementById("profileMenu")) return closeProfileMenu();
       const isT = currentUser?.role === "teacher", isS = currentUser?.role === "student";
-      const dark = state.theme === "dark";
+      const dark = document.body.classList.contains("dark-theme");
       const linked = authState.active && typeof myTelegramLinks === "function" && myTelegramLinks(headerTgRole()).length > 0;
       const canInstall = !document.getElementById("installAppBtn")?.classList.contains("hidden");
       const who = currentUser.role === "parent" ? `Veli • ${escapeHtml(getLinkedStudentForParent()?.name || "")}` : escapeHtml(currentUser.name || "");

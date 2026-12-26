@@ -411,10 +411,13 @@
     }
     function applyRoleSkin() {
       try { renderSidebarBrand(); } catch (_) {}
-      const k = currentSkinKey();
+      let k = currentSkinKey();
+      const dark = state.theme === "dark" || (k === "admin" && !(state.themeSet && state.theme === "light"));
+      if (k === "admin" && !dark) k = "";   // yönetici teması koyu; açık temada varsayılan açık görünüm
       if (k) { document.body.setAttribute("data-skin", k); loadSkinFont(SKINS[k].font); }
       else document.body.removeAttribute("data-skin");
-      document.body.classList.toggle("dark-theme", k === "admin" || state.theme === "dark");
+      document.body.classList.toggle("dark-theme", dark);
+      const tb = document.getElementById("themeToggleBtn"); if (tb) tb.textContent = dark ? "☀️ Açık Tema" : "🌙 Koyu Tema";
       // tema rengi (stil yeniden hesaplatmadan): temanın ilk rengi
       const HDR = { ogrenci: "#FF8A5B", veli: "#1E3A8A", admin: "#0F1218", mat: "#14213D", fen: "#0E3B37", tr: "#7A2E1F", sos: "#3B2F1E", ing: "#312E81", reh: "#5B4B8A", baykus: "#16263F" };
       const tc = k ? (HDR[k] || SKINS[k].sw[0]) : (document.body.classList.contains("dark-theme") ? "#0b1220" : "#1e3a8a");

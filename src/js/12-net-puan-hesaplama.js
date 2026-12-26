@@ -492,9 +492,11 @@
     }
 
     function toggleThemeMode() {
-      state.theme = state.theme === "dark" ? "light" : "dark";
+      state.theme = document.body.classList.contains("dark-theme") ? "light" : "dark"; state.themeSet = true;
       applyThemeMode(state.theme);
+      try { if (currentUser && typeof applyRoleSkin === "function") applyRoleSkin(); } catch (_) {}
       saveState();
+      try { if (typeof renderDashboard === "function" && currentUser) { /* grafik renkleri için */ } } catch (_) {}
     }
 
     function saveState() {
