@@ -74,7 +74,7 @@
     // =========================================================
     // 📊 KADEMEYE GÖRE DERS DAĞILIMI (öğretmen/admin ana sayfa)
     // =========================================================
-    const dgState = { scope: "ALL", period: "week", tab: "", date: "", sort: "name" };
+    const dgState = { scope: "ALL", period: "day", tab: "", date: "", sort: "name" };
     function dgDate() { return dgState.date || todayStr(0); }
     function dgShiftDay(n) { const d = new Date(dgDate() + "T12:00:00"); d.setDate(d.getDate() + n); const v = d.toISOString().slice(0, 10); if (v > todayStr(0)) return; dgState.date = v; renderDagilim(); }
     const DG_FIELD_SUBJ = {
