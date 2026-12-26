@@ -575,3 +575,4 @@
     .hdr-theme .ht-sun, body.dark-theme .hdr-theme .ht-moon { display: none; }
     body.dark-theme .hdr-theme .ht-sun { display: inline; }
     body:not(.logged-in) .hdr-theme { display: none; }
+    .hero-mascot-veli { border-radius: 22%; box-shadow: 0 10px 26px rgba(15,23,42,.28); }
