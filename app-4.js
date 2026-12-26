@@ -363,32 +363,16 @@ function emptyStateHtml(icon,title,text="",actionHtml=""){return`<div class="emp
               </tbody>
             </table>
           </div>
-        `;return}if(activeTab===2){const allSubKeys=Array.from(new Set([...LGS_EXAM_SUBJECTS.map(x=>x.key),...TYT_EXAM_SUBJECTS.map(x=>x.key),...AYT_EXAM_SUBJECTS.map(x=>x.key)]));box.innerHTML=`
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kademe</th>
-                  <th>Öğrenci</th>
-                  <th>Şube</th>
-                  ${allSubKeys.map(k=>`<th>${escapeHtml(SUBJECT_SHORT[k]||k)} Ort. Net</th>`).join("")}
-                  <th>Son ${n} Ort. Net</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${stats.map(st=>`
-                  <tr class="${isTeacher?"clickable-row":""}" ${isTeacher?`onclick="openStudentDetailModal('${escapeHtml(st.studentId)}')"`:""}>
-                    <td><span class="pill ${isYksFam(st.track)?"pill-purple":"pill-blue"}">${escapeHtml(st.track)}</span></td>
-                    <td><strong>${escapeHtml(st.name)}</strong></td>
-                    <td>${escapeHtml(st.branch)}</td>
-                    ${allSubKeys.map(k=>{const v=st.subAvgs?.[k];return`<td>${typeof v=="number"?v.toFixed(2):"-"}</td>`}).join("")}
-                    <td><strong>${st.avgNet!==null?st.avgNet.toFixed(2):"-"}</strong></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;return}const ids=new Set(studentsList.map(s=>s.id)),unames=new Set(studentsList.map(s=>s.username)),allExams=state.exams.filter(e=>ids.has(e.studentId)||unames.has(e.username)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!allExams.length){box.innerHTML=emptyStateHtml("📝","Henüz deneme kaydı yok",isTeacher?"Soru & Deneme Girişi sekmesinden ilk denemeyi ekleyebilirsiniz.":"Öğretmenin deneme sonucunu girdiğinde burada görünecek.",isTeacher?`<button type="button" class="link-btn" onclick="switchSectionTab('entry')">+ Deneme ekle</button>`:"");return}box.innerHTML=`
+        `;return}if(activeTab===2){const keysOf=k=>{if(/^g[567]$/.test(k)||k==="orta")return ORTA_EXAM_SUBJECTS.map(x=>x.key);if(k==="g8")return LGS_EXAM_SUBJECTS.map(x=>x.key);const tyt=TYT_EXAM_SUBJECTS.map(x=>x.key),fld=k==="say"?"SAY":k==="ea"?"EA":k==="soz"?"SOZ":"";return[...tyt,...AYT_EXAM_SUBJECTS.filter(x=>!fld||x.fields.includes(fld)).map(x=>x.key)]},thName=key=>{const m=String(key).match(/^(TYT|AYT)\s+(.+)$/);return m?`<span class="ex-th"><b>${m[1]}</b><small>${escapeHtml(m[2])}</small></span>`:`<span class="ex-th"><b>${escapeHtml(key)}</b></span>`},fmt=v=>typeof v=="number"?v.toFixed(2):"–",groups=DG_GROUPS.map(g=>{const rows=stats.filter(st=>{const s=state.students.find(x=>x.id===st.studentId);return s&&dgGroupOf(s)===g.k});if(!rows.length)return null;const keys=keysOf(g.k);return{g,rows,keys}}).filter(Boolean);box.innerHTML=groups.length?groups.map(({g,rows,keys})=>{const withEx=rows.filter(r=>r.avgNet!==null),avg=withEx.length?(withEx.reduce((a,r)=>a+r.avgNet,0)/withEx.length).toFixed(1):"–";return`<div class="ex-card">
+            <div class="dg-card-title dg-ct2"><span class="dg-ct-n">${escapeHtml(g.title)}</span><span class="dg-ct-sub">${escapeHtml(g.sub||"")}</span><span class="dg-ct-st"><span>👥 <b>${rows.length}</b> öğrenci</span><span>📝 <b>${withEx.length}</b> deneme giren</span><span>⌀ <b>${avg}</b> net</span></span></div>
+            <div class="table-wrap ex-wrap"><table class="ex-table">
+              <thead><tr><th>Öğrenci</th><th>Şube</th>${keys.map(k=>`<th>${thName(k)}</th>`).join("")}<th class="ex-tot"><span class="ex-th"><b>Genel</b><small>son ${n} deneme</small></span></th></tr></thead>
+              <tbody>${rows.map(st=>`<tr class="${isTeacher?"clickable-row":""}" ${isTeacher?`onclick="openStudentDetailModal('${escapeHtml(st.studentId)}')"`:""}>
+                <td class="ex-name"><strong>${escapeHtml(st.name)}</strong></td><td>${escapeHtml(st.branch)}</td>
+                ${keys.map(k=>`<td>${fmt(st.subAvgs?.[k])}</td>`).join("")}
+                <td class="ex-tot"><strong>${fmt(st.avgNet)}</strong></td></tr>`).join("")}</tbody>
+            </table></div>
+          </div>`}).join(""):emptyStateHtml("📝","Deneme sonucu yok","Öğrenciler deneme girdikçe burada sınıf sınıf görünür.");return}const ids=new Set(studentsList.map(s=>s.id)),unames=new Set(studentsList.map(s=>s.username)),allExams=state.exams.filter(e=>ids.has(e.studentId)||unames.has(e.username)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!allExams.length){box.innerHTML=emptyStateHtml("📝","Henüz deneme kaydı yok",isTeacher?"Soru & Deneme Girişi sekmesinden ilk denemeyi ekleyebilirsiniz.":"Öğretmenin deneme sonucunu girdiğinde burada görünecek.",isTeacher?`<button type="button" class="link-btn" onclick="switchSectionTab('entry')">+ Deneme ekle</button>`:"");return}box.innerHTML=`
         <div class="table-wrap">
           <table>
             <thead>
