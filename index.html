@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=117" />
+  <link rel="stylesheet" href="app.css?v=118" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -1124,25 +1124,32 @@
 
       <!-- ===== ÖĞRETMEN › SORU & DENEME GİRİŞİ ===== -->
       <div id="teacherHomeworkCard" class="card hidden">
-        <div class="section-head">
+        <div class="section-head hw-head">
           <div>
             <h3 class="h-with-ico"><img class="h-ico" src="img/nv-odev.webp?v=8" alt="" width="30" height="30" />Ödev Merkezi</h3>
             <small class="section-desc">Tek yerden ödev ver, kontrol et ve kitaplarını yönet</small>
           </div>
+          <div id="hwTools" class="hw-tools"></div>
         </div>
         <div id="hwTeacherInfo" class="info-box" style="margin-top:0;"></div>
-        <div id="hwHub" class="hw-hub"></div>
-        <div id="hwKonuLink" class="hint-link hidden" style="display:none">✅ Ödev kontrolü (✓ / Eks / Yok) artık <button type="button" class="link-btn" onclick="switchSectionTab('konu')">Konu Kontrolü</button> sekmesinde.</div>
-        <div id="hwSubNav" class="chip-row hw-subnav"></div>
-        <div id="hwPane_kontrol" class="hidden"><div id="konuCheckWrap"></div></div>
-        <div id="hwPane_check"><div id="hwCheckWrap"></div></div>
-        <div id="hwPane_give" class="hidden"><div id="hwFormWrap"></div></div>
-        <div id="hwPane_track" class="hidden"><div id="hwTrackWrap"></div></div>
-        <div id="hwPane_books" class="hidden"><div id="bookFormWrap"></div><div id="bookListWrap" style="margin-top:10px;"></div></div>
-        <div id="hwPane_students" class="hidden"><div id="branchStudentsWrap"></div></div>
-        <div id="hwPane_curr" class="hidden"><div id="hwCurrWrap"></div></div>
-        <div id="hwPane_pool" class="hidden"><div id="hwPoolWrap"></div></div>
-        <div id="hwPane_test" class="hidden"><div id="teacherAssignBox"></div></div>
+        <div id="hwLay" class="hw-lay">
+          <div class="hw-lay-side">
+            <div id="hwHub" class="hw-hub"></div>
+            <div id="hwSubNav" class="chip-row hw-subnav"></div>
+          </div>
+          <div class="hw-lay-main">
+            <div id="hwKonuLink" class="hint-link hidden" style="display:none">✅ Ödev kontrolü (✓ / Eks / Yok) artık <button type="button" class="link-btn" onclick="switchSectionTab('konu')">Konu Kontrolü</button> sekmesinde.</div>
+            <div id="hwPane_kontrol" class="hidden"><div id="konuCheckWrap"></div></div>
+            <div id="hwPane_check"><div id="hwCheckWrap"></div></div>
+            <div id="hwPane_give" class="hidden"><div id="hwFormWrap"></div></div>
+            <div id="hwPane_track" class="hidden"><div id="hwTrackWrap"></div></div>
+            <div id="hwPane_books" class="hidden"><div id="bookFormWrap"></div><div id="bookListWrap" style="margin-top:10px;"></div></div>
+            <div id="hwPane_students" class="hidden"><div id="branchStudentsWrap"></div></div>
+            <div id="hwPane_curr" class="hidden"><div id="hwCurrWrap"></div></div>
+            <div id="hwPane_pool" class="hidden"><div id="hwPoolWrap"></div></div>
+            <div id="hwPane_test" class="hidden"><div id="teacherAssignBox"></div></div>
+          </div>
+        </div>
       </div>
 
       <div id="teacherEntryCard" class="card hidden">
@@ -1783,9 +1790,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=117"></script>
-  <script defer src="app-2.js?v=117"></script>
-  <script defer src="app-3.js?v=117"></script>
-  <script defer src="app-4.js?v=117"></script>
+  <script defer src="app-1.js?v=118"></script>
+  <script defer src="app-2.js?v=118"></script>
+  <script defer src="app-3.js?v=118"></script>
+  <script defer src="app-4.js?v=118"></script>
 </body>
 </html>
