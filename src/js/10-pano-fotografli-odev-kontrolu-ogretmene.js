@@ -371,7 +371,7 @@
     // =========================================================
     // v87 • HATA KAYDI • AKTİF ÖZELLİKLER • DÖNEM SONU RAPORU • HIZLI ARAMA (tüm roller)
     // =========================================================
-    const APP_BUILD = { version: 121, date: "2026-12-25", minified: true };
+    const APP_BUILD = { version: 122, date: "2026-12-25", minified: true };
     // Görünen sürüm adı: v2.NN (iç numara 108 → v2.08); önbellek adresleri iç numarayı kullanır
     APP_BUILD.label = "2." + String(APP_BUILD.version - 100).padStart(2, "0");
     const errLog = { sent: 0, seen: new Set(), local: [] };
