@@ -1169,7 +1169,10 @@
             <div id="hwPane_check"><div id="hwCheckWrap"></div></div>
             <div id="hwPane_give" class="hidden"><div id="hwFormWrap"></div></div>
             <div id="hwPane_track" class="hidden"><div id="hwTrackWrap"></div></div>
-            <div id="hwPane_books" class="hidden"><div id="bookFormWrap"></div><div id="bookListWrap" style="margin-top:10px;"></div></div>
+            <div id="hwPane_books" class="hidden">
+              <div class="hwf hwf-books"><div class="hwf-ct hwf-ct-row"><span>📚 Kitaplarım</span><button type="button" class="primary hwb-addbtn" onclick="hwBookAddToggle()">＋ Yeni kitap</button></div><div id="bookListWrap"></div></div>
+              <details id="hwBookAdd" class="hwf hwf-add"><summary class="hwf-ct">➕ Yeni kitap ekle <small class="muted">kitap bilgisi → kademe/ders → kime</small></summary><div id="bookFormWrap"></div></details>
+            </div>
             <div id="hwPane_students" class="hidden"><div id="branchStudentsWrap"></div></div>
             <div id="hwPane_curr" class="hidden"><div id="hwCurrWrap"></div></div>
             <div id="hwPane_pool" class="hidden"><div id="hwPoolWrap"></div></div>
