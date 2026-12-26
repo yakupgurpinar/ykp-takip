@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <link rel="stylesheet" href="app.css?v=116" />
+  <link rel="stylesheet" href="app.css?v=117" />
 </head>
 <body>
   <!-- ================= LOGO (Fen • Matematik • Bilgisayar Mühendisliği) ================= -->
@@ -171,41 +171,74 @@
 
   <!-- ================= PENCERE: Öğrenci detayı (öğretmen) ================= -->
   <div id="studentDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailStudentTitle">
-    <div class="modal-card">
-      <div class="section-head" style="margin-bottom:0;">
-        <div>
+    <div class="modal-card sd2">
+      <div class="sd-head">
+        <div class="sd-av" id="sdAvatar">?</div>
+        <div class="sd-id">
           <h3 id="detailStudentTitle">Öğrenci Detayı</h3>
           <small id="detailStudentMeta" class="section-desc"></small>
         </div>
-        <div class="row-actions" style="margin:0;">
-          <button type="button" id="sieOpenBtn" class="hidden" onclick="openStudentInfoEditor(detailTargetStudentId)"><img class="si" src="img/si-duzenle.webp?v=8" alt="" /> Bilgileri düzenle</button>
-          <button type="button" id="srReportBtn" class="primary hidden" onclick="openStudentWeeklyReport(detailTargetStudentId)">📄 Öğrenci Raporu</button>
-          <button type="button" class="primary" onclick="openMonthlyReport(detailTargetStudentId)">📄 Aylık Karne</button>
-          <button type="button" class="primary" onclick="openParentMeetingReport(detailTargetStudentId)"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /> Veli Görüşme Raporu</button>
-          <button type="button" class="primary" onclick="openTermReport(detailTargetStudentId)"><img class="si" src="img/si-mezun.webp?v=8" alt="" /> Dönem Sonu Raporu</button>
-          <button type="button" onclick="closeStudentDetailModal()" aria-label="Pencereyi kapat">✕ Kapat</button>
+        <div class="sd-acts">
+          <button type="button" id="sieOpenBtn" class="hidden sd-ib" onclick="openStudentInfoEditor(detailTargetStudentId)" title="Bilgileri düzenle"><img class="si" src="img/si-duzenle.webp?v=8" alt="" /><span>Düzenle</span></button>
+          <details class="sd-rep">
+            <summary class="sd-ib primary" title="Raporlar"><img class="si" src="img/si-yazdir.webp?v=8" alt="" /><span>Raporlar ▾</span></summary>
+            <div class="sd-menu" onclick="this.parentElement.open=false">
+              <button type="button" id="srReportBtn" class="hidden" onclick="openStudentWeeklyReport(detailTargetStudentId)">📄 Öğrenci Raporu</button>
+              <button type="button" onclick="openMonthlyReport(detailTargetStudentId)">📄 Aylık Karne</button>
+              <button type="button" onclick="openParentMeetingReport(detailTargetStudentId)">🖨️ Veli Görüşme Raporu</button>
+              <button type="button" onclick="openTermReport(detailTargetStudentId)">🎓 Dönem Sonu Raporu</button>
+            </div>
+          </details>
+          <button type="button" class="sd-x" onclick="closeStudentDetailModal()" aria-label="Pencereyi kapat" title="Kapat">✕</button>
         </div>
       </div>
 
-      <div id="detailGuidanceSummary" class="info-box" style="margin-top:12px; margin-bottom:0;"></div>
-      <div id="detailStudentFeedbackBox" class="alert-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
-      <div id="detailParentNoteBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0; border-left:4px solid var(--success);"></div>
-      <div id="detailTopicWeaknessBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
-      <div id="detailMistakePhotosBox" class="info-box hidden" style="margin-top:10px; margin-bottom:0;"></div>
-      <div id="detailReflectionBox" class="info-box" style="margin-top:10px; margin-bottom:0;"></div>
-      <div id="detailIndivBox"></div>
-      <div id="detailPeerBox"></div>
-      <div id="detailHomeworkBox"></div>
-      <div id="detailGoalBox"></div>
-      <div id="detailTargetBox" class="tg-box"></div>
-      <div id="detailScoreSim" style="margin-top:10px;"></div>
-      <details class="panel" style="margin-top:10px;" open>
-        <summary><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Haftalık Çalışma Planı</summary>
-        <div class="panel-body"><div id="detailWeeklyPlanBox"></div></div>
-      </details>
+      <div class="sd-note">
+        <div class="sd-note-h"><b>📝 Öğrenciye not</b><small>öğrenci panelinde görür</small><span id="sdNoteState" class="sd-note-st"></span></div>
+        <div class="sd-note-row">
+          <textarea id="teacherSpecialNoteInput" rows="2" placeholder="Öğrencinize kısa bir motivasyon ya da çalışma notu yazın…"></textarea>
+          <div class="sd-note-btns">
+            <button type="button" class="primary" onclick="saveStudentSpecialNote()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
+            <button type="button" class="link-btn" onclick="clearStudentSpecialNote()">Temizle</button>
+          </div>
+        </div>
+      </div>
 
-      <div class="modal-section">
-        <h4 class="step-title"><span class="step-num">1</span> Öğretmen Notu &amp; Haftalık Koçluk Adımı</h4>
+      <div id="sdKpis" class="sd-kpis"></div>
+
+      <div class="sd-tabs" role="tablist">
+        <button type="button" class="sd-tab on" data-t="ozet" onclick="sdTab('ozet')">Özet</button>
+        <button type="button" class="sd-tab" data-t="analiz" onclick="sdTab('analiz')">Analiz</button>
+        <button type="button" class="sd-tab" data-t="odev" onclick="sdTab('odev')">Ödev &amp; Plan</button>
+        <button type="button" class="sd-tab" data-t="kocluk" onclick="sdTab('kocluk')">Koçluk</button>
+        <button type="button" class="sd-tab" data-t="grafik" onclick="sdTab('grafik')">Grafik</button>
+      </div>
+
+      <div class="sd-pane" data-p="ozet">
+        <div id="detailGuidanceSummary" class="info-box sd-box"></div>
+        <div id="detailStudentFeedbackBox" class="alert-box hidden sd-box"></div>
+        <div id="detailParentNoteBox" class="info-box hidden sd-box" style="border-left:4px solid var(--success);"></div>
+        <div id="detailPeerBox"></div>
+        <div id="detailGoalBox"></div>
+      </div>
+      <div class="sd-pane hidden" data-p="analiz">
+        <div id="detailTopicWeaknessBox" class="info-box sd-box"></div>
+        <div id="detailMistakePhotosBox" class="info-box hidden sd-box"></div>
+        <div id="detailReflectionBox" class="info-box sd-box"></div>
+        <div id="detailTargetBox" class="tg-box"></div>
+        <div id="detailScoreSim" style="margin-top:10px;"></div>
+      </div>
+      <div class="sd-pane hidden" data-p="odev">
+        <div id="detailIndivBox"></div>
+        <div id="detailHomeworkBox"></div>
+        <details class="panel" style="margin-top:10px;" open>
+          <summary><img class="si" src="img/si-takvim.webp?v=8" alt="" /> Haftalık Çalışma Planı</summary>
+          <div class="panel-body"><div id="detailWeeklyPlanBox"></div></div>
+        </details>
+      </div>
+      <div class="sd-pane hidden" data-p="kocluk">
+        <div class="modal-section">
+          <h4 class="step-title">Haftalık Koçluk Adımı</h4>
         <label style="margin-bottom:4px;">Hazır Koçluk Şablonları (tek tıkla doldurur)</label>
         <div class="row-actions" style="margin-top:4px; margin-bottom:10px;">
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('paragraf')">📖 Paragraf Hızlanma Planı</button>
@@ -213,10 +246,6 @@
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('ritim')"><img class="si" src="img/si-bekliyor.webp?v=8" alt="" /> Düzenli Günlük Ritim</button>
           <button type="button" class="chip-btn" onclick="applyCoachingTemplate('deneme')">🎯 Deneme Süre &amp; Turlama</button>
         </div>
-
-        <label for="teacherSpecialNoteInput">Öğretmen Notu <small class="muted">(öğrenci görür)</small></label>
-        <textarea id="teacherSpecialNoteInput" placeholder="Öğrencinize özel çalışma veya motivasyon notu yazın..."></textarea>
-
         <div class="grid" style="margin-top:10px;">
           <div>
             <label for="teacherActionTaskInput">Haftalık Koçluk Adımı <small class="muted">(öğrenci görür)</small></label>
@@ -227,17 +256,14 @@
             <input id="teacherActionDueInput" type="date" />
           </div>
         </div>
-
-        <div class="row-actions">
-          <button type="button" class="primary" onclick="saveStudentSpecialNote()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
-          <button type="button" onclick="copyParentInfoMessage()"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Veliye Özet Kopyala</button>
-          <button type="button" class="link-btn" onclick="copyWhatsappParentMessage()"><img class="si" src="img/si-mesaj.webp?v=8" alt="" /> WhatsApp Veli Mesajı</button>
-          <button type="button" onclick="clearStudentSpecialNote()">Temizle</button>
+          <div class="row-actions">
+            <button type="button" class="primary" onclick="saveStudentSpecialNote()"><img class="si" src="img/si-kaydet.webp?v=8" alt="" /> Kaydet</button>
+            <button type="button" onclick="copyParentInfoMessage()"><img class="si" src="img/si-kopyala.webp?v=8" alt="" /> Veliye Özet Kopyala</button>
+            <button type="button" class="link-btn" onclick="copyWhatsappParentMessage()"><img class="si" src="img/si-mesaj.webp?v=8" alt="" /> WhatsApp Veli Mesajı</button>
+          </div>
         </div>
-      </div>
-
-      <div class="modal-section">
-        <h4 class="step-title"><span class="step-num">2</span> Görüşme Notları <small class="muted" style="font-weight:500;">(Müdahale etkisi: son 7 gün soru ortalaması)</small></h4>
+        <div class="modal-section">
+          <h4 class="step-title">Görüşme Notları <small class="muted" style="font-weight:500;">(Müdahale etkisi: son 7 gün soru ortalaması)</small></h4>
         <div class="grid">
           <div>
             <label for="meetingActionLogInput">Görüşme Notu</label>
@@ -252,10 +278,11 @@
           </div>
         </div>
         <div id="detailCoachingMeetingsList" style="margin-top:10px;"></div>
+        </div>
       </div>
-
-      <div class="modal-section">
-        <h4 class="step-title"><span class="step-num">3</span> Günlük Soru Grafiği</h4>
+      <div class="sd-pane hidden" data-p="grafik">
+        <div class="modal-section">
+          <h4 class="step-title">Günlük Soru Grafiği</h4>
         <div class="grid">
           <div>
             <label for="detailRangeMode">Süre Seçimi</label>
@@ -273,6 +300,7 @@
         </div>
         <div id="detailChartContainer"></div>
         <div id="detailChartSummary" style="margin-top:10px; font-size:0.86rem; color:var(--muted);"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1755,9 +1783,9 @@
     </section>
   </div>
 
-  <script defer src="app-1.js?v=116"></script>
-  <script defer src="app-2.js?v=116"></script>
-  <script defer src="app-3.js?v=116"></script>
-  <script defer src="app-4.js?v=116"></script>
+  <script defer src="app-1.js?v=117"></script>
+  <script defer src="app-2.js?v=117"></script>
+  <script defer src="app-3.js?v=117"></script>
+  <script defer src="app-4.js?v=117"></script>
 </body>
 </html>
