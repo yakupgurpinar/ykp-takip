@@ -85,18 +85,21 @@
     const DG_SHORT_EXTRA = { "Sosyal Bilgiler": "Sos", "Fizik": "Fiz", "Kimya": "Kim", "Biyoloji": "Biy", "Türk Dili ve Edebiyatı": "TDE", "Tarih": "Tar", "Coğrafya": "Coğ", "Felsefe": "Fel" };
     function dgShort(s) { return SUBJECT_SHORT[s] || DG_SHORT_EXTRA[s] || s; }
     function dgGroupOf(stu) {
-      const t = inferStudentTrack(stu);
-      if (t === "ORTA" || t === "LGS") return "orta";
-      if (t === "LISE") return "lise";
+      const t = inferStudentTrack(stu), g = studentGrade(stu);
+      if (t === "ORTA" || t === "LGS") return g >= 5 && g <= 8 ? "g" + g : (t === "LGS" ? "g8" : "orta");
+      if (t === "LISE") return g >= 9 && g <= 11 ? "g" + g : "lise";
       const f = inferStudentFieldType(stu);
       return f === "EA" ? "ea" : (f === "SOZ" ? "soz" : "say");
     }
     const DG_GROUPS = [
-      { k: "orta", tab: "Orta Okul", title: "Orta Okul Kademesi (5-6-7-LGS) Öğrencileri", subs: () => Array.from(new Set([...LGS_SUBJECTS, ...ORTA_SUBJECTS])) },
-      { k: "lise", tab: "Lise — 9-11. Sınıf", title: "Lise Kademesi — 9, 10 ve 11. Sınıf Öğrencileri — Sınıf Dersleri", subs: () => LISE_SUBJECTS },
-      { k: "say", tab: "Lise — Sayısal", title: "Lise Kademesi — SAYISAL (MF) Öğrencileri — Sayısal / YKS Dersleri", subs: () => DG_FIELD_SUBJ.SAY },
-      { k: "ea", tab: "Lise — Eşit Ağırlık", title: "Lise Kademesi — EŞİT AĞIRLIK (EA) Öğrencileri — Eşit Ağırlık / YKS Dersleri", subs: () => DG_FIELD_SUBJ.EA },
-      { k: "soz", tab: "Lise — Sözel", title: "Lise Kademesi — SÖZEL Öğrencileri — Sözel / YKS Dersleri", subs: () => DG_FIELD_SUBJ.SOZ }
+      ...[5, 6, 7].map(n => ({ k: "g" + n, tab: `${n}. Sınıf`, title: `${n}. Sınıf`, sub: "Ortaokul", subs: () => ORTA_SUBJECTS })),
+      { k: "g8", tab: "8. Sınıf (LGS)", title: "8. Sınıf", sub: "LGS", subs: () => LGS_SUBJECTS },
+      { k: "orta", tab: "Ortaokul (sınıfı girilmemiş)", title: "Ortaokul — sınıfı girilmemiş", sub: "Ortaokul", mixed: true, subs: () => Array.from(new Set([...LGS_SUBJECTS, ...ORTA_SUBJECTS])) },
+      ...[9, 10, 11].map(n => ({ k: "g" + n, tab: `${n}. Sınıf`, title: `${n}. Sınıf`, sub: "Lise", subs: () => LISE_SUBJECTS })),
+      { k: "lise", tab: "Lise (sınıfı girilmemiş)", title: "Lise — sınıfı girilmemiş", sub: "Lise", mixed: true, subs: () => LISE_SUBJECTS },
+      { k: "say", tab: "12 • Sayısal", title: "12. Sınıf / Mezun — Sayısal", sub: "YKS", subs: () => DG_FIELD_SUBJ.SAY },
+      { k: "ea", tab: "12 • Eşit Ağırlık", title: "12. Sınıf / Mezun — Eşit Ağırlık", sub: "YKS", subs: () => DG_FIELD_SUBJ.EA },
+      { k: "soz", tab: "12 • Sözel", title: "12. Sınıf / Mezun — Sözel", sub: "YKS", subs: () => DG_FIELD_SUBJ.SOZ }
     ];
     function dgKademeLabel(stu) {
       const g = studentGrade(stu), t = inferStudentTrack(stu);
@@ -139,7 +142,7 @@
         const extra = new Set();
         members.forEach(s => Object.entries(sums[s.id] || {}).forEach(([k, v]) => { if (v > 0 && !subs.includes(k)) extra.add(k); }));
         subs = [...subs, ...extra];
-        if (g.k === "orta") {
+        if (g.k === "orta" || g.k === "g8" || /^g[567]$/.test(g.k)) {
           const tracks = new Set(members.map(inferStudentTrack));
           if (!tracks.has("ORTA")) subs = subs.filter(x => x !== "Sosyal Bilgiler" || extra.has(x));
           if (!tracks.has("LGS")) subs = subs.filter(x => x !== "İnkılap Tarihi" || extra.has(x));
@@ -213,7 +216,7 @@
       box.innerHTML = `
         <div class="dg-head">
           <div><h3 class="dg-title h-with-ico"><img class="h-ico" src="img/nv-dagilim.webp?v=8" alt="" width="30" height="30" />Ders Dağılımı</h3>
-            <small class="section-desc">Kademeye göre ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
+            <small class="section-desc">Her sınıf ayrı değerlendirilir • ders ders soru sayıları • ${escapeHtml(dgState.period === "day" ? (dgDate() === todayStr(0) ? "Bugün" : formatTurkishLongDate(dgDate())) : DG_PERIOD_LABEL[dgState.period])}</small></div>
           <div class="dg-actions">
             <label class="dg-filter"><select aria-label="Dönem" onchange="dgState.period=this.value; renderDagilim()">${[["day", "Günlük"], ["week", "Haftalık"], ["month", "Aylık"], ["all", "Tüm zamanlar"]].map(([v, l]) => `<option value="${v}" ${dgState.period === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
             ${dgState.period === "day" ? `<span class="dg-date"><button type="button" class="dg-btn" title="Önceki gün" onclick="dgShiftDay(-1)">◀</button><input type="date" value="${dgDate()}" max="${todayStr(0)}" onchange="dgState.date=this.value; renderDagilim()" aria-label="Tarih" /><button type="button" class="dg-btn" title="Sonraki gün" onclick="dgShiftDay(1)" ${dgDate() >= todayStr(0) ? "disabled" : ""}>▶</button></span>` : ""}
@@ -229,11 +232,11 @@
         </div>
         ${shown.length ? shown.map(g => `
           <div class="dg-card">
-            <div class="dg-card-title">${escapeHtml(g.title)}</div>
+            <div class="dg-card-title dg-ct2"><span class="dg-ct-n">${escapeHtml(g.title)}</span><span class="dg-ct-sub">${escapeHtml(g.sub || "")}</span>${(() => { const tot = g.rows.reduce((a, r) => a + r.total, 0), act = g.rows.filter(r => r.total > 0).length, avg = g.rows.length ? Math.round(tot / g.rows.length) : 0; return `<span class="dg-ct-st"><span>👥 <b>${g.rows.length}</b> öğrenci</span><span>✅ <b>${act}</b> aktif</span><span>📝 <b>${tot.toLocaleString("tr-TR")}</b> soru</span><span>⌀ <b>${avg}</b> / öğrenci</span></span>`; })()}</div>
             <div class="dg-scroll"><table class="dg-table">
-              <thead><tr><th class="dg-sb">Sıra</th><th class="dg-kd">Kademe</th><th class="dg-name dg-sortable" onclick="dgState.sort=dgState.sort==='total'?'name':'total'; renderDagilim()" title="Sıralamayı değiştir">Öğrenci ${dgState.sort === "total" ? "↓ toplam" : "A→Z"}</th><th class="dg-sb">Şube</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th class="dg-tot-h">Toplam <span class="dg-tot-sum">(${g.rows.reduce((a, r) => a + r.total, 0).toLocaleString("tr-TR")})</span></th></tr></thead>
+              <thead><tr><th class="dg-sb">Sıra</th>${g.mixed ? '<th class="dg-kd">Kademe</th>' : ""}<th class="dg-name dg-sortable" onclick="dgState.sort=dgState.sort==='total'?'name':'total'; renderDagilim()" title="Sıralamayı değiştir">Öğrenci ${dgState.sort === "total" ? "↓ toplam" : "A→Z"}</th><th class="dg-sb">Şube</th>${g.subs.map(s => `<th title="${escapeHtml(s)}">${escapeHtml(dgShort(s))}</th>`).join("")}<th class="dg-tot-h">Toplam <span class="dg-tot-sum">(${g.rows.reduce((a, r) => a + r.total, 0).toLocaleString("tr-TR")})</span></th></tr></thead>
               <tbody>${g.rows.map((r, i) => { const [kl, kc] = dgKademeLabel(r.s); return `<tr onclick="openStudentDetailModal('${escapeHtml(r.s.id)}')">
-                <td class="dg-muted dg-rank${r.total > 0 && r.rank <= 3 ? " dg-top dg-top" + r.rank : ""}">#${r.rank}</td><td class="dg-kd"><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td><td class="dg-name"><span class="dg-who"><span class="dg-av" style="--av:${dgAvHue(r.s.name)}">${escapeHtml(dgInitials(r.s.name))}${r.streak ? `<i class="dg-av-seri no-ico" title="${r.streak} gün kesintisiz seri">🔥${r.streak}</i>` : ""}</span><span>${escapeHtml(r.s.name)}</span></span></td><td class="dg-sb">${escapeHtml(r.s.branch || "")}</td>
+                <td class="dg-muted dg-rank${r.total > 0 && r.rank <= 3 ? " dg-top dg-top" + r.rank : ""}">#${r.rank}</td>${g.mixed ? `<td class="dg-kd"><span class="dg-k ${kc}">${escapeHtml(kl)}</span></td>` : ""}<td class="dg-name"><span class="dg-who"><span class="dg-av" style="--av:${dgAvHue(r.s.name)}">${escapeHtml(dgInitials(r.s.name))}${r.streak ? `<i class="dg-av-seri no-ico" title="${r.streak} gün kesintisiz seri">🔥${r.streak}</i>` : ""}</span><span>${escapeHtml(r.s.name)}</span></span></td><td class="dg-sb">${escapeHtml(r.s.branch || "")}</td>
                 ${g.subs.map((s, si) => { const v = r.c[s] || 0; return v ? `<td class="dg-num"><span class="dg-chip dg-c${si % 8}" style="--h:${(g.mx[s] ? v / g.mx[s] : 0).toFixed(2)}">${v}</span></td>` : `<td class="dg-zero">0</td>`; }).join("")}<td class="dg-tot"><b>${r.total} <small>Soru</small></b><i class="dg-bar"><i style="width:${(g.rows[0] && Math.max(...g.rows.map(x => x.total)) ? Math.round(r.total / Math.max(...g.rows.map(x => x.total)) * 100) : 0)}%"></i></i></td></tr>`; }).join("")}</tbody>
             </table></div>
           </div>`).join("") : emptyStateHtml("🔎", "Bu filtrede öğrenci yok", "Üstteki filtrelerden başka bir kademe ya da dönem seçin.")}`;

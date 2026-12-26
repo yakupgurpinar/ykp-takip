@@ -322,14 +322,14 @@
           + "";
       }
       HW_TABS.forEach(([k]) => document.getElementById("hwPane_" + k)?.classList.toggle("hidden", k !== tab));
-      document.getElementById("hwLay")?.classList.toggle("hw-side-on", tab === "give" && canGive);
+      document.getElementById("hwLay")?.classList.toggle("hw-side-on", canGive && (tab === "give" || tab === "kontrol" || tab === "books"));
       renderHwHub(canGive);
       document.getElementById("hwTeacherInfo")?.classList.toggle("hidden", canGive);
       if (tab === "kontrol") renderKonuCheck();
       if (tab === "check") renderHomeworkCheck();
       if (tab === "give") renderHomeworkForm();
       if (tab === "track") renderHomeworkTracking();
-      if (tab === "books") { renderBookForm(); renderBookList(); }
+      if (tab === "books") { renderBookForm(); renderBookList(); const ba = document.getElementById("hwBookAdd"); if (ba && !(state.books || []).some(b => mySubjectsList().includes(b.subject))) ba.open = true; }
       if (tab === "students") renderBranchStudentView();
       if (tab === "curr") renderCurriculumPane();
       if (tab === "pool") renderPracticePane();
@@ -339,6 +339,7 @@
     }
 
     function konuVisible() { return currentUser?.role === "teacher" && state.activeTeacherTab === "homework" && (state.hwSubTab || "kontrol") === "kontrol" && mySubjectsList().length > 0; }
+    function hwBookAddToggle() { const d = document.getElementById("hwBookAdd"); if (!d) return; d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
     function renderHwHub(canGive) {
       const el = document.getElementById("hwHub"); if (!el) return;
       if (!canGive) { el.innerHTML = ""; return; }

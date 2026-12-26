@@ -254,28 +254,23 @@
       const pc = k => tot ? (sum[k] / tot * 100) : 0;
       const seg = (v, l, n, on, fn) => `<button type="button" class="bcx-seg ${on ? "on" : ""}" onclick="${fn}">${l}${n !== null ? `<em>${n}</em>` : ""}</button>`;
       const pn = pendingPhotoChecks().length;
-      const toolbar = `<div class="bcx">
-        <div class="bcx-top">
-          <div class="bcx-subj">${subjOwl(subject, 54)}<div><small>Ders</small><select class="bcx-sel" aria-label="Ders" onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select></div></div>
-          <div class="bcx-acts">
-            ${pn ? `<button type="button" class="bcx-photo" onclick="openPhotoCheck()">${si("goster")} Foto kontrol <b>${pn}</b></button>` : ""}
-            <button type="button" class="primary bcx-add" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev sütunu</button>
+      const brSorted = brs.slice().sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+      const mini = (cls, ic, n, l) => `<div class="bcx1-k ${cls}" title="${l}">${si(ic)}<b>${n}</b><small>${l}</small></div>`;
+      const toolbar = `<div class="bcx bcx1">
+        <div class="bcx1-row">
+          <label class="bcx1-f bcx1-subj">${subjOwl(subject, 30)}<span><small>Ders</small><select aria-label="Ders" onchange="bcState.subject=this.value; kcState.subject=this.value; bcState.branch=''; renderKonuCheck()">${subs.map(s => opt(s, s, subject)).join("")}</select></span></label>
+          <label class="bcx1-f"><span><small>Şube</small><select aria-label="Şube" onchange="bcState.branch=this.value; renderKonuCheck()">${opt("", `Tümü (${allStuds.length})`, bcState.branch || "")}${brSorted.map(b => opt(b, `${b} (${allStuds.filter(s => s.branch === b).length})`, bcState.branch || "")).join("")}</select></span></label>
+          <label class="bcx1-f bcx1-sm"><span><small>Dönem</small><select aria-label="Dönem" onchange="bcState.range=this.value; renderKonuCheck()">${[["14", "2 hafta"], ["30", "1 ay"], ["all", "Tümü"]].map(([k, l]) => opt(k, l, bcState.range)).join("")}</select></span></label>
+          <div class="bcx1-ks" title="${tot ? `%${Math.round(pc("complete"))} tamamlandı • ${tot} ödev` : "Bu dönemde ödev yok"}">
+            ${mini("t-at", "bekliyor", sum.assigned, "Atandı")}${mini("t-ok", "onay", sum.complete, "Yaptı")}${mini("t-eks", "dikkat", sum.partial, "Eksik")}${mini("t-yok", "red", sum.missing, "Yok")}
+          </div>
+          <div class="bcx1-acts">
+            ${pn ? `<button type="button" class="bcx-photo bcx1-ib" onclick="openPhotoCheck()" title="Foto kontrol">${si("goster")}<b>${pn}</b></button>` : ""}
+            <button type="button" class="bcx1-ib bc-undo" ${bcState.undo.length ? "" : "disabled"} onclick="bcUndo()" title="Geri al" aria-label="Geri al">↩</button>
+            <button type="button" class="primary bcx-add" onclick="bcAddColumn()" title="Yeni ödev sütunu ekle"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev</button>
           </div>
         </div>
-        <div class="bcx-filters">
-          <div class="bcx-group"><span class="bcx-lbl">${si("ogrenci-k")} Şube</span><div class="bcx-segs bcx-scroll">${seg("", "Tümü", allStuds.length, !bcState.branch, "bcState.branch=''; renderKonuCheck()")}${brs.slice().sort((a, b) => a.localeCompare(b, "tr", { numeric: true })).map(b => seg(b, escapeHtml(b), allStuds.filter(s => s.branch === b).length, bcState.branch === b, `bcState.branch='${escapeHtml(b)}'; renderKonuCheck()`)).join("")}</div></div>
-          <div class="bcx-group"><span class="bcx-lbl">${si("takvim")} Dönem</span><div class="bcx-segs">${[["14", "2 hafta"], ["30", "1 ay"], ["all", "Tümü"]].map(([k, l]) => seg(k, l, null, bcState.range === k, `bcState.range='${k}'; renderKonuCheck()`)).join("")}</div></div>
-        </div>
-        <div class="bcx-stats">
-          <div class="bcx-tiles">
-            <div class="bcx-tile t-at">${si("bekliyor", "si-lg")}<span><b>${sum.assigned}</b><small>Atandı</small></span></div>
-            <div class="bcx-tile t-ok">${si("onay", "si-lg")}<span><b>${sum.complete}</b><small>Yaptı</small></span></div>
-            <div class="bcx-tile t-eks">${si("dikkat", "si-lg")}<span><b>${sum.partial}</b><small>Eksik</small></span></div>
-            <div class="bcx-tile t-yok">${si("red", "si-lg")}<span><b>${sum.missing}</b><small>Yok</small></span></div>
-          </div>
-          <div class="bcx-bar" title="Ödev durumlarının dağılımı">${tot ? `<i class="t-ok" style="width:${pc("complete")}%"></i><i class="t-eks" style="width:${pc("partial")}%"></i><i class="t-yok" style="width:${pc("missing")}%"></i><i class="t-at" style="width:${pc("assigned")}%"></i>` : ""}</div>
-          <div class="bcx-meta"><span>${tot ? `%${Math.round(pc("complete"))} tamamlandı • ${tot} ödev` : "Bu dönemde ödev yok"}</span><button type="button" class="link-btn bc-undo" ${bcState.undo.length ? "" : "disabled"} onclick="bcUndo()">↩ Geri al</button></div>
-        </div>
+        <div class="bcx-bar bcx1-bar" title="${tot ? `%${Math.round(pc("complete"))} tamamlandı • ${tot} ödev` : "Ödev yok"}">${tot ? `<i class="t-ok" style="width:${pc("complete")}%"></i><i class="t-eks" style="width:${pc("partial")}%"></i><i class="t-yok" style="width:${pc("missing")}%"></i><i class="t-at" style="width:${pc("assigned")}%"></i>` : ""}</div>
       </div>`;
       if (!studs.length) { wrap.innerHTML = toolbar + emptyStateHtml("👥", "Bu derste öğrenciniz yok", "Ders/şube ataması Ayarlar › Branş Öğretmeni'nden yapılır."); return; }
       if (!cols.length) { wrap.innerHTML = toolbar + emptyStateHtml("📗", "Bu dönemde ödev yok", "➕ Ödev sütunu ile kitap ve konu seçip öğrencilere tek tıkla ödev verebilirsiniz.", `<button type="button" class="primary" onclick="bcAddColumn()"><img class="si" src="img/si-ekle.webp?v=8" alt="" /> Ödev sütunu ekle</button>`); return; }
