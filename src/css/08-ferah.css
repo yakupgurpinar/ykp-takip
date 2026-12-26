@@ -545,3 +545,13 @@
     .dg2 { flex-wrap: nowrap !important; } .dg2-bar { flex: 0 1 auto; min-width: 0; gap: 6px; }
     @media (max-width: 1400px) { .dg2-seg button { padding: 0 9px; } .dg2-date label { min-width: 96px; padding: 0 6px; } .dg2-date > button { width: 28px; } .dg2-ic button { width: 30px; } .dg2 .dg-title { font-size: 1.3rem; } }
     @media (max-width: 760px) { .dg2 { flex-wrap: wrap !important; } }
+    /* v2.22 deneme ders ortalamaları sınıf sınıf */
+    .ex-card { border: 1px solid var(--border, #e2e8f0); border-radius: 18px; background: var(--card, #fff); margin-top: 12px; overflow: hidden; }
+    .ex-card .dg-card-title { padding: 12px 16px; }
+    .ex-wrap { margin: 0; border: 0; border-radius: 0; }
+    .ex-table th { vertical-align: bottom; white-space: nowrap; }
+    .ex-th { display: flex; flex-direction: column; line-height: 1.15; }
+    .ex-th b { font-size: .74rem; font-weight: 900; letter-spacing: .04em; }
+    .ex-th small { font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .ex-name { white-space: nowrap; }
+    .ex-tot { background: rgba(13,148,136,.06); }
