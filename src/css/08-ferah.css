@@ -576,3 +576,34 @@
     body.dark-theme .hdr-theme .ht-sun { display: inline; }
     body:not(.logged-in) .hdr-theme { display: none; }
     .hero-mascot-veli { border-radius: 22%; box-shadow: 0 10px 26px rgba(15,23,42,.28); }
+    /* v2.24 Ders Dağılımı: ad üstte, soyad altta */
+    .dg-nm { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .dg-nm b { font-size: .88rem; font-weight: 800; white-space: nowrap; }
+    .dg-nm small { font-size: .76rem; font-weight: 700; color: var(--muted); white-space: nowrap; text-transform: none; letter-spacing: .01em; }
+    .dg-table .dg-name { min-width: 150px !important; max-width: 200px; }
+    .dg-who { gap: 8px !important; }
+    @media (max-width: 760px) { .dg-table .dg-name { min-width: 120px !important; } .dg-nm b { font-size: .8rem; } .dg-nm small { font-size: .7rem; } .dg-av { width: 30px !important; height: 30px !important; font-size: .7rem !important; } }
+    .dg-nm b { font-size: .8rem; } .dg-nm small { font-size: .7rem; }
+    .dg-table .dg-name { min-width: 135px !important; }
+    @media (max-width: 760px) {
+      .dg-nm b { font-size: .7rem; } .dg-nm small { font-size: .62rem; }
+      .dg-table .dg-name { min-width: 0 !important; max-width: 118px; padding-left: 6px !important; padding-right: 4px !important; }
+      .dg-nm b, .dg-nm small { white-space: normal; overflow-wrap: anywhere; }
+      .dg-table td.dg-name .dg-av, .dg-who .dg-av { width: 26px !important; height: 26px !important; min-width: 26px; font-size: .6rem !important; }
+      .dg-who { gap: 5px !important; }
+      .dg-table .dg-rank, .dg-table th.dg-sb:first-child { padding-left: 6px !important; padding-right: 2px !important; }
+    }
+    @media (max-width: 760px) {
+      body .dg-table .dg-who .dg-av { width: 26px !important; height: 26px !important; min-width: 26px !important; flex: 0 0 26px !important; font-size: .58rem !important; }
+      body .dg-table .dg-who .dg-av .dg-av-seri { font-size: .52rem !important; padding: 0 3px !important; bottom: -7px !important; right: -6px !important; left: auto !important; }
+    }
+    @media (min-width: 761px) {
+      .dg-table .dg-name { min-width: 0 !important; width: 170px; max-width: 170px; }
+      .dg-nm { max-width: 120px; }
+      .dg-nm b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .78rem; line-height: 1.12; }
+      .dg-nm small { overflow: hidden; text-overflow: ellipsis; font-size: .68rem; }
+    }
+    @media (min-width: 761px) { .dg-nm { overflow: hidden; } .dg-nm small { display: block; max-width: 120px; white-space: nowrap; } }
+    @media (min-width: 761px) { .dg-nm b { display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; } }
+    @media (min-width: 761px) { .dg-nm, .dg-nm b, .dg-nm small { max-width: 108px; } }
+    @media (min-width: 761px) { .dg-nm, .dg-nm b, .dg-nm small { max-width: 15ch; } .dg-table .dg-name { width: auto; max-width: none; } }
