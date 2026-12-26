@@ -515,3 +515,33 @@
     .dg-actions .dg-filter { flex: none; width: auto !important; min-width: 0 !important; }
     .dg-actions .dg-filter select { width: auto !important; min-width: 0 !important; field-sizing: content; max-width: 180px !important; }
     @media (max-width: 760px) { .dg-actions .dg-filter { flex: 1 1 auto; } .dg-actions .dg-filter select { width: 100% !important; max-width: none !important; } }
+    /* v2.21 Ders Dağılımı özgün araç çubuğu */
+    .dg2 { display: flex !important; align-items: center !important; justify-content: space-between; gap: 14px; flex-wrap: wrap !important; }
+    .dg2 .dg-title { margin: 0; white-space: nowrap; }
+    .dg2-bar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; padding: 5px; border-radius: 16px; background: var(--bg-soft, #f1f5f9); border: 1px solid var(--border, #e2e8f0); }
+    .dg2-seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card, #fff); box-shadow: inset 0 0 0 1px var(--border, #e2e8f0); }
+    .dg2-seg button { min-height: 0; height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; font-size: .84rem; color: var(--muted); }
+    .dg2-seg button.on { background: linear-gradient(135deg, var(--grad-a, #0d9488), var(--grad-b, #2563eb)); color: #fff; box-shadow: 0 3px 10px rgba(13,148,136,.3); }
+    .dg2-date { display: flex; align-items: center; height: 38px; border-radius: 12px; background: var(--card, #fff); box-shadow: inset 0 0 0 1px var(--border, #e2e8f0); overflow: hidden; }
+    .dg2-date > button { min-height: 0; height: 38px; width: 34px; padding: 0; border: 0; background: transparent; font-size: 1.3rem; font-weight: 800; color: var(--muted); display: grid; place-items: center; line-height: 1; }
+    .dg2-date > button:hover:not(:disabled) { background: var(--bg-soft, #f1f5f9); color: var(--text); }
+    .dg2-date > button:disabled { opacity: .3; }
+    .dg2-date label { position: relative; margin: 0; height: 38px; min-width: 112px; padding: 0 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-left: 1px solid var(--border, #e2e8f0); border-right: 1px solid var(--border, #e2e8f0); }
+    .dg2-per label { border: 0; min-width: 0; padding: 0 14px; cursor: default; }
+    .dg2-date label span { font-weight: 800; font-size: .88rem; line-height: 1; white-space: nowrap; }
+    .dg2-date label span::before { content: "📅 "; font-size: .8rem; }
+    .dg2-date label input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; cursor: pointer; }
+    .dg2-date label input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .dg2-scope { margin: 0; }
+    .dg2-scope select { height: 38px; min-height: 0; margin: 0; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--border, #e2e8f0); background-color: var(--card, #fff); font-weight: 800; font-size: .86rem; padding: 0 30px 0 12px; field-sizing: content; }
+    .dg2-ic { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card, #fff); box-shadow: inset 0 0 0 1px var(--border, #e2e8f0); }
+    .dg2-ic button { min-height: 0; height: 32px; width: 34px; padding: 0; border: 0; border-radius: 9px; background: transparent; font-size: .95rem; font-weight: 800; display: grid; place-items: center; }
+    .dg2-ic button:hover { background: var(--bg-soft, #f1f5f9); }
+    @media (max-width: 760px) {
+      .dg2-bar { width: 100%; flex-wrap: wrap; } .dg2-seg { flex: 1 1 100%; } .dg2-seg button { flex: 1; }
+      .dg2-date { flex: 1 1 auto; } .dg2-date label { flex: 1; }
+    }
+    body.dark-theme .dg2-bar { background: rgba(255,255,255,.04); }
+    .dg2 { flex-wrap: nowrap !important; } .dg2-bar { flex: 0 1 auto; min-width: 0; gap: 6px; }
+    @media (max-width: 1400px) { .dg2-seg button { padding: 0 9px; } .dg2-date label { min-width: 96px; padding: 0 6px; } .dg2-date > button { width: 28px; } .dg2-ic button { width: 30px; } .dg2 .dg-title { font-size: 1.3rem; } }
+    @media (max-width: 760px) { .dg2 { flex-wrap: wrap !important; } }
